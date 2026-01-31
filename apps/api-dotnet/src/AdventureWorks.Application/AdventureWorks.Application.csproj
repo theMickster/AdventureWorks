@@ -36,8 +36,8 @@
 		<PackageReference Include="Microsoft.AspNetCore.JsonPatch" Version="10.0.15" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
 		<PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.15" />
-		<PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.23.0" />
-		<PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.23.0" />
+		<PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
+		<PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.25.0" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 		<PackageReference Include="AsyncFixer" Version="2.1.0">
 			<PrivateAssets>all</PrivateAssets>

@@ -1,0 +1,60 @@
+# Version updates wait 7 days after a release before Dependabot proposes them, matching the repo's dependency
+# cool-off rule (.claude/CLAUDE.md, "Dependency Security"). Cooldown does NOT apply to security updates, so a
+# security PR can propose a version younger than 7 days. Check its publish date by hand before merging.
+#
+# Deliberately absent: apps/functions-dotnet. Its nuget.config points at ./local-nuget-feed, which is gitignored and
+# built by pack-local-nuget.sh, so Dependabot cannot restore it.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /apps/functions-rust
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: npm
+    directories:
+      - /apps/angular-web
+      - /apps/api-dotnet/tests/AdventureWorks.LoadTests.k6
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: nuget
+    directories:
+      - /apps/api-dotnet
+      - /database/dbup
+      - /libs/dotnet/*
+      - /tools/aspire
+      - /tools/console-apps
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker
+    directories:
+      - /apps/angular-web
+      - /apps/api-dotnet/src/AdventureWorks.API
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker-compose
+    directories:
+      - /docker
+      - /apps/functions-rust/local-dev
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
