@@ -2,6 +2,8 @@ using AdventureWorks.Application.PersistenceContracts.Repositories.Sales;
 using AdventureWorks.Common.Attributes;
 using AdventureWorks.Common.Constants;
 using AdventureWorks.Common.Filtering;
+using AdventureWorks.Domain.Entities.HumanResources;
+using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Domain.Entities.Sales;
 using AdventureWorks.Infrastructure.Persistence.Repositories.Sales;
 using AdventureWorks.UnitTests.Setup.Fixtures;
@@ -576,6 +578,76 @@ public sealed class SalesPersonRepositoryTests : PersistenceUnitTestBase
 
         var entry = DbContext.Entry(result[0]);
         entry.State.Should().Be(EntityState.Detached);
+    }
+
+    #endregion
+
+    #region CreateSalesPersonWithEmployeeAsync Tests
+
+    [Fact]
+    public async Task CreateSalesPersonWithEmployeeAsync_saves_person_as_sales_person_typeAsync()
+    {
+        const int salesPersonPersonTypeId = 3;
+        var salesPersonEntity = new SalesPersonEntity
+        {
+            Bonus = 0,
+            CommissionPct = 0.01m
+        };
+
+        var employeeEntity = new EmployeeEntity
+        {
+            NationalIdnumber = "987654321",
+            LoginId = "adventure-works\\jane.smith",
+            JobTitle = "Sales Representative",
+            BirthDate = new DateTime(1988, 3, 22),
+            HireDate = new DateTime(2021, 6, 1),
+            MaritalStatus = "S",
+            Gender = "F",
+            OrganizationLevel = 3
+        };
+
+        var personEntity = new PersonEntity
+        {
+            FirstName = "Jane",
+            LastName = "Smith"
+        };
+
+        var personPhone = new PersonPhone
+        {
+            PhoneNumber = "555-987-6543",
+            PhoneNumberTypeId = 1
+        };
+
+        var emailAddress = new EmailAddressEntity
+        {
+            EmailAddressName = "jane.smith@adventure-works.com"
+        };
+
+        var address = new AddressEntity
+        {
+            AddressLine1 = "456 Market Street",
+            City = "Seattle",
+            PostalCode = "98101",
+            StateProvinceId = 79
+        };
+
+        var businessEntityId = await _sut.CreateSalesPersonWithEmployeeAsync(
+            salesPersonEntity,
+            employeeEntity,
+            personEntity,
+            personPhone,
+            emailAddress,
+            address,
+            addressTypeId: 2,
+            SalesDomainFixtures.SalesDomainDefaultAuditDate,
+            Guid.NewGuid(),
+            TestContext.Current.CancellationToken);
+
+        var createdPerson = await DbContext.Persons
+            .FirstOrDefaultAsync(p => p.BusinessEntityId == businessEntityId, TestContext.Current.CancellationToken);
+
+        createdPerson.Should().NotBeNull();
+        createdPerson!.PersonTypeId.Should().Be(salesPersonPersonTypeId);
     }
 
     #endregion

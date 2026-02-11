@@ -60,7 +60,7 @@ public sealed class EmployeeRepository(AdventureWorksDbContext dbContext)
             var businessEntityId = businessEntity.BusinessEntityId;
 
             personEntity.BusinessEntityId = businessEntityId;
-            personEntity.PersonTypeId = 2;
+            personEntity.PersonTypeId = PersonTypeConstants.Employee;
             personEntity.NameStyle = false;
             personEntity.EmailPromotion = 0;
             personEntity.Rowguid = Guid.NewGuid();

@@ -187,6 +187,7 @@ public sealed class EmployeeRepositoryTests : PersistenceUnitTestBase
     [Fact]
     public async Task CreateEmployeeWithPersonAsync_creates_complete_entity_graphAsync()
     {
+        const int employeePersonTypeId = 4;
         var employeeEntity = CreateTestEmployeeEntity();
         var personEntity = CreateTestPersonEntity();
         var personPhone = CreateTestPersonPhone();
@@ -220,7 +221,7 @@ public sealed class EmployeeRepositoryTests : PersistenceUnitTestBase
             createdPerson.Should().NotBeNull();
             createdPerson!.FirstName.Should().Be("John");
             createdPerson.LastName.Should().Be("Doe");
-            createdPerson.PersonTypeId.Should().Be(2); // Employee person type
+            createdPerson.PersonTypeId.Should().Be(employeePersonTypeId);
 
             // Verify Employee was created
             var createdEmployee = await DbContext.Employees
