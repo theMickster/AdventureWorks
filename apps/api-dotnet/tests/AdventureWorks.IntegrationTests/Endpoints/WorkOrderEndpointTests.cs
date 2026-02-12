@@ -202,6 +202,100 @@ public sealed class WorkOrderEndpointTests(CustomWebApplicationFactory factory) 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
+    [Fact]
+    public async Task GetOperationsAsync_WithRouting_Returns200InSequenceOrder()
+    {
+        // Mirrors work order 13: six operations with a gap at sequence 5
+        short[] sequences = [7, 3, 1, 6, 2, 4];
+
+        await SeedAsync(async context =>
+        {
+            context.WorkOrders.Add(CreateWorkOrder(13));
+
+            foreach (var sequence in sequences)
+            {
+                var locationId = (short)(sequence * 10);
+                context.Set<Location>().Add(new Location { LocationId = locationId, Name = $"Location {locationId}" });
+                context.WorkOrderRoutings.Add(new WorkOrderRouting
+                {
+                    WorkOrderId = 13,
+                    ProductId = 747,
+                    OperationSequence = sequence,
+                    LocationId = locationId,
+                    ActualResourceHrs = sequence
+                });
+            }
+
+            await Task.CompletedTask;
+        });
+
+        var response = await CreateAuthenticatedClient()
+            .GetAsync("/api/v1.0/work-orders/13/operations", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var operations = await DeserializeAsync<List<WorkOrderOperationModel>>(response);
+        operations!.Select(x => x.OperationSequence).Should().Equal(1, 2, 3, 4, 6, 7);
+        operations.Should().OnlyContain(x =>
+            x.LocationName == $"Location {x.LocationId}" && x.ActualResourceHrs == x.OperationSequence);
+    }
+
+    [Fact]
+    public async Task GetOperationsAsync_WorkOrderWithoutRouting_Returns200WithEmptyArray()
+    {
+        await SeedAsync(async context =>
+        {
+            context.WorkOrders.Add(CreateWorkOrder(1));
+            await Task.CompletedTask;
+        });
+
+        var response = await CreateAuthenticatedClient()
+            .GetAsync("/api/v1.0/work-orders/1/operations", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Should().Be("[]");
+    }
+
+    [Fact]
+    public async Task GetOperationsAsync_MissingWorkOrder_Returns404()
+    {
+        var response = await CreateAuthenticatedClient()
+            .GetAsync("/api/v1.0/work-orders/9999999/operations", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task GetOperationsAsync_InvalidId_Returns400(int id)
+    {
+        var response = await CreateAuthenticatedClient()
+            .GetAsync($"/api/v1.0/work-orders/{id}/operations", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task GetOperationsAsync_WithoutAuth_Returns401()
+    {
+        var response = await CreateAnonymousClient()
+            .GetAsync("/api/v1.0/work-orders/13/operations", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    private static WorkOrder CreateWorkOrder(int workOrderId) => new()
+    {
+        WorkOrderId = workOrderId,
+        ProductId = 747,
+        OrderQty = 4,
+        StockedQty = 4,
+        StartDate = new DateTime(2011, 6, 3),
+        DueDate = new DateTime(2011, 6, 14),
+        ModifiedDate = new DateTime(2011, 6, 19)
+    };
+
     private async Task<int> SeedWorkOrdersAsync(int count)
     {
         var productId = Random.Shared.Next(600000, 900000);

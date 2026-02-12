@@ -1,7 +1,5 @@
 # Testing Guide
 
-This guide contains complete test templates for the AdventureWorks API project.
-
 ## Test Structure
 
 ```
@@ -9,9 +7,7 @@ tests/
 ├── AdventureWorks.UnitTests/         # xUnit unit tests
 │   ├── Application/
 │   │   ├── Features/                 # Handler tests (mocked repos)
-│   │   │   ├── Sales/Commands/       # Command handler tests
-│   │   │   ├── Sales/Queries/        # Query handler tests
-│   │   │   └── Sales/Validators/     # Validator tests
+│   │   │   └── {Domain}/             # Commands/, Queries/, Validators/
 │   │   └── Exceptions/
 │   ├── API/
 │   │   └── Controllers/v1/           # Controller tests (mocked MediatR)
@@ -19,24 +15,24 @@ tests/
 │   │   └── Profiles/                 # AutoMapper profile tests
 │   ├── Persistence/
 │   │   └── Repositories/             # Repository tests (in-memory DB)
-│   └── Common/                       # Utility/helper tests
+│   ├── Common/                       # Utility/helper tests
+│   └── Setup/                        # Base classes, fixtures, Fakes/
 │
 ├── AdventureWorks.IntegrationTests/  # In-process HTTP integration tests
 │   ├── Setup/                        # Factory, auth handler, seeder, base class
 │   ├── AuthGate/                     # Auth gate tests (401/200/201)
 │   ├── Middleware/                   # CorrelationId + ExceptionHandler middleware tests
-│   └── Endpoints/                    # Health check + version endpoint tests
+│   └── Endpoints/                    # Per-endpoint HTTP tests, health check, version
 │
 └── AdventureWorks.Test.Common/       # Shared test utilities
     ├── Extensions/                   # Test helper extensions
-    └── Setup/Fakes/                  # Mock/fake implementations
+    ├── Setup/                        # TestBase
+    └── Utilities/                    # StringGenerator
 ```
 
 ---
 
 ## Handler Test Template
-
-Use this template for testing command and query handlers.
 
 ```csharp
 public sealed class CreateStoreCommandHandlerTests : UnitTestBase
@@ -44,15 +40,13 @@ public sealed class CreateStoreCommandHandlerTests : UnitTestBase
     private readonly IMapper _mapper;
     private readonly Mock<IStoreRepository> _mockStoreRepository = new();
     private readonly Mock<IValidator<StoreCreateModel>> _mockValidator = new();
+    private readonly Mock<IPublisher> _mockPublisher = new();
     private CreateStoreCommandHandler _sut;
 
     public CreateStoreCommandHandlerTests()
     {
-        // Arrange - Setup AutoMapper
-        var mappingConfig = new MapperConfiguration(c =>
-            c.AddMaps(typeof(StoreCreateModelToStoreEntityProfile).Assembly));
-        _mapper = mappingConfig.CreateMapper();
-        _sut = new CreateStoreCommandHandler(_mapper, _mockStoreRepository.Object, _mockValidator.Object);
+        _mapper = SharedMapper;
+        _sut = new CreateStoreCommandHandler(_mapper, _mockStoreRepository.Object, _mockValidator.Object, _mockPublisher.Object);
     }
 
     [Fact]
@@ -69,7 +63,7 @@ public sealed class CreateStoreCommandHandlerTests : UnitTestBase
         _mockValidator.Setup(x => x.ValidateAsync(It.IsAny<StoreCreateModel>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ValidationResult { Errors = [] });
 
-        _mockStoreRepository.Setup(x => x.AddAsync(It.IsAny<StoreEntity>()))
+        _mockStoreRepository.Setup(x => x.AddAsync(It.IsAny<StoreEntity>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new StoreEntity { BusinessEntityId = 1234, Name = "Contoso Store" });
 
         // Act
@@ -91,7 +85,7 @@ public sealed class CreateStoreCommandHandlerTests : UnitTestBase
         };
 
         var validator = new FakeFailureValidator<StoreCreateModel>("Name", "Store name is required");
-        _sut = new CreateStoreCommandHandler(_mapper, _mockStoreRepository.Object, validator);
+        _sut = new CreateStoreCommandHandler(_mapper, _mockStoreRepository.Object, validator, _mockPublisher.Object);
 
         // Act
         var act = async () => await _sut.Handle(command, CancellationToken.None);
@@ -107,15 +101,13 @@ public sealed class CreateStoreCommandHandlerTests : UnitTestBase
 
 - Inherit from `UnitTestBase` for common test fixtures
 - Use `Mock<T>` for repository and validator dependencies
-- Configure AutoMapper with actual profiles for realistic mapping
+- Use `SharedMapper` from `UnitTestBase`, which loads every Application profile
 - Test both success and validation failure scenarios
 - Use `FakeFailureValidator<T>` for triggering validation errors
 
 ---
 
 ## Controller Test Template
-
-Use this template for testing API controllers.
 
 ```csharp
 public sealed class CreateStoreControllerTests
@@ -126,7 +118,11 @@ public sealed class CreateStoreControllerTests
 
     public CreateStoreControllerTests()
     {
-        _sut = new CreateStoreController(_mockLogger.Object, _mockMediator.Object);
+        _sut = new CreateStoreController(_mockLogger.Object, _mockMediator.Object)
+        {
+            // PostAsync reads HttpContext.User
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
+        };
     }
 
     [Fact]
@@ -160,24 +156,6 @@ public sealed class CreateStoreControllerTests
         // Assert
         result.Should().BeOfType<BadRequestObjectResult>();
     }
-
-    [Fact]
-    public async Task GetAsync_returns_ok_result()
-    {
-        // Arrange
-        var expectedModel = new StoreModel { Id = 123, Name = "Test Store", SalesPersonId = 1 };
-
-        _mockMediator.Setup(x => x.Send(It.IsAny<ReadStoreQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(expectedModel);
-
-        // Act
-        var result = await _sut.GetAsync(123);
-
-        // Assert
-        result.Should().BeOfType<OkObjectResult>();
-        var okResult = (OkObjectResult)result;
-        okResult.Value.Should().BeEquivalentTo(expectedModel);
-    }
 }
 ```
 
@@ -185,6 +163,7 @@ public sealed class CreateStoreControllerTests
 
 - Mock `IMediator` to control command/query responses
 - Mock `ILogger<T>` (usually not verified, just provided)
+- Set `ControllerContext` when the action reads `HttpContext`
 - Test expected HTTP result types (`CreatedAtRouteResult`, `OkObjectResult`, `BadRequestObjectResult`)
 - Verify response values match expected models
 
@@ -192,116 +171,108 @@ public sealed class CreateStoreControllerTests
 
 ## Validator Test Template
 
-Use this template for testing FluentValidation validators.
-
 ```csharp
-public sealed class CreateStoreValidatorTests
+public sealed class CreateStoreValidatorTests : UnitTestBase
 {
-    private readonly CreateStoreValidator _sut = new();
+    private readonly Mock<ISalesPersonRepository> _mockSalesPersonRepository = new();
+    private readonly CreateStoreValidator _sut;
+
+    public CreateStoreValidatorTests()
+    {
+        _sut = new CreateStoreValidator(_mockSalesPersonRepository.Object);
+    }
 
     [Fact]
     public async Task Validation_succeeds_with_valid_model()
     {
-        // Arrange
-        var model = new StoreCreateModel { Name = "Valid Store Name", SalesPersonId = 1 };
+        var model = new StoreCreateModel { Name = "Valid Store Name" };
 
-        // Act
-        var result = await _sut.ValidateAsync(model);
+        var result = await _sut.ValidateAsync(model, TestContext.Current.CancellationToken);
 
-        // Assert
         result.IsValid.Should().BeTrue();
     }
 
     [Theory]
-    [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
     public async Task Validation_fails_when_name_empty(string invalidName)
     {
-        // Arrange
-        var model = new StoreCreateModel { Name = invalidName, SalesPersonId = 1 };
+        var model = new StoreCreateModel { Name = invalidName };
 
-        // Act
-        var result = await _sut.ValidateAsync(model);
+        var result = await _sut.ValidateAsync(model, TestContext.Current.CancellationToken);
 
-        // Assert
-        result.IsValid.Should().BeFalse();
         result.Errors.Should().Contain(x => x.ErrorCode == "Rule-01");
     }
 
     [Fact]
     public async Task Validation_fails_when_name_exceeds_max_length()
     {
-        // Arrange
-        var model = new StoreCreateModel
-        {
-            Name = new string('A', 61), // Exceeds 60 char limit
-            SalesPersonId = 1
-        };
+        var model = new StoreCreateModel { Name = new string('A', 51) }; // limit is 50
 
-        // Act
-        var result = await _sut.ValidateAsync(model);
+        var result = await _sut.ValidateAsync(model, TestContext.Current.CancellationToken);
 
-        // Assert
-        result.IsValid.Should().BeFalse();
         result.Errors.Should().Contain(x => x.ErrorCode == "Rule-02");
     }
 
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-1)]
-    public async Task Validation_fails_when_id_invalid(int invalidId)
+    [Fact]
+    public async Task Validation_fails_when_sales_person_does_not_exist()
     {
-        // Arrange
-        var model = new StoreUpdateModel { Id = invalidId, Name = "Valid Name" };
-        var validator = new UpdateStoreValidator();
+        // The unconfigured mock returns false from ExistsAsync
+        var model = new StoreCreateModel { Name = "Valid Store Name", SalesPersonId = 1 };
 
-        // Act
-        var result = await validator.ValidateAsync(model);
+        var result = await _sut.ValidateAsync(model, TestContext.Current.CancellationToken);
 
-        // Assert
-        result.IsValid.Should().BeFalse();
-        result.Errors.Should().Contain(x => x.PropertyName == "Id");
+        result.Errors.Should().Contain(x => x.ErrorCode == "Rule-03");
     }
 }
 ```
 
 ### Key Points for Validator Tests
 
-- Instantiate validators directly (no mocking needed)
+- Instantiate validators directly and mock any repository the constructor takes
 - Use `[Theory]` with `[InlineData]` for testing multiple invalid inputs
 - Verify `IsValid` and check for specific error codes
 - Test boundary conditions (max length, zero/negative IDs)
 
 ---
 
+## Repository Tests
+
+Inherit from `PersistenceUnitTestBase`, which provides a fresh InMemory `DbContext` per test. See `WorkOrderRepositoryTests`.
+
+- For an entity with no `DbSet` property, use `DbContext.Set<T>()`
+- InMemory does not prove that a query translates to SQL. Run new query shapes against SQL Server.
+
+---
+
 ## Running Tests
 
+The repo runs tests on Microsoft.Testing.Platform (`global.json`), which rejects VSTest options such as `--collect` and `--logger`.
+
 ```bash
-# Navigate to solution directory
 cd apps/api-dotnet
 
-# Run all tests
+# All tests
 dotnet test
 
-# Run tests with coverage
-dotnet test --collect:"XPlat Code Coverage"
+# One test project
+dotnet test --project tests/AdventureWorks.UnitTests
+dotnet test --project tests/AdventureWorks.IntegrationTests
 
-# Run specific test project
-dotnet test tests/AdventureWorks.UnitTests/AdventureWorks.UnitTests.csproj
-
-# Run tests matching filter
-dotnet test --filter "FullyQualifiedName~CreateStore"
-
-# Run tests in parallel (default)
-dotnet test --parallel
+# Filter by class or method. Name the project, or the run exits 8 because the other project matches nothing.
+dotnet test --project tests/AdventureWorks.UnitTests --filter-class "*CreateStoreCommandHandlerTests"
+dotnet test --project tests/AdventureWorks.UnitTests --filter-method "*Handle_publishes_notification*"
 ```
+
+A successful run reports a non-zero `total`. Test collections do not need a parallelism flag: `xunit.runner.json` turns it off for unit tests, and the integration tests share one collection.
+
+Code coverage has no working command here: `--coverage` needs the `Microsoft.Testing.Extensions.CodeCoverage` package, which the test projects do not reference.
 
 ---
 
 ## Integration Tests
 
-Integration tests live in `AdventureWorks.IntegrationTests` and verify the assembled HTTP pipeline — middleware ordering, routing, `[Authorize]` gates, and error serialization — behaviors that unit tests cannot observe.
+Integration tests live in `AdventureWorks.IntegrationTests` and verify the assembled HTTP pipeline (middleware ordering, routing, `[Authorize]` gates, and error serialization), which unit tests cannot observe.
 
 ### When to write integration tests vs. unit tests
 
@@ -315,7 +286,9 @@ Integration tests live in `AdventureWorks.IntegrationTests` and verify the assem
 | `CustomWebApplicationFactory` | Replaces SQL Server with EF Core InMemory; replaces JWT Bearer with `TestAuthHandler`. One instance shared per xUnit collection via `ICollectionFixture<T>`. |
 | `IntegrationTestBase` | Base class for all integration test classes. Provides `CreateAuthenticatedClient()`, `CreateAnonymousClient()`, `SeedAsync()`, and `DeserializeAsync<T>()`. |
 | `TestAuthHandler` | Returns `AuthenticateResult.Success` for normal requests. Returns `AuthenticateResult.NoResult` when the `X-Test-Anonymous` header is present, causing `[Authorize]` to emit 401. |
-| `TestDataSeeder` | Seeds a known `StoreEntity` (ID 292) into the InMemory DB at factory startup. |
+| `TestDataSeeder` | Seeds baseline entities into the InMemory DB at factory startup, including a store (ID 292) and a person (ID 1001). IDs are in `TestConstants`. |
+
+All integration tests share one database, so seed IDs that no other test uses.
 
 ### Integration test template
 
@@ -329,7 +302,7 @@ public sealed class MyFeatureTests : IntegrationTestBase
     {
         var client = CreateAuthenticatedClient();
 
-        var response = await client.GetAsync("/api/v1.0/stores/292");
+        var response = await client.GetAsync("/api/v1.0/stores/292", TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
@@ -339,21 +312,11 @@ public sealed class MyFeatureTests : IntegrationTestBase
     {
         var client = CreateAnonymousClient();
 
-        var response = await client.GetAsync("/api/v1.0/stores/292");
+        var response = await client.GetAsync("/api/v1.0/stores/292", TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 }
-```
-
-### Running integration tests
-
-```bash
-# Integration tests only
-dotnet test apps/api-dotnet/AdventureWorks.sln --filter "Project=AdventureWorks.IntegrationTests" -- xUnit.MaxParallelThreads=1
-
-# Full suite (unit + integration)
-dotnet test apps/api-dotnet/AdventureWorks.sln -- xUnit.MaxParallelThreads=1
 ```
 
 ---

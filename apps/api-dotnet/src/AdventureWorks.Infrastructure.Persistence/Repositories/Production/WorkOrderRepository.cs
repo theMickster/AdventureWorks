@@ -105,6 +105,34 @@ public sealed class WorkOrderRepository(AdventureWorksDbContext dbContext) : IWo
     }
 
     /// <summary>
+    /// Determines whether a work order with the given identifier exists.
+    /// </summary>
+    /// <param name="workOrderId">the unique work order identifier</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    public async Task<bool> ExistsAsync(int workOrderId, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.WorkOrders.AnyAsync(x => x.WorkOrderId == workOrderId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Retrieves the routing operations of a work order, including location details, in operation sequence order.
+    /// </summary>
+    /// <param name="workOrderId">the unique work order identifier</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    /// <returns>The operations, or an empty list when the work order has no routing</returns>
+    public async Task<IReadOnlyList<WorkOrderRouting>> GetOperationsByWorkOrderIdAsync(
+        int workOrderId,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.WorkOrderRoutings
+            .AsNoTracking()
+            .Include(x => x.Location)
+            .Where(x => x.WorkOrderId == workOrderId)
+            .OrderBy(x => x.OperationSequence)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <summary>
     /// Builds the base query with the product relationship included for <c>ProductName</c> mapping.
     /// </summary>
     /// <returns>A queryable of work orders with the product relationship included</returns>

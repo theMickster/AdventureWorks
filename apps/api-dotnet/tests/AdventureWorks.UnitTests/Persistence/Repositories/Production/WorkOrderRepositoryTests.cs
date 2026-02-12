@@ -294,6 +294,28 @@ public sealed class WorkOrderRepositoryTests : PersistenceUnitTestBase
     }
 
     [Fact]
+    public async Task GetOperationsByWorkOrderIdAsync_returns_only_that_work_orders_rows_in_sequence_order_with_location()
+    {
+        // Arrange - inserted out of order, with a second work order that must be excluded
+        DbContext.Set<Location>().AddRange(
+            new Location { LocationId = 10, Name = "Frame Forming" },
+            new Location { LocationId = 20, Name = "Frame Welding" });
+        DbContext.WorkOrderRoutings.AddRange(
+            new WorkOrderRouting { WorkOrderId = 13, ProductId = 747, OperationSequence = 2, LocationId = 20 },
+            new WorkOrderRouting { WorkOrderId = 14, ProductId = 748, OperationSequence = 1, LocationId = 10 },
+            new WorkOrderRouting { WorkOrderId = 13, ProductId = 747, OperationSequence = 1, LocationId = 10 });
+        await DbContext.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        DbContext.ChangeTracker.Clear();
+
+        // Act
+        var result = await _sut.GetOperationsByWorkOrderIdAsync(13, TestContext.Current.CancellationToken);
+
+        // Assert
+        result.Select(x => x.OperationSequence).Should().Equal(1, 2);
+        result.Select(x => x.Location.Name).Should().Equal("Frame Forming", "Frame Welding");
+    }
+
+    [Fact]
     public async Task GetWorkOrdersAsync_uses_no_tracking()
     {
         // Arrange

@@ -37,4 +37,19 @@ public interface IWorkOrderRepository
     /// <param name="cancellationToken">token to cancel the operation</param>
     /// <returns>The matching work order, or null when no work order exists with the given identifier</returns>
     Task<WorkOrder?> GetByIdAsync(int workOrderId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Determines whether a work order with the given identifier exists.
+    /// </summary>
+    /// <param name="workOrderId">the unique work order identifier</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    Task<bool> ExistsAsync(int workOrderId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves the routing operations of a work order, including location details, in operation sequence order.
+    /// </summary>
+    /// <param name="workOrderId">the unique work order identifier</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    /// <returns>The operations, or an empty list when the work order has no routing</returns>
+    Task<IReadOnlyList<WorkOrderRouting>> GetOperationsByWorkOrderIdAsync(int workOrderId, CancellationToken cancellationToken = default);
 }

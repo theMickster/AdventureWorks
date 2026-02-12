@@ -59,7 +59,7 @@ Real credentials live in user secrets, not in `appsettings.json`. The key values
 All commands run from `tools/console-apps/`:
 
 ```bash
-dotnet test AdventureWorks.DbReset.Console.Tests -- xUnit.MaxParallelThreads=1
+dotnet test AdventureWorks.DbReset.Console.Tests
 ```
 
 ---
