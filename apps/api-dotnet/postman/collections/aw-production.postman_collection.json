@@ -429,6 +429,212 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Work Center Workload - All Dates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "const rows = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Returns all seven work centers\", function () {\r",
+                  "    pm.expect(rows).to.be.an(\"array\").with.lengthOf(7);\r",
+                  "    rows.forEach(function (row) {\r",
+                  "        pm.expect(row.locationId).to.be.a(\"number\");\r",
+                  "        pm.expect(row.locationName).to.be.a(\"string\").and.not.empty;\r",
+                  "        pm.expect(row.operationCount).to.be.above(0);\r",
+                  "        pm.expect(row.workOrderCount).to.be.within(1, row.operationCount);\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Hours add up to the baseline total\", function () {\r",
+                  "    const total = rows.reduce(function (sum, row) { return sum + row.totalActualResourceHrs; }, 0);\r",
+                  "    pm.expect(total).to.be.closeTo(228962.2, 0.01);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Sorted by hours, highest first\", function () {\r",
+                  "    rows.forEach(function (row, index) {\r",
+                  "        if (index > 0) pm.expect(rows[index - 1].totalActualResourceHrs).to.be.at.least(row.totalActualResourceHrs);\r",
+                  "    });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/manufacturing/work-centers/workload",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "manufacturing",
+                "work-centers",
+                "workload"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Work Center Workload - Date Range (2012)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "const rows = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Counts only operations that started in 2012\", function () {\r",
+                  "    pm.expect(rows).to.have.lengthOf(7);\r",
+                  "    pm.expect(rows[0].locationName).to.eql(\"Subassembly\");\r",
+                  "    pm.expect(rows[0].operationCount).to.eql(7622);\r",
+                  "    pm.expect(rows[0].totalActualResourceHrs).to.eql(22866);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/manufacturing/work-centers/workload?startDate=2012-01-01&endDate=2012-12-31",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "manufacturing",
+                "work-centers",
+                "workload"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2012-01-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2012-12-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Work Center Workload - No Operations In Range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Returns an empty list\", function () {\r",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/manufacturing/work-centers/workload?endDate=2011-01-01",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "manufacturing",
+                "work-centers",
+                "workload"
+              ],
+              "query": [
+                {
+                  "key": "endDate",
+                  "value": "2011-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Work Center Workload - Validation - Reversed Dates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be Bad Request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Error names the date range\", function () {\r",
+                  "    pm.expect(pm.response.text()).to.include(\"StartDate must be less than or equal to EndDate\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/manufacturing/work-centers/workload?startDate=2012-12-31&endDate=2012-01-01",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "manufacturing",
+                "work-centers",
+                "workload"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2012-12-31"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2012-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
