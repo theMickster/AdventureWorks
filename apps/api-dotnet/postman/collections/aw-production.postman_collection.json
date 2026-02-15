@@ -178,6 +178,290 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Components - Mountain-200 Black, 38",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return 89 rows\", function () {\r",
+                  "    pm.expect(response).to.be.an(\"array\").with.lengthOf(89);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Levels should run from 1 to 4\", function () {\r",
+                  "    pm.expect([...new Set(response.map(x => x.level))]).to.eql([1, 2, 3, 4]);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Every path should start at 782 and end at the component\", function () {\r",
+                  "    response.forEach(x => {\r",
+                  "        pm.expect(x.path[0]).to.eql(782);\r",
+                  "        pm.expect(x.path[x.path.length - 1]).to.eql(x.componentId);\r",
+                  "        pm.expect(x.path).to.have.lengthOf(x.level + 1);\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Part 401 should appear once per path\", function () {\r",
+                  "    const paths = response.filter(x => x.componentId === 401).map(x => x.path.join(\"/\"));\r",
+                  "    pm.expect(paths).to.eql([\"782/816/401\", \"782/824/401\"]);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/782/components",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "782",
+                "components"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Components - Direct Only",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return the 14 direct components\", function () {\r",
+                  "    pm.expect(response).to.be.an(\"array\").with.lengthOf(14);\r",
+                  "    response.forEach(x => pm.expect(x.level).to.eql(1));\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/782/components?depth=1",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "782",
+                "components"
+              ],
+              "query": [
+                {
+                  "key": "depth",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Components - Before First Start Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return an empty array\", function () {\r",
+                  "    pm.expect(response).to.be.an(\"array\").that.is.empty;\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/782/components?asOf=2010-01-01",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "782",
+                "components"
+              ],
+              "query": [
+                {
+                  "key": "asOf",
+                  "value": "2010-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Components - Purchased Part",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return an empty array\", function () {\r",
+                  "    pm.expect(response).to.be.an(\"array\").that.is.empty;\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/492/components",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "492",
+                "components"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Components - Product Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be not found\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Body should be a structured error\", function () {\r",
+                  "    pm.expect(response.error).to.be.a(\"string\");\r",
+                  "    pm.expect(response.correlationId).to.be.a(\"string\");\r",
+                  "    pm.expect(response.timestamp).to.be.a(\"string\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/9999999/components",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "9999999",
+                "components"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Components - Validation - Depth Out Of Range",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be bad request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should report Rule-01\", function () {\r",
+                  "    pm.expect(response.map(x => x.errorCode)).to.include(\"Rule-01\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/782/components?depth=26",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "782",
+                "components"
+              ],
+              "query": [
+                {
+                  "key": "depth",
+                  "value": "26"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ],
       "event": [
