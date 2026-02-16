@@ -18,6 +18,7 @@ export default function () {
   authenticatedGet('/api/v1/products');
   authenticatedGet('/api/v1/products/316');
   authenticatedGet('/api/v1/products/782/components');
+  authenticatedGet('/api/v1/products/401/where-used');
   authenticatedGet('/api/v1/product-models');
 
   // Product's id route parameter is int-typed, so unlike Departments' short id, 999999999 fits

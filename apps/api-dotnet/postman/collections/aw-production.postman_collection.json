@@ -462,6 +462,193 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Where Used - Part 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return 144 rows across 2 levels\", function () {\r",
+                  "    pm.expect(response).to.be.an(\"array\").with.lengthOf(144);\r",
+                  "    pm.expect([...new Set(response.map(x => x.level))]).to.eql([1, 2]);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Every path should start at the assembly and end at 401\", function () {\r",
+                  "    response.forEach(x => {\r",
+                  "        pm.expect(x.path[0]).to.eql(x.assemblyId);\r",
+                  "        pm.expect(x.path[x.path.length - 1]).to.eql(401);\r",
+                  "        pm.expect(x.path).to.have.lengthOf(x.level + 1);\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Product 782 should match the paths from its components route\", function () {\r",
+                  "    const rows = response.filter(x => x.assemblyId === 782);\r",
+                  "    pm.expect(rows.map(x => x.path.join(\"/\"))).to.eql([\"782/816/401\", \"782/824/401\"]);\r",
+                  "    rows.forEach(x => pm.expect(x.extendedQty).to.eql(1));\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/401/where-used",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "401",
+                "where-used"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Where Used - Before First Start Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return an empty array\", function () {\r",
+                  "    pm.expect(response).to.be.an(\"array\").that.is.empty;\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/401/where-used?asOf=2010-01-01",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "401",
+                "where-used"
+              ],
+              "query": [
+                {
+                  "key": "asOf",
+                  "value": "2010-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Where Used - Unused Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return an empty array\", function () {\r",
+                  "    pm.expect(response).to.be.an(\"array\").that.is.empty;\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/782/where-used",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "782",
+                "where-used"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Where Used - Product Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be not found\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Body should be a structured error\", function () {\r",
+                  "    pm.expect(response.error).to.be.a(\"string\");\r",
+                  "    pm.expect(response.correlationId).to.be.a(\"string\");\r",
+                  "    pm.expect(response.timestamp).to.be.a(\"string\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/9999999/where-used",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "9999999",
+                "where-used"
+              ]
+            }
+          },
+          "response": []
         }
       ],
       "event": [

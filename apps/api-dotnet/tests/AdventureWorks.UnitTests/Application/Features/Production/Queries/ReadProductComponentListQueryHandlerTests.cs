@@ -21,8 +21,8 @@ public sealed class ReadProductComponentListQueryHandlerTests
             .Setup(x => x.GetEffectiveLinesAsync(It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
-                new BillOfMaterialsLine(1, 2, "Two", 1m, "EA", new DateTime(2010, 1, 1), null),
-                new BillOfMaterialsLine(2, 3, "Three", 1m, "EA", new DateTime(2010, 1, 1), null)
+                new BillOfMaterialsLine(1, "One", 2, "Two", 1m, "EA", new DateTime(2010, 1, 1), null),
+                new BillOfMaterialsLine(2, "Two", 3, "Three", 1m, "EA", new DateTime(2010, 1, 1), null)
             ]);
 
         _sut = new ReadProductComponentListQueryHandler(

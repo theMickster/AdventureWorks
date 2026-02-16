@@ -27,6 +27,7 @@ public sealed class BillOfMaterialsRepository(AdventureWorksDbContext dbContext)
                 && (x.EndDate == null || x.EndDate > asOf))
             .Select(x => new BillOfMaterialsLine(
                 x.ProductAssemblyId!.Value,
+                x.ProductAssembly.Name,
                 x.ComponentId,
                 x.Component.Name,
                 x.PerAssemblyQty,

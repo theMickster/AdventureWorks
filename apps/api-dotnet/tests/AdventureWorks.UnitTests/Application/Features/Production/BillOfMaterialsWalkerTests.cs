@@ -63,6 +63,47 @@ public sealed class BillOfMaterialsWalkerTests
             .WithMessage($"The bill of materials has a cycle at product {cycleProduct}.");
     }
 
+    [Fact]
+    public void ListAssemblies_returns_direct_and_indirect_parents_with_the_path_from_the_assembly_down()
+    {
+        var result = BillOfMaterialsWalker.ListAssemblies(3, [Line(1, 2, 2m), Line(2, 3, 3m), Line(3, 4)]);
+
+        result.Select(x => (x.AssemblyId, x.AssemblyName, x.Level, x.ExtendedQty))
+            .Should().Equal((2, "Product 2", 1, 3m), (1, "Product 1", 2, 6m));
+        result[0].Path.Should().Equal(2, 3);
+        result[1].Path.Should().Equal(1, 2, 3);
+    }
+
+    [Fact]
+    public void ListAssemblies_returns_every_component_path_with_the_same_quantity()
+    {
+        // Product 9 is used twice by assembly 1 through subassemblies, and once directly
+        BillOfMaterialsLine[] lines =
+            [Line(1, 2, 2m), Line(1, 3, 3m), Line(2, 9, 4m), Line(3, 9, 5m), Line(1, 9, 7m), Line(9, 10, 0.5m)];
+
+        var components = BillOfMaterialsWalker.ListComponents(1, lines, 25);
+
+        foreach (var componentId in components.Select(x => x.ComponentId).Distinct())
+        {
+            var expected = components.Where(x => x.ComponentId == componentId)
+                .Select(x => (string.Join('/', x.Path), x.ExtendedQty));
+
+            var actual = BillOfMaterialsWalker.ListAssemblies(componentId, lines)
+                .Where(x => x.AssemblyId == 1)
+                .Select(x => (string.Join('/', x.Path), x.ExtendedQty));
+
+            actual.Should().BeEquivalentTo(expected);
+        }
+    }
+
+    [Fact]
+    public void ListAssemblies_throws_and_names_the_product_where_the_cycle_closes()
+    {
+        var act = () => BillOfMaterialsWalker.ListAssemblies(3, [Line(1, 2), Line(2, 1), Line(2, 3)]);
+
+        act.Should().Throw<ConflictException>().WithMessage("The bill of materials has a cycle at product 2.");
+    }
+
     private static BillOfMaterialsLine Line(int assemblyId, int componentId, decimal quantity = 1m) =>
-        new(assemblyId, componentId, $"Product {componentId}", quantity, "EA", new DateTime(2010, 1, 1), null);
+        new(assemblyId, $"Product {assemblyId}", componentId, $"Product {componentId}", quantity, "EA", new DateTime(2010, 1, 1), null);
 }

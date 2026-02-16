@@ -5,6 +5,7 @@ namespace AdventureWorks.Application.PersistenceContracts.Repositories.Productio
 /// </summary>
 public sealed record BillOfMaterialsLine(
     int AssemblyId,
+    string AssemblyName,
     int ComponentId,
     string ComponentName,
     decimal PerAssemblyQty,

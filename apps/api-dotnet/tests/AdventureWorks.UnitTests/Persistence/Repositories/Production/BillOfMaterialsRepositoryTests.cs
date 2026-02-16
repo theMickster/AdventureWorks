@@ -33,8 +33,9 @@ public sealed class BillOfMaterialsRepositoryTests : PersistenceUnitTestBase
     }
 
     [Fact]
-    public async Task GetEffectiveLinesAsync_skips_rows_without_an_assembly_and_fills_the_component_name()
+    public async Task GetEffectiveLinesAsync_skips_rows_without_an_assembly_and_fills_the_product_names()
     {
+        DbContext.Products.Add(new Product { ProductId = 1, Name = "Product 1" });
         SeedRow(componentId: 2, startDate: AsOf, endDate: null);
         SeedRow(componentId: 3, startDate: AsOf, endDate: null, assemblyId: null);
         await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
@@ -43,6 +44,7 @@ public sealed class BillOfMaterialsRepositoryTests : PersistenceUnitTestBase
 
         var line = result.Should().ContainSingle().Subject;
         line.AssemblyId.Should().Be(1);
+        line.AssemblyName.Should().Be("Product 1");
         line.ComponentName.Should().Be("Product 2");
         line.PerAssemblyQty.Should().Be(2.5m);
         line.UnitMeasureCode.Should().Be("EA");
