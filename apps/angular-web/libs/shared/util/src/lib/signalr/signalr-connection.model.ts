@@ -1,3 +1,4 @@
+export type { OrderStatusChangedEvent } from '@adventureworks/event-contracts';
 export type SignalRConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'reconnecting';
 
 export type SignalRHandler<T> = (payload: T) => void;

@@ -9,7 +9,7 @@
 
 ## Development Setup
 
-**Prerequisites**: .NET 10.0 SDK, Node.js 24+, SQL Server
+**Prerequisites**: .NET 10.0 SDK, Node.js 26+, SQL Server
 
 ```bash
 # .NET API

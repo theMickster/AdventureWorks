@@ -54,6 +54,24 @@ No Cosmos account key anywhere, and no Cosmos emulator: with `KeyVault__VaultUri
 | `ServiceBusConnection__fullyQualifiedNamespace` | `local.settings.json` (real namespace, `az login`) | App setting (identity-based, no connection string)             |
 | `BomBatchQueueName`                             | `local.settings.json` (`bom-batch-requests-local`) | App setting (`bom-batch-requests` or `bom-batch-requests-dev`) |
 
+## Notification Hub Functions Configuration (`apps/functions-node`)
+
+Nothing is provisioned in Azure yet, so the Azure Runtime column is the intended design and is unverified. It uses managed identity and no connection strings, like the other Functions apps. Locally, Aspire injects every value except the Application Insights one, which stays unset.
+
+| Config Key                              | Local Dev                          | Azure Runtime (intended)                                                        |
+| --------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
+| `AzureWebJobsStorage`                   | Aspire (Azurite)                   | `AzureWebJobsStorage__accountName` + `__credential=managedidentity`             |
+| `ServiceBusConnection`                  | Aspire (Service Bus emulator)      | `ServiceBusConnection__fullyQualifiedNamespace`                                 |
+| `AzureSignalRConnectionString`          | Aspire (SignalR emulator)          | `AzureSignalRConnectionString__serviceUri` + `__credential=managedidentity`     |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | Unset (traces go to the host log)  | App setting                                                                     |
+| `ServiceBusOrderStatusChangedTopicName` | Aspire (`order-status-changed`)    | App setting, with the `-dev` suffix in dev                                      |
+| `ServiceBusInventoryLowTopicName`       | Aspire (`inventory-low`)           | App setting, with the `-dev` suffix in dev                                      |
+| `ServiceBusEmployeeHiredTopicName`      | Aspire (`employee-hired`)          | App setting, with the `-dev` suffix in dev                                      |
+| `ServiceBusEmployeeTerminatedTopicName` | Aspire (`employee-terminated`)     | App setting, with the `-dev` suffix in dev                                      |
+| `ServiceBusProductPhotoProcessedTopicName` | Aspire (`product-photo-processed`) | App setting, with the `-dev` suffix in dev                                   |
+| `ServiceBusVendorAlertTopicName`        | Aspire (`vendor-alert`)            | App setting, with the `-dev` suffix in dev                                      |
+| `ServiceBusReportReadyTopicName`        | Aspire (`report-ready`)            | App setting, with the `-dev` suffix in dev                                      |
+
 ## Angular Configuration (Frontend)
 
 These values are baked into the Angular build as `__PLACEHOLDER__` tokens and replaced at deploy time by `infra/scripts/replace-tokens.sh`.

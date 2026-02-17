@@ -1,0 +1,52 @@
+# Validate the Notification Hub Functions app (TypeScript): install, lint, format check, type check, test, build.
+# Called as a job template from the main pipeline. It publishes no artifact because no Function App is provisioned yet.
+
+parameters:
+  - name: workingDirectory
+    type: string
+    default: "apps/functions-node"
+  - name: nodeVersion
+    type: string
+    default: "26"
+
+steps:
+  - task: UseNode@1
+    displayName: "Install Node.js ${{ parameters.nodeVersion }}"
+    inputs:
+      version: "${{ parameters.nodeVersion }}"
+
+  - task: Cache@2
+    displayName: "Cache npm packages"
+    inputs:
+      key: 'npm | "$(Agent.OS)" | ${{ parameters.workingDirectory }}/package-lock.json'
+      restoreKeys: 'npm | "$(Agent.OS)"'
+      path: "$(HOME)/.npm"
+
+  - script: npm ci $(npmVerbose)
+    displayName: "Install dependencies"
+    workingDirectory: "${{ parameters.workingDirectory }}"
+
+  - script: npm run lint
+    displayName: "Lint"
+    workingDirectory: "${{ parameters.workingDirectory }}"
+
+  - script: npm run format:check
+    displayName: "Format check"
+    workingDirectory: "${{ parameters.workingDirectory }}"
+
+  - script: npm run typecheck
+    displayName: "Type check"
+    workingDirectory: "${{ parameters.workingDirectory }}"
+
+  - script: npm audit --audit-level=high --omit=dev
+    displayName: "Security scan (npm audit)"
+    workingDirectory: "${{ parameters.workingDirectory }}"
+    continueOnError: true
+
+  - script: npm test
+    displayName: "Run tests"
+    workingDirectory: "${{ parameters.workingDirectory }}"
+
+  - script: npm run build
+    displayName: "Build"
+    workingDirectory: "${{ parameters.workingDirectory }}"

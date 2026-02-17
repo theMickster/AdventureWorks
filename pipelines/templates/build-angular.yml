@@ -7,7 +7,7 @@ parameters:
     default: "apps/angular-web"
   - name: nodeVersion
     type: string
-    default: "24"
+    default: "26"
   - name: artifactName
     type: string
     default: "angular-artifact"

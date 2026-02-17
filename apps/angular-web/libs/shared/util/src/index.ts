@@ -35,4 +35,5 @@ export type {
   SignalRConnectionStatus,
   SignalRHandler,
   EntityChangedEvent,
+  OrderStatusChangedEvent,
 } from './lib/signalr/signalr-connection.model';

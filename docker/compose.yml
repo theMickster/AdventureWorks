@@ -19,6 +19,8 @@ services:
   web:
     build:
       context: ../apps/angular-web
+      additional_contexts:
+        event-contracts: ../libs/typescript/event-contracts
       dockerfile: Dockerfile
     container_name: aw-web
     ports:

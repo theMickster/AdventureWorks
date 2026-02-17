@@ -16,6 +16,7 @@ updates:
   - package-ecosystem: npm
     directories:
       - /apps/angular-web
+      - /apps/functions-node
       - /apps/api-dotnet/tests/AdventureWorks.LoadTests.k6
     schedule:
       interval: weekly

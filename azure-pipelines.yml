@@ -75,6 +75,15 @@ stages:
         steps:
           - template: pipelines/templates/build-functions-rust.yml
 
+  - stage: BuildNodeFunctions
+    displayName: 'Build Node Functions'
+    dependsOn: []
+    jobs:
+      - job: BuildNotificationHubFunctions
+        displayName: 'Build Notification Hub Functions (TypeScript)'
+        steps:
+          - template: pipelines/templates/build-functions-node.yml
+
   - stage: BuildTools
     displayName: 'Build Console Apps and Aspire'
     dependsOn: []

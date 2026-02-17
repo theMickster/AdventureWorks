@@ -5,6 +5,7 @@ Aspire is the canonical local experience. One AppHost starts the API, Angular ap
 ## Prerequisites and setup
 
 - .NET SDK 10, Node.js/npm, and a Docker-compatible container runtime
+- Azure Functions Core Tools 4 (`func`) on your `PATH`, for the Functions apps
 - An AdventureWorks SQL Server with the latest DbUp scripts, including the saga allocation and outbox tables
 - The AppHost database secret:
 
@@ -29,12 +30,14 @@ Open the dashboard URL printed in the terminal. No emulator ports or connection 
 | `functions-storage`     | Session-scoped Azurite host and Durable storage                             |
 | `servicebus`            | Session-scoped emulator; its internal SQL is isolated from AdventureWorks   |
 | `sales-order-functions` | Durable saga, topic triggers, status endpoint, and outbox timer             |
+| `notification-hub`      | TypeScript Functions app: 7 event topics to SignalR (port 7072)             |
+| `signalr`               | Session-scoped Azure SignalR emulator (serverless mode)                     |
 | `saga-test-harness`     | Payment simulator, fixture controller, evidence reader, and smoke scenarios |
 | `api` / `angular-web`   | Existing application workflow                                               |
 | `dbup`                  | Explicit-start migration runner                                             |
 | `tosk-mssql`            | Health-only representation of the externally managed database               |
 
-The `sales-order-events` topic contains `sales-order-saga` and `sales-order-payment-results` subscriptions. Emulator state lasts only for the Aspire session.
+The `sales-order-events` topic contains `sales-order-saga` and `sales-order-payment-results` subscriptions. Each `notification-hub` topic, such as `order-status-changed`, has one `notification-hub` subscription. Emulator state lasts only for the Aspire session.
 
 ## Test harness commands
 

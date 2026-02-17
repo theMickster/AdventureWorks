@@ -1,0 +1,13 @@
+{
+  "name": "@adventureworks/event-contracts",
+  "version": "1.0.0",
+  "description": "Payload types for the domain events on Service Bus. Types only: no build step and no runtime code.",
+  "license": "MIT",
+  "private": true,
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts"
+    }
+  }
+}

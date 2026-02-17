@@ -12,6 +12,7 @@ Use the most specific guidance that applies to the files you are touching:
 - DbUp-specific guidance: `.github/instructions/dbup.instructions.md`
 - Functions-specific GitHub Copilot guidance: `.github/instructions/functions-dotnet.instructions.md`
 - Rust Functions-specific GitHub Copilot guidance: `.github/instructions/functions-rust.instructions.md`
+- Notification Hub Functions guidance: `apps/functions-node/.claude/CLAUDE.md`
 - API Claude-specific guidance: `apps/api-dotnet/.claude/CLAUDE.md`
 - API implementation/testing walkthroughs:
   - `apps/api-dotnet/.claude/guides/adding-features.md`
@@ -27,6 +28,8 @@ This monorepo contains:
 - `apps/angular-web/` — Angular 22 + Nx frontend
 - `apps/functions-dotnet/` — .NET 10 isolated-worker Azure Functions (Sales Order Saga)
 - `apps/functions-rust/` — Rust Azure Functions custom handler (BOM cost explosion)
+- `apps/functions-node/` — TypeScript Azure Functions (Notification Hub: Service Bus events to SignalR)
+- `libs/typescript/event-contracts/` — event payload types shared by `apps/functions-node` and Angular
 - `database/dbup/` — DbUp migration tooling
 - `database/sql-change-automation/` — SQL Change Automation project
 - `tools/console-apps/` — utility console apps

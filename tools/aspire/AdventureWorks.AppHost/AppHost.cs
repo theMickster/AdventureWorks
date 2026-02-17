@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using Aspire.Hosting.ApplicationModel;
+using Aspire.Hosting.Azure;
 using AdventureWorks.AppHost;
 using Aspire.Hosting.Lifecycle;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +13,8 @@ const string TopicName = "sales-order-events";
 const string SagaSubscription = "sales-order-saga";
 const string PaymentSubscription = "sales-order-payment-results";
 const string BomBatchQueue = "bom-batch-requests";
+const string NotificationSubscription = "notification-hub";
+const int NotificationHubPort = 7072;
 
 var builder = DistributedApplication.CreateBuilder(args);
 builder.Services.AddEventingSubscriber<ExternalContainerEventSubscriber>();
@@ -58,6 +61,37 @@ harness.WithEnvironment("Functions__BaseUrl", functions.GetEndpoint("http"))
     .WithParentRelationship(functions)
     .WaitFor(functions);
 AddHarnessCommands(harness);
+
+var signalR = builder.AddAzureSignalR("signalr", AzureSignalRServiceMode.Serverless).RunAsEmulator();
+// AzureWebJobsStorage: the Functions host keeps its own state in blob storage.
+var notificationHostStorage = storage.AddBlobs("notification-hub-storage");
+var notificationHub = builder.AddJavaScriptApp("notification-hub", "../../../apps/functions-node", "start")
+    .WithHttpEndpoint(port: NotificationHubPort, name: "http", isProxied: false)
+    .WithEnvironment("FUNCTIONS_WORKER_RUNTIME", "node")
+    .WithEnvironment("AzureWebJobsStorage", notificationHostStorage)
+    .WithEnvironment("ServiceBusConnection", serviceBus)
+    .WithEnvironment("AzureSignalRConnectionString", signalR)
+    .WithExplicitStart()
+    .WaitFor(storage)
+    .WaitFor(serviceBus)
+    .WaitFor(signalR);
+// Setting name in apps/functions-node/src/events.ts -> topic name. Each topic has one subscription per consumer.
+var notificationTopics = new Dictionary<string, string>
+{
+    ["ServiceBusOrderStatusChangedTopicName"] = "order-status-changed",
+    ["ServiceBusInventoryLowTopicName"] = "inventory-low",
+    ["ServiceBusEmployeeHiredTopicName"] = "employee-hired",
+    ["ServiceBusEmployeeTerminatedTopicName"] = "employee-terminated",
+    ["ServiceBusProductPhotoProcessedTopicName"] = "product-photo-processed",
+    ["ServiceBusVendorAlertTopicName"] = "vendor-alert",
+    ["ServiceBusReportReadyTopicName"] = "report-ready"
+};
+foreach (var (setting, topic) in notificationTopics)
+{
+    // Subscription resource names must be unique in the app model, so the topic name is part of the resource name.
+    serviceBus.AddServiceBusTopic(topic).AddServiceBusSubscription($"{topic}-{NotificationSubscription}", NotificationSubscription);
+    notificationHub.WithEnvironment(setting, topic);
+}
 
 builder.AddProject<Projects.AdventureWorks_DbUp>("dbup")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")

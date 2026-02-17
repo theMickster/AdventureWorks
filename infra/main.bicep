@@ -30,7 +30,7 @@ param namingPrefix string = 'mick-adventureworks'
 param apiRuntimeStack string = 'DOTNETCORE|10.0'
 
 @description('Node runtime stack for Web App Services')
-param webRuntimeStack string = 'NODE|24-lts'
+param webRuntimeStack string = 'NODE|26'
 
 @description('Whether to deploy the Sales Order Saga Function App slice (Feature 608/610). Dev-only for now — prod stays false until a later story provisions it.')
 param deploySalesOrderSaga bool = false

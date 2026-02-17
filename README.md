@@ -9,11 +9,12 @@ AdventureWorks is a sample application built around Microsoft's AdventureWorks S
 | Area                    | Technology                                         |
 | ----------------------- | -------------------------------------------------- |
 | **Backend**             | .NET 10                                            |
-| **Functions**           | .NET 10 Azure Functions and a Rust custom handler  |
+| **Functions**           | .NET 10, TypeScript, and a Rust custom handler     |
 | **Frontend**            | Angular 22 and Nx 24                               |
 | **Design system**       | Tailwind CSS 4 and DaisyUI 5                       |
 | **Database**            | SQL Server, Entity Framework Core, DbUp, Cosmos DB |
 | **Messaging**           | Azure Service Bus, RabbitMQ (integration tests)    |
+| **Real-time**           | SignalR in the API, Azure SignalR Service          |
 | **Caching**             | Redis                                              |
 | **Local orchestration** | .NET Aspire                                        |
 | **Containers**          | Docker Compose                                     |
@@ -22,7 +23,7 @@ AdventureWorks is a sample application built around Microsoft's AdventureWorks S
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Node.js 24 or later](https://nodejs.org/) and npm
+- [Node.js 26 or later](https://nodejs.org/) and npm
 - A Docker-compatible container runtime
 - Access to a SQL Server instance containing the AdventureWorks database
 - [Visual Studio](https://visualstudio.microsoft.com/) or [Visual Studio Code](https://code.visualstudio.com/)
@@ -55,6 +56,9 @@ AdventureWorks/
 │   ├── functions-dotnet/ # Azure Functions workspace
 │   │   ├── src/ # Functions source projects
 │   │   └── tests/ # Functions test projects
+│   ├── functions-node/ # TypeScript Azure Functions (Notification Hub)
+│   │   ├── src/ # Triggers, SignalR output, telemetry
+│   │   └── test/ # Unit tests
 │   └── functions-rust/ # Rust Azure Functions custom handler (BOM cost engine)
 │       ├── src/ # Handler library and binary
 │       └── tests/ # Integration and live tests
@@ -63,7 +67,8 @@ AdventureWorks/
 ├── docs/ # Repository documentation
 ├── infra/ # Infrastructure as code
 ├── libs/ # Shared libraries
-│   └── dotnet/ # AdventureWorks.Connections (connection catalog used by the API, Functions, DbUp, and console tools)
+│   ├── dotnet/ # AdventureWorks.Connections (connection catalog used by the API, Functions, DbUp, and console tools)
+│   └── typescript/ # @adventureworks/event-contracts (event payload types used by functions-node and Angular)
 ├── pipelines/ # CI/CD definitions and templates
 └── tools/ # Local development and utility projects
     ├── aspire/ # Aspire AppHost and its documentation

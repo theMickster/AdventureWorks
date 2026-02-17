@@ -9,7 +9,7 @@ param location string
 @description('Resource ID of the App Service Plan')
 param appServicePlanId string
 
-@description('Linux runtime stack (e.g., DOTNETCORE|10.0, NODE|24-lts)')
+@description('Linux runtime stack (e.g., DOTNETCORE|10.0, NODE|26)')
 param runtimeStack string
 
 type appSetting = {

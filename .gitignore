@@ -381,5 +381,9 @@ apps/functions-rust/target/
 apps/functions-rust/handler
 apps/functions-rust/local.settings.json
 
+# Node functions app: TypeScript output and local host settings
+apps/functions-node/dist/
+apps/functions-node/local.settings.json
+
 # Playwright MCP
 .playwright-mcp/

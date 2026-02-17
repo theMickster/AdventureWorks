@@ -15,7 +15,7 @@ Manual deployment of Azure infrastructure using Bicep templates. The pipeline do
 |----------|:---:|-------|
 | App Service Plan | Yes | Linux B1, shared across all 4 App Services |
 | API App Services (dev + prod) | Yes | .NET 10, managed identity, HTTPS, FTP disabled |
-| Web App Services (dev + prod) | Yes | Node 24, HTTPS, FTP disabled |
+| Web App Services (dev + prod) | Yes | Node 26, HTTPS, FTP disabled |
 | Key Vault RBAC | Yes | Grants API managed identities Key Vault Secrets User (cross-RG) |
 | Application Insights | No | Referenced as `existing` (same RG) |
 | Key Vault | No | Referenced as `existing` (different RG) |
