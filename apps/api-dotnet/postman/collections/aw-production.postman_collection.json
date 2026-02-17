@@ -649,6 +649,188 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Vendors - Part 319",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Preferred vendor should come first, then by standard price\", function () {\r",
+                  "    pm.expect(response.map(x => x.vendorId)).to.eql([1556, 1678, 1578]);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Inactive vendor should be included and flagged\", function () {\r",
+                  "    pm.expect(response[1].activeFlag).to.eql(false);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should return the price, lead time and order limits\", function () {\r",
+                  "    pm.expect(response[0]).to.include({\r",
+                  "        standardPrice: 44.21,\r",
+                  "        averageLeadTime: 19,\r",
+                  "        minOrderQty: 100,\r",
+                  "        maxOrderQty: 1000,\r",
+                  "        unitMeasureCode: \"EA\",\r",
+                  "        preferredVendorStatus: true\r",
+                  "    });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/319/vendors",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "319",
+                "vendors"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Vendors - Tied Price",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Vendors with the same price should be ordered by lead time\", function () {\r",
+                  "    pm.expect(response.map(x => x.vendorId)).to.eql([1658, 1506]);\r",
+                  "    pm.expect(response.map(x => x.averageLeadTime)).to.eql([15, 18]);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/935/vendors",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "935",
+                "vendors"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Vendors - Manufactured Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return an empty array\", function () {\r",
+                  "    pm.expect(response).to.be.an(\"array\").that.is.empty;\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/782/vendors",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "782",
+                "vendors"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Vendors - Product Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be not found\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Body should be a structured error\", function () {\r",
+                  "    pm.expect(response.error).to.be.a(\"string\");\r",
+                  "    pm.expect(response.correlationId).to.be.a(\"string\");\r",
+                  "    pm.expect(response.timestamp).to.be.a(\"string\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/9999999/vendors",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "9999999",
+                "vendors"
+              ]
+            }
+          },
+          "response": []
         }
       ],
       "event": [

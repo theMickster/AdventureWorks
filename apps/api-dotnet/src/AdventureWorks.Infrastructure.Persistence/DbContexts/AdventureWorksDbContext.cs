@@ -108,6 +108,8 @@ public class AdventureWorksDbContext : DbContext, IAdventureWorksDbContext
 
     public DbSet<BillOfMaterials> BillsOfMaterials { get; set; }
 
+    public DbSet<ProductVendor> ProductVendors { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var assemblyWithConfigurations = GetType().Assembly;

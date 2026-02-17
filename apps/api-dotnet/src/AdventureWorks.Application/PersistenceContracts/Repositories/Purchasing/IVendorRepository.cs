@@ -66,4 +66,18 @@ public interface IVendorRepository : IAsyncRepository<Vendor>
         int vendorId,
         VendorPurchaseOrderParameter parameters,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves every vendor that supplies a product, including inactive vendors.
+    /// </summary>
+    /// <remarks>
+    /// Preferred vendors come first, then the lowest standard price, the shortest average lead time
+    /// and the lowest vendor id.
+    /// </remarks>
+    /// <param name="productId">the product primary key</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    /// <returns>The vendors for the product; empty when it has none or does not exist</returns>
+    Task<IReadOnlyList<ProductVendorModel>> GetProductVendorsAsync(
+        int productId,
+        CancellationToken cancellationToken = default);
 }

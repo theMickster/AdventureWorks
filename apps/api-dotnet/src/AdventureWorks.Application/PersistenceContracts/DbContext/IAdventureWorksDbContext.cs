@@ -80,4 +80,6 @@ public interface IAdventureWorksDbContext
     DbSet<WorkOrderRouting> WorkOrderRoutings { get; set; }
 
     DbSet<BillOfMaterials> BillsOfMaterials { get; set; }
+
+    DbSet<ProductVendor> ProductVendors { get; set; }
 }

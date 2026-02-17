@@ -662,4 +662,65 @@ public sealed class VendorRepositoryTests : PersistenceUnitTestBase
         totalCount.Should().Be(5);
         results.Select(x => x.PurchaseOrderId).Should().ContainInOrder(3, 2);
     }
+
+    [Fact]
+    public async Task GetProductVendorsAsync_SortsByPreferredThenPriceThenLeadTimeThenVendorId()
+    {
+        // Each sort key decides one position, and the preferred vendors are not the cheapest
+        SeedVendor(10, spend: null, preferredVendorStatus: false);
+        SeedVendor(20, spend: null);
+        SeedVendor(30, spend: null);
+        SeedVendor(40, spend: null);
+        SeedVendor(50, spend: null, activeFlag: false);
+        SeedProductVendor(1, 10, standardPrice: 1m, averageLeadTime: 1);
+        SeedProductVendor(1, 40, standardPrice: 9m, averageLeadTime: 5);
+        SeedProductVendor(1, 30, standardPrice: 8m, averageLeadTime: 7);
+        SeedProductVendor(1, 20, standardPrice: 9m, averageLeadTime: 5);
+        SeedProductVendor(1, 50, standardPrice: 9m, averageLeadTime: 2);
+        SeedProductVendor(2, 20, standardPrice: 1m, averageLeadTime: 1);
+        await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var results = await _sut.GetProductVendorsAsync(1, TestContext.Current.CancellationToken);
+
+        results.Select(x => x.VendorId).Should().Equal(30, 50, 20, 40, 10);
+    }
+
+    [Fact]
+    public async Task GetProductVendorsAsync_MapsEveryField()
+    {
+        SeedVendor(10, spend: null, preferredVendorStatus: true, activeFlag: false);
+        SeedProductVendor(1, 10, standardPrice: 44.21m, averageLeadTime: 19);
+        await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var results = await _sut.GetProductVendorsAsync(1, TestContext.Current.CancellationToken);
+
+        results.Should().ContainSingle().Which.Should().BeEquivalentTo(new ProductVendorModel
+        {
+            VendorId = 10,
+            VendorName = "Vendor 10",
+            StandardPrice = 44.21m,
+            LastReceiptCost = null,
+            LastReceiptDate = null,
+            AverageLeadTime = 19,
+            MinOrderQty = 100,
+            MaxOrderQty = 1000,
+            UnitMeasureCode = "EA",
+            PreferredVendorStatus = true,
+            ActiveFlag = false
+        });
+    }
+
+    private void SeedProductVendor(int productId, int vendorId, decimal standardPrice, int averageLeadTime) =>
+        DbContext.ProductVendors.Add(new ProductVendor
+        {
+            ProductId = productId,
+            BusinessEntityId = vendorId,
+            StandardPrice = standardPrice,
+            AverageLeadTime = averageLeadTime,
+            MinOrderQty = 100,
+            MaxOrderQty = 1000,
+            // Padded as SQL Server returns nchar(3)
+            UnitMeasureCode = "EA ",
+            ModifiedDate = StandardModifiedDate
+        });
 }

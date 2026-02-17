@@ -288,4 +288,34 @@ public sealed class VendorRepository(AdventureWorksDbContext dbContext)
 
         return (results.AsReadOnly(), totalCount, true);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<ProductVendorModel>> GetProductVendorsAsync(
+        int productId,
+        CancellationToken cancellationToken = default)
+    {
+        return await DbContext.ProductVendors
+            .AsNoTracking()
+            .Where(x => x.ProductId == productId)
+            .OrderByDescending(x => x.BusinessEntity.PreferredVendorStatus)
+            .ThenBy(x => x.StandardPrice)
+            .ThenBy(x => x.AverageLeadTime)
+            .ThenBy(x => x.BusinessEntityId)
+            .Select(x => new ProductVendorModel
+            {
+                VendorId = x.BusinessEntityId,
+                VendorName = x.BusinessEntity.Name,
+                StandardPrice = x.StandardPrice,
+                LastReceiptCost = x.LastReceiptCost,
+                LastReceiptDate = x.LastReceiptDate,
+                AverageLeadTime = x.AverageLeadTime,
+                MinOrderQty = x.MinOrderQty,
+                MaxOrderQty = x.MaxOrderQty,
+                // nchar(3) comes back padded from SQL Server
+                UnitMeasureCode = x.UnitMeasureCode.Trim(),
+                PreferredVendorStatus = x.BusinessEntity.PreferredVendorStatus,
+                ActiveFlag = x.BusinessEntity.ActiveFlag
+            })
+            .ToListAsync(cancellationToken);
+    }
 }
