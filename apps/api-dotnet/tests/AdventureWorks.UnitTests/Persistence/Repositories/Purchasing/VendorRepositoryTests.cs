@@ -710,6 +710,120 @@ public sealed class VendorRepositoryTests : PersistenceUnitTestBase
         });
     }
 
+    [Fact]
+    public async Task GetVendorContactsAsync_ReturnsOnlyTheVendorsContactsWithEveryFieldInOrder()
+    {
+        DbContext.ContactTypes.AddRange(
+            new ContactTypeEntity { ContactTypeId = 17, Name = "Sales Associate" },
+            new ContactTypeEntity { ContactTypeId = 19, Name = "Sales Representative" });
+        DbContext.Persons.AddRange(
+            new PersonEntity
+            {
+                BusinessEntityId = 100,
+                Title = "Ms.",
+                FirstName = "Paula",
+                MiddleName = "R.",
+                LastName = "Moberly",
+                Suffix = "Jr."
+            },
+            new PersonEntity { BusinessEntityId = 200, FirstName = "Suzanne", LastName = "Kurjan" });
+        // Added out of order, with one row that belongs to another business entity
+        DbContext.BusinessEntityContacts.AddRange(
+            new BusinessEntityContactEntity { BusinessEntityId = 1492, PersonId = 200, ContactTypeId = 17 },
+            new BusinessEntityContactEntity { BusinessEntityId = 1492, PersonId = 100, ContactTypeId = 19 },
+            new BusinessEntityContactEntity { BusinessEntityId = 1494, PersonId = 100, ContactTypeId = 17 },
+            new BusinessEntityContactEntity { BusinessEntityId = 1492, PersonId = 100, ContactTypeId = 17 });
+        await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var results = await _sut.GetVendorContactsAsync(1492, TestContext.Current.CancellationToken);
+
+        results.Select(x => (x.Id, x.ContactTypeId)).Should().Equal((100, 17), (100, 19), (200, 17));
+        results[0].Should().BeEquivalentTo(new VendorContactModel
+        {
+            Id = 100,
+            Title = "Ms.",
+            FirstName = "Paula",
+            MiddleName = "R.",
+            LastName = "Moberly",
+            Suffix = "Jr.",
+            ContactTypeId = 17,
+            ContactTypeName = "Sales Associate",
+            VendorId = 1492
+        });
+        results[2].Title.Should().BeNull();
+        results[2].MiddleName.Should().BeNull();
+        results[2].Suffix.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task GetVendorAddressesAsync_ReturnsOnlyTheVendorsAddressesWithEveryFieldInOrder()
+    {
+        DbContext.CountryRegions.Add(new CountryRegionEntity { CountryRegionCode = "US", Name = "United States" });
+        DbContext.StateProvinces.Add(new StateProvinceEntity
+        {
+            StateProvinceId = 79,
+            // Padded as SQL Server returns nchar(3)
+            StateProvinceCode = "WA ",
+            CountryRegionCode = "US",
+            Name = "Washington"
+        });
+        DbContext.AddressTypes.AddRange(
+            new AddressTypeEntity { AddressTypeId = 3, Name = "Main Office" },
+            new AddressTypeEntity { AddressTypeId = 5, Name = "Shipping" });
+        DbContext.Addresses.AddRange(
+            new AddressEntity
+            {
+                AddressId = 10,
+                AddressLine1 = "28 San Marino Ct.",
+                City = "Bellingham",
+                StateProvinceId = 79,
+                PostalCode = "98225"
+            },
+            new AddressEntity
+            {
+                AddressId = 20,
+                AddressLine1 = "1 Dock Rd.",
+                AddressLine2 = "Bay 4",
+                City = "Bellingham",
+                StateProvinceId = 79,
+                PostalCode = "98225"
+            });
+        // Added out of order, with one row that belongs to another business entity
+        DbContext.BusinessEntityAddresses.AddRange(
+            new BusinessEntityAddressEntity { BusinessEntityId = 1492, AddressId = 20, AddressTypeId = 3 },
+            new BusinessEntityAddressEntity { BusinessEntityId = 1492, AddressId = 10, AddressTypeId = 5 },
+            new BusinessEntityAddressEntity { BusinessEntityId = 1494, AddressId = 10, AddressTypeId = 3 },
+            new BusinessEntityAddressEntity
+            {
+                BusinessEntityId = 1492,
+                AddressId = 10,
+                AddressTypeId = 3,
+                ModifiedDate = StandardModifiedDate
+            });
+        await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var results = await _sut.GetVendorAddressesAsync(1492, TestContext.Current.CancellationToken);
+
+        results.Select(x => (x.Id, x.AddressTypeId)).Should().Equal((10, 3), (10, 5), (20, 3));
+        results[0].Should().BeEquivalentTo(new VendorAddressModel
+        {
+            Id = 10,
+            VendorId = 1492,
+            AddressTypeId = 3,
+            AddressTypeName = "Main Office",
+            AddressLine1 = "28 San Marino Ct.",
+            AddressLine2 = null,
+            City = "Bellingham",
+            StateProvinceCode = "WA",
+            StateProvinceName = "Washington",
+            CountryRegionCode = "US",
+            CountryRegionName = "United States",
+            PostalCode = "98225",
+            ModifiedDate = StandardModifiedDate
+        });
+        results[2].AddressLine2.Should().Be("Bay 4");
+    }
+
     private void SeedProductVendor(int productId, int vendorId, decimal standardPrice, int averageLeadTime) =>
         DbContext.ProductVendors.Add(new ProductVendor
         {

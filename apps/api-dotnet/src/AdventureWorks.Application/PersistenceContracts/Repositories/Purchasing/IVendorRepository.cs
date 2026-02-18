@@ -80,4 +80,31 @@ public interface IVendorRepository : IAsyncRepository<Vendor>
     Task<IReadOnlyList<ProductVendorModel>> GetProductVendorsAsync(
         int productId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Determines whether a vendor with the specified identifier exists.
+    /// </summary>
+    /// <param name="vendorId">the vendor primary key</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    Task<bool> ExistsAsync(int vendorId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves a vendor's contacts, ordered by person ID, then contact type ID.
+    /// </summary>
+    /// <param name="vendorId">the vendor primary key</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    /// <returns>The contacts; empty when the business entity has none</returns>
+    Task<IReadOnlyList<VendorContactModel>> GetVendorContactsAsync(
+        int vendorId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves a vendor's addresses, ordered by address ID, then address type ID.
+    /// </summary>
+    /// <param name="vendorId">the vendor primary key</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    /// <returns>The addresses; empty when the business entity has none</returns>
+    Task<IReadOnlyList<VendorAddressModel>> GetVendorAddressesAsync(
+        int vendorId,
+        CancellationToken cancellationToken = default);
 }

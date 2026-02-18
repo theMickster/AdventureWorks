@@ -134,4 +134,58 @@ public sealed class ReadVendorController : ControllerBase
 
         return Ok(searchResult);
     }
+
+    /// <summary>
+    /// Retrieve a vendor's contacts.
+    /// </summary>
+    /// <param name="vendorId">the vendor primary key</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The vendor's contacts; empty when there are none</returns>
+    [HttpGet("{vendorId:int}/contacts")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IReadOnlyList<VendorContactModel>))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetVendorContactsAsync(
+        [FromRoute] int vendorId,
+        CancellationToken cancellationToken = default)
+    {
+        if (vendorId <= 0)
+        {
+            return BadRequest();
+        }
+
+        // A missing vendor throws KeyNotFoundException, which ExceptionHandlerMiddleware translates
+        // to a structured 404 body.
+        var result = await _mediator.Send(new ReadVendorContactListQuery { VendorId = vendorId }, cancellationToken);
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Retrieve a vendor's addresses.
+    /// </summary>
+    /// <param name="vendorId">the vendor primary key</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The vendor's addresses; empty when there are none</returns>
+    [HttpGet("{vendorId:int}/addresses")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IReadOnlyList<VendorAddressModel>))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetVendorAddressesAsync(
+        [FromRoute] int vendorId,
+        CancellationToken cancellationToken = default)
+    {
+        if (vendorId <= 0)
+        {
+            return BadRequest();
+        }
+
+        // A missing vendor throws KeyNotFoundException, which ExceptionHandlerMiddleware translates
+        // to a structured 404 body.
+        var result = await _mediator.Send(new ReadVendorAddressListQuery { VendorId = vendorId }, cancellationToken);
+
+        return Ok(result);
+    }
 }

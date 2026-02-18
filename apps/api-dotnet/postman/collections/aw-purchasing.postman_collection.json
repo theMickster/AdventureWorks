@@ -1019,6 +1019,374 @@
 			]
 		},
 		{
+			"name": "Contacts",
+			"id": "bd5cada9-f7d1-468d-b7f1-45686963a078",
+			"item": [
+				{
+					"name": "Get Vendor Contacts",
+					"id": "5309b7fa-a004-4b61-9721-b22d940fda6c",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Has X-Correlation-Id header\", function () {",
+									"    pm.response.to.have.header(\"X-Correlation-Id\");",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Vendor 1492 has three contacts\", function () {",
+									"    pm.expect(body).to.be.an(\"array\").with.lengthOf(3);",
+									"    body.forEach(function (c) {",
+									"        pm.expect(c.vendorId).to.eql(1492);",
+									"    });",
+									"});",
+									"",
+									"pm.test(\"Paula Moberly is a Sales Associate\", function () {",
+									"    var paula = body.find(function (c) { return c.firstName === \"Paula\" && c.lastName === \"Moberly\"; });",
+									"    pm.expect(paula).to.not.be.undefined;",
+									"    pm.expect(paula.contactTypeName).to.eql(\"Sales Associate\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/1492/contacts",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"1492",
+								"contacts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vendor Contacts - Unknown Vendor (404)",
+					"id": "756d11bb-0114-4318-ada8-4d00fafe4c66",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status should be Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Response has structured error body\", function () {",
+									"    pm.expect(body).to.have.property(\"error\");",
+									"    pm.expect(body).to.have.property(\"correlationId\");",
+									"    pm.expect(body).to.have.property(\"timestamp\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/9999999/contacts",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"9999999",
+								"contacts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vendor Contacts - Store Id (404)",
+					"id": "c0953d82-604e-476a-9159-cd653394ee17",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status should be Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Response has structured error body\", function () {",
+									"    pm.expect(body).to.have.property(\"error\");",
+									"    pm.expect(body).to.have.property(\"correlationId\");",
+									"    pm.expect(body).to.have.property(\"timestamp\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/292/contacts",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"292",
+								"contacts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vendor Contacts - Invalid Id (400)",
+					"id": "22a2f31d-2597-497f-912f-a2643228350b",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status should be Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/0/contacts",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"0",
+								"contacts"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Addresses",
+			"id": "d54e18da-7c7c-4422-9483-4616bd53fe17",
+			"item": [
+				{
+					"name": "Get Vendor Addresses",
+					"id": "8d5f05d7-deaf-48c5-b508-0a982564f256",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Has X-Correlation-Id header\", function () {",
+									"    pm.response.to.have.header(\"X-Correlation-Id\");",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Vendor 1492 has its Main Office address\", function () {",
+									"    pm.expect(body).to.be.an(\"array\").with.lengthOf(1);",
+									"    var a = body[0];",
+									"    pm.expect(a.vendorId).to.eql(1492);",
+									"    pm.expect(a.addressTypeName).to.eql(\"Main Office\");",
+									"    pm.expect(a.addressLine1).to.eql(\"28 San Marino Ct.\");",
+									"    pm.expect(a.city).to.eql(\"Bellingham\");",
+									"    pm.expect(a.stateProvinceCode).to.eql(\"WA\");",
+									"    pm.expect(a.countryRegionName).to.eql(\"United States\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/1492/addresses",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"1492",
+								"addresses"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vendor Addresses - Unknown Vendor (404)",
+					"id": "7327fbdd-d23b-4a8f-b3eb-7fc97094cdf2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status should be Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Response has structured error body\", function () {",
+									"    pm.expect(body).to.have.property(\"error\");",
+									"    pm.expect(body).to.have.property(\"correlationId\");",
+									"    pm.expect(body).to.have.property(\"timestamp\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/9999999/addresses",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"9999999",
+								"addresses"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vendor Addresses - Store Id (404)",
+					"id": "0048b706-63a8-4852-9c33-4f427f68187c",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status should be Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Response has structured error body\", function () {",
+									"    pm.expect(body).to.have.property(\"error\");",
+									"    pm.expect(body).to.have.property(\"correlationId\");",
+									"    pm.expect(body).to.have.property(\"timestamp\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/292/addresses",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"292",
+								"addresses"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vendor Addresses - Invalid Id (400)",
+					"id": "73e3469e-43dc-418b-8a78-17305ceb2831",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status should be Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/0/addresses",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"0",
+								"addresses"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
 			"name": "Purchase Order Detail",
 			"id": "2410a805-9ffc-4aff-9412-5e034db64293",
 			"item": [

@@ -318,4 +318,65 @@ public sealed class VendorRepository(AdventureWorksDbContext dbContext)
             })
             .ToListAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<bool> ExistsAsync(int vendorId, CancellationToken cancellationToken = default)
+    {
+        return await DbContext.Vendors.AsNoTracking().AnyAsync(x => x.BusinessEntityId == vendorId, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<VendorContactModel>> GetVendorContactsAsync(
+        int vendorId,
+        CancellationToken cancellationToken = default)
+    {
+        return await DbContext.BusinessEntityContacts
+            .AsNoTracking()
+            .Where(x => x.BusinessEntityId == vendorId)
+            .OrderBy(x => x.PersonId)
+            .ThenBy(x => x.ContactTypeId)
+            .Select(x => new VendorContactModel
+            {
+                Id = x.PersonId,
+                Title = x.Person.Title,
+                FirstName = x.Person.FirstName,
+                MiddleName = x.Person.MiddleName,
+                LastName = x.Person.LastName,
+                Suffix = x.Person.Suffix,
+                ContactTypeId = x.ContactTypeId,
+                ContactTypeName = x.ContactType.Name,
+                VendorId = x.BusinessEntityId
+            })
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<VendorAddressModel>> GetVendorAddressesAsync(
+        int vendorId,
+        CancellationToken cancellationToken = default)
+    {
+        return await DbContext.BusinessEntityAddresses
+            .AsNoTracking()
+            .Where(x => x.BusinessEntityId == vendorId)
+            .OrderBy(x => x.AddressId)
+            .ThenBy(x => x.AddressTypeId)
+            .Select(x => new VendorAddressModel
+            {
+                Id = x.AddressId,
+                VendorId = x.BusinessEntityId,
+                AddressTypeId = x.AddressTypeId,
+                AddressTypeName = x.AddressType.Name,
+                AddressLine1 = x.Address.AddressLine1,
+                AddressLine2 = x.Address.AddressLine2,
+                City = x.Address.City,
+                // nchar(3) comes back padded from SQL Server
+                StateProvinceCode = x.Address.StateProvince.StateProvinceCode.Trim(),
+                StateProvinceName = x.Address.StateProvince.Name,
+                CountryRegionCode = x.Address.StateProvince.CountryRegion.CountryRegionCode,
+                CountryRegionName = x.Address.StateProvince.CountryRegion.Name,
+                PostalCode = x.Address.PostalCode,
+                ModifiedDate = x.ModifiedDate
+            })
+            .ToListAsync(cancellationToken);
+    }
 }
