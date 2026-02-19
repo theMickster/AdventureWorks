@@ -136,6 +136,45 @@ public sealed class ReadVendorController : ControllerBase
     }
 
     /// <summary>
+    /// Retrieve a paginated list of the products a vendor supplies.
+    /// </summary>
+    /// <remarks>
+    /// ## Sorting
+    /// Results are always ordered by product name — there is no client-facing sort parameter.
+    ///
+    /// ## Pagination
+    /// - `pageNumber`: Page number (1-based). Defaults to 1.
+    /// - `pageSize`: Number of records per page (max 50). Defaults to 25.
+    /// </remarks>
+    /// <param name="vendorId">the vendor primary key</param>
+    /// <param name="parameters">Pagination query parameters</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>Paginated products for the vendor; empty when there are none</returns>
+    [HttpGet("{vendorId:int}/products")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(VendorProductSearchResultModel))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetVendorProductsAsync(
+        [FromRoute] int vendorId,
+        [FromQuery] VendorProductParameter parameters,
+        CancellationToken cancellationToken = default)
+    {
+        if (vendorId <= 0)
+        {
+            return BadRequest();
+        }
+
+        var query = new ReadVendorProductListQuery { VendorId = vendorId, Parameters = parameters };
+
+        // A missing vendor throws KeyNotFoundException, which ExceptionHandlerMiddleware translates
+        // to a structured 404 body.
+        var searchResult = await _mediator.Send(query, cancellationToken);
+
+        return Ok(searchResult);
+    }
+
+    /// <summary>
     /// Retrieve a vendor's contacts.
     /// </summary>
     /// <param name="vendorId">the vendor primary key</param>

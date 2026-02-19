@@ -320,6 +320,44 @@ public sealed class VendorRepository(AdventureWorksDbContext dbContext)
     }
 
     /// <inheritdoc />
+    public async Task<(IReadOnlyList<VendorProductModel> Results, int TotalCount)> GetVendorProductsAsync(
+        int vendorId,
+        VendorProductParameter parameters,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+
+        var query = DbContext.ProductVendors
+            .AsNoTracking()
+            .Where(x => x.BusinessEntityId == vendorId);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        // Product names are unique, so the name alone keeps paging stable
+        var results = await query
+            .OrderBy(x => x.Product.Name)
+            .Skip(parameters.GetRecordsToSkip())
+            .Take(parameters.PageSize)
+            .Select(x => new VendorProductModel
+            {
+                ProductId = x.ProductId,
+                ProductName = x.Product.Name,
+                ProductNumber = x.Product.ProductNumber,
+                StandardPrice = x.StandardPrice,
+                LastReceiptCost = x.LastReceiptCost,
+                LastReceiptDate = x.LastReceiptDate,
+                AverageLeadTime = x.AverageLeadTime,
+                MinOrderQty = x.MinOrderQty,
+                MaxOrderQty = x.MaxOrderQty,
+                // nchar(3) comes back padded from SQL Server
+                UnitMeasureCode = x.UnitMeasureCode.Trim()
+            })
+            .ToListAsync(cancellationToken);
+
+        return (results.AsReadOnly(), totalCount);
+    }
+
+    /// <inheritdoc />
     public async Task<bool> ExistsAsync(int vendorId, CancellationToken cancellationToken = default)
     {
         return await DbContext.Vendors.AsNoTracking().AnyAsync(x => x.BusinessEntityId == vendorId, cancellationToken);

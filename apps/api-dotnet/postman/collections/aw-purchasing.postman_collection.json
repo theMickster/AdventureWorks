@@ -1387,6 +1387,254 @@
 			]
 		},
 		{
+			"name": "Products",
+			"id": "f95f938d-b5b5-483c-a1be-1cbae95071ab",
+			"item": [
+				{
+					"name": "Get Vendor Products",
+					"id": "fb406e25-4f37-4dd8-8567-fc9567b53cf1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Has X-Correlation-Id header\", function () {",
+									"    pm.response.to.have.header(\"X-Correlation-Id\");",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Vendor 1578 supplies three crankarms in name order\", function () {",
+									"    pm.expect(body.totalRecords).to.eql(3);",
+									"    pm.expect(body.results.map(function (p) { return p.productName; })).to.eql([\"HL Crankarm\", \"LL Crankarm\", \"ML Crankarm\"]);",
+									"});",
+									"",
+									"pm.test(\"HL Crankarm has its supply terms\", function () {",
+									"    var p = body.results[0];",
+									"    pm.expect(p.productId).to.eql(319);",
+									"    pm.expect(p.standardPrice).to.eql(46.27);",
+									"    pm.expect(p.averageLeadTime).to.eql(19);",
+									"    pm.expect(p.unitMeasureCode).to.eql(\"EA\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/1578/products",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"1578",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vendor Products - Second Page",
+					"id": "f7289941-b5ef-4390-afa5-aaf2c7117204",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Has X-Correlation-Id header\", function () {",
+									"    pm.response.to.have.header(\"X-Correlation-Id\");",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Page 2 holds the last five of thirty products\", function () {",
+									"    pm.expect(body.pageNumber).to.eql(2);",
+									"    pm.expect(body.pageSize).to.eql(25);",
+									"    pm.expect(body.totalRecords).to.eql(30);",
+									"    pm.expect(body.results).to.have.lengthOf(5);",
+									"    pm.expect(body.hasNextPage).to.eql(false);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/1656/products?pageNumber=2&pageSize=25",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"1656",
+								"products"
+							],
+							"query": [
+								{
+									"key": "pageNumber",
+									"value": "2"
+								},
+								{
+									"key": "pageSize",
+									"value": "25"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vendor Products - No Products",
+					"id": "5b3e1848-fdd3-4a20-a763-e0686f13aa7d",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Has X-Correlation-Id header\", function () {",
+									"    pm.response.to.have.header(\"X-Correlation-Id\");",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Vendor 1502 has an empty page\", function () {",
+									"    pm.expect(body.results).to.be.an(\"array\").that.is.empty;",
+									"    pm.expect(body.totalRecords).to.eql(0);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/1502/products",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"1502",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vendor Products - Unknown Vendor (404)",
+					"id": "f0659a83-8f6d-4fb0-b666-23252546da0a",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status should be Not Found\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Response has structured error body\", function () {",
+									"    pm.expect(body).to.have.property(\"error\");",
+									"    pm.expect(body).to.have.property(\"correlationId\");",
+									"    pm.expect(body).to.have.property(\"timestamp\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/9999999/products",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"9999999",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vendor Products - Invalid Id (400)",
+					"id": "3d4c4fb4-1202-47bc-bae8-10e212b996af",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status should be Bad Request\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/vendors/0/products",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"vendors",
+								"0",
+								"products"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
 			"name": "Purchase Order Detail",
 			"id": "2410a805-9ffc-4aff-9412-5e034db64293",
 			"item": [

@@ -17,6 +17,7 @@ export default function () {
   authenticatedGet('/api/v1/vendors?pageNumber=999999&pageSize=25');
   authenticatedGet('/api/v1/vendors/1492/contacts');
   authenticatedGet('/api/v1/vendors/1492/addresses');
+  authenticatedGet('/api/v1/vendors/1578/products');
 
   // creditRating=9 is out of the valid 1-5 range and must be rejected with 400.
   authenticatedGet('/api/v1/vendors?creditRating=9', { expectedStatus: 400 });

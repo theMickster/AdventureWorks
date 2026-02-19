@@ -82,6 +82,18 @@ public interface IVendorRepository : IAsyncRepository<Vendor>
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Retrieves a page of the products a vendor supplies, ordered by product name.
+    /// </summary>
+    /// <param name="vendorId">the vendor primary key</param>
+    /// <param name="parameters">pagination parameters</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    /// <returns>The page of products and the total count; empty when the vendor has none or does not exist</returns>
+    Task<(IReadOnlyList<VendorProductModel> Results, int TotalCount)> GetVendorProductsAsync(
+        int vendorId,
+        VendorProductParameter parameters,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Determines whether a vendor with the specified identifier exists.
     /// </summary>
     /// <param name="vendorId">the vendor primary key</param>

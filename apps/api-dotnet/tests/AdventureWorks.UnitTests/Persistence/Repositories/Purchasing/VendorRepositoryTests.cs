@@ -1,5 +1,6 @@
 using AdventureWorks.Common.Filtering;
 using AdventureWorks.Domain.Entities.Person;
+using AdventureWorks.Domain.Entities.Production;
 using AdventureWorks.Domain.Entities.Purchasing;
 using AdventureWorks.Infrastructure.Persistence.Repositories.Purchasing;
 using AdventureWorks.Models.Features.Purchasing;
@@ -823,6 +824,57 @@ public sealed class VendorRepositoryTests : PersistenceUnitTestBase
         });
         results[2].AddressLine2.Should().Be("Bay 4");
     }
+
+    [Fact]
+    public async Task GetVendorProductsAsync_ReturnsTheRequestedPageByNameWithTheFullTotal()
+    {
+        SeedProduct(1, "ML Crankarm");
+        SeedProduct(2, "HL Crankarm");
+        SeedProduct(3, "LL Crankarm");
+        SeedProduct(4, "Another Vendor's Part");
+        SeedVendor(10, spend: null);
+        SeedVendor(20, spend: null);
+        SeedProductVendor(1, 10, standardPrice: 1m, averageLeadTime: 1);
+        SeedProductVendor(2, 10, standardPrice: 1m, averageLeadTime: 1);
+        SeedProductVendor(3, 10, standardPrice: 1m, averageLeadTime: 1);
+        SeedProductVendor(4, 20, standardPrice: 1m, averageLeadTime: 1);
+        await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var (results, totalCount) = await _sut.GetVendorProductsAsync(
+            10, new VendorProductParameter { PageNumber = 2, PageSize = 2 }, TestContext.Current.CancellationToken);
+
+        totalCount.Should().Be(3);
+        results.Select(x => x.ProductName).Should().Equal("ML Crankarm");
+    }
+
+    [Fact]
+    public async Task GetVendorProductsAsync_MapsEveryField()
+    {
+        SeedProduct(319, "HL Crankarm");
+        SeedVendor(10, spend: null);
+        SeedProductVendor(319, 10, standardPrice: 46.27m, averageLeadTime: 19);
+        await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var (results, _) = await _sut.GetVendorProductsAsync(
+            10, new VendorProductParameter { PageNumber = 1 }, TestContext.Current.CancellationToken);
+
+        results.Should().ContainSingle().Which.Should().BeEquivalentTo(new VendorProductModel
+        {
+            ProductId = 319,
+            ProductName = "HL Crankarm",
+            ProductNumber = "PN-319",
+            StandardPrice = 46.27m,
+            LastReceiptCost = null,
+            LastReceiptDate = null,
+            AverageLeadTime = 19,
+            MinOrderQty = 100,
+            MaxOrderQty = 1000,
+            UnitMeasureCode = "EA"
+        });
+    }
+
+    private void SeedProduct(int productId, string name) =>
+        DbContext.Products.Add(new Product { ProductId = productId, Name = name, ProductNumber = $"PN-{productId}" });
 
     private void SeedProductVendor(int productId, int vendorId, decimal standardPrice, int averageLeadTime) =>
         DbContext.ProductVendors.Add(new ProductVendor
