@@ -24,4 +24,8 @@ export const environment: Environment = {
   signalr: {
     hubUrl: 'https://localhost:44369/hubs/dashboard',
   },
+  notificationHub: {
+    hubUrl: 'http://localhost:7072/api',
+    trustedOrigins: ['http://localhost:7072'],
+  },
 };

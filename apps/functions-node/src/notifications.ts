@@ -4,7 +4,7 @@ import { eventDefinitions, parseEvent } from './events.js';
 import { logTrace } from './telemetry.js';
 
 export const SUBSCRIPTION_NAME = 'notification-hub';
-const HUB_NAME = 'notifications';
+export const HUB_NAME = 'notifications';
 
 export const signalROutput = output.generic({
   type: 'signalR',

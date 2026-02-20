@@ -1,11 +1,12 @@
 import type { DomainEvent, EventName, EventPayloads } from '@adventureworks/event-contracts';
+import { TEAM_GROUPS, type TeamGroup } from './teams.js';
 
 type FieldType<V> = V extends string ? 'string' : V extends number ? 'number' : never;
 
 /** Lists every payload field with its JSON type, so adding a field to a contract breaks the build until it is here. */
 type FieldTypes<E extends DomainEvent> = { [K in Exclude<keyof E, keyof DomainEvent>]: FieldType<E[K]> };
 
-export type Audience = { groupName: string } | { userId: string };
+export type Audience = { groupName: TeamGroup } | { userId: string };
 
 export interface EventDefinition<E extends DomainEvent> {
   /** App setting that holds the topic name, which differs per environment. */
@@ -14,10 +15,10 @@ export interface EventDefinition<E extends DomainEvent> {
   audience: (event: E) => Audience;
 }
 
-const SALES_TEAM: Audience = { groupName: 'sales-team' };
-const PURCHASING_TEAM: Audience = { groupName: 'purchasing-team' };
-const HR_TEAM: Audience = { groupName: 'hr-team' };
-const PRODUCTION_TEAM: Audience = { groupName: 'production-team' };
+const SALES_TEAM: Audience = { groupName: TEAM_GROUPS.Sales };
+const PURCHASING_TEAM: Audience = { groupName: TEAM_GROUPS.Buyer };
+const HR_TEAM: Audience = { groupName: TEAM_GROUPS.HR };
+const PRODUCTION_TEAM: Audience = { groupName: TEAM_GROUPS.Production };
 
 export const eventDefinitions: { [N in EventName]: EventDefinition<EventPayloads[N]> } = {
   OrderStatusChanged: {

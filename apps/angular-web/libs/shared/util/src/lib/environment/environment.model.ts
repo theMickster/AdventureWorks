@@ -53,4 +53,6 @@ export interface Environment {
   };
   /** Optional SignalR hub configuration. */
   signalr?: SignalRHubConfig;
+  /** Optional Notification Hub. `hubUrl` is the Functions app's API root, which serves `/negotiate`. */
+  notificationHub?: SignalRHubConfig;
 }

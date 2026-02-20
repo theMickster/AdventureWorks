@@ -20,7 +20,8 @@
   },
   "dependencies": {
     "@azure/functions": "4.17.1",
-    "applicationinsights": "3.17.1"
+    "applicationinsights": "3.17.1",
+    "jose": "6.3.1"
   },
   "devDependencies": {
     "@adventureworks/event-contracts": "file:../../libs/typescript/event-contracts",

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MSAL_GUARD_CONFIG, MsalBroadcastService, MsalGuardConfiguration, MsalService } from '@azure/msal-angular';
 import { InteractionStatus } from '@azure/msal-browser';
 import { Subject, of } from 'rxjs';
+import { NotificationHubService } from '../signalr/notification-hub.service';
 import { SignalrService } from '../signalr/signalr.service';
 import { AppInsightsService } from '../telemetry/app-insights.service';
 import { AuthService } from './auth.service';
@@ -28,8 +29,10 @@ function createDeferredPromise<T = void>(): {
 
 function setup({
   disconnect = vi.fn(async () => undefined),
+  disconnectNotifications = vi.fn(async () => undefined),
 }: {
   disconnect?: ReturnType<typeof vi.fn>;
+  disconnectNotifications?: ReturnType<typeof vi.fn>;
 } = {}): {
   service: AuthService;
   logoutRedirect: ReturnType<typeof vi.fn>;
@@ -65,6 +68,12 @@ function setup({
         provide: SignalrService,
         useValue: {
           disconnect,
+        },
+      },
+      {
+        provide: NotificationHubService,
+        useValue: {
+          disconnect: disconnectNotifications,
         },
       },
       {
@@ -119,6 +128,17 @@ describe('AuthService', () => {
     await Promise.resolve();
 
     expect(logoutRedirect).toHaveBeenCalledOnce();
+  });
+
+  it('disconnects the notification hub even when the dashboard hub fails to disconnect', async () => {
+    const disconnect = vi.fn(async () => await Promise.reject(new Error('disconnect failed')));
+    const disconnectNotifications = vi.fn(async () => undefined);
+    const { service, logoutRedirect } = setup({ disconnect, disconnectNotifications });
+
+    service.logout();
+    await vi.waitFor(() => expect(logoutRedirect).toHaveBeenCalledOnce());
+
+    expect(disconnectNotifications).toHaveBeenCalledOnce();
   });
 
   it('still calls logoutRedirect when disconnect fails', async () => {

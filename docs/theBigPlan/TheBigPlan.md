@@ -1,187 +1,198 @@
-# AdventureWorks Enterprise Application - Implementation Plan
+# AdventureWorks - The Big Plan
 
-## Current Snapshot
+Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-25. Re-query ADO before acting on it. Initiatives: [559 Web Application](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/559), [564 Microservices and Infrastructure](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/564), [1025 Seeder](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1025). The tech stack is in the root [`README.md`](../../README.md).
 
-- ✅ Backend API Round 1: Epic #552 closed (Done)
-- ✅ Backend API Round 2: Epic #873 (API Completion) done (Done 2026-05-22)
-- ✅ Frontend Foundation: Epic #560 complete (all 9 features done)
-- ✅ Frontend Data Layer: Epic #577 complete (all 6 features done)
-- ✅ Infrastructure: Epic #570 complete (all 5 features done)
-- 🚧 Testing Foundation: Epic #565 in progress (#669, #923, #672 done; #670, #671 remaining)
-- 🚧 UI pipeline in ADO: #561 in progress (US-739 done, Feature 934 done); #562 now In Progress (Departments CRUD implemented); #563 currently New
-- ✅ #935 Customer Module complete (2026-08-22) — Feature 947, US-951/952/953 (Customer LTV list, API + Angular); ✅ Feature 948, US-954/955/956 (Customer detail profile — LTV rank, metric tiles, inactive badge, store link); ✅ Feature 949, US-957/958/959 (customer-scoped sales-order list/analytics and customer-detail recent orders)
-- ✅ Additional Initiative #559 backlog epics: #936 (Work Orders/Manufacturing) Complete — ✅ US-966 Work Orders List API (`GET /api/v1/work-orders`, `WorkOrderRepository.GetWorkOrdersAsync`/`SearchWorkOrdersAsync`, server-computed `yieldRate`/`isCompletedLate`); ✅ Feature 962, US-967/968 (Angular `WorkOrderStore` + `WorkOrderListComponent`, `/manufacturing/work-orders` — new `libs/manufacturing/data-access` and `libs/manufacturing/feature-work-orders`, `scope:manufacturing`); ✅ Feature 963, US-969/970 (Work Order Detail — `GET /api/v1/work-orders/{id}` with `daysLate`/`scrapReasonName`, `WorkOrderDetailComponent` at `/manufacturing/work-orders/:id`); ✅ Feature 964, US-971/972 (Manufacturing KPI dashboard — `GET /api/v1/manufacturing/kpis`, aggregate yield/scrap metrics, `ManufacturingKpiDashboardComponent` at `/manufacturing`); ✅ Feature 965, US-973/974/975 (Manufacturing Quality Scorecard — `GET /api/v1/manufacturing/quality-scorecard`, top scrap and bottom yield product rankings, scrap-reason breakdown, and dashboard filter drill-down); #937 (Purchasing/Vendor) In Progress — ✅ Feature 977, US-981/982/983 (Vendor list ranked by spend with credit risk indicators, API + Angular UI); ✅ Feature 978, US-984/985 (Vendor Detail API + profile UI with PO history — `GET /api/v1/vendors/{id}`, `VendorRepository.GetVendorDetailAsync`); ✅ Feature 979, US-986/987 (Purchase Order Detail API + Angular UI — `GET /api/v1/purchase-orders/{id}`, `PurchaseOrderRepository.GetPurchaseOrderDetailAsync`, null-safe approving-employee name via explicit LEFT JOIN, plus additive `VendorName`/`ShipMethodName`/`ProductName` server-side joins; `PurchaseOrderDetailComponent` in `libs/purchasing/feature-vendors` at `/purchasing/purchase-orders/:id` replaces the earlier placeholder); ✅ Feature 980, US-988/989/990 (Procurement Analytics — Pareto Chart + Pipeline Summary; `GET /api/v1/purchasing/analytics`, `PurchasingAnalyticsRepository` with C#-computed cumulative spend percent over all 104 vendors and a 4-status pipeline summary; new `libs/purchasing/ui-pareto-chart` Chart.js mixed bar/line component with inline 80%/95% reference-line plugin, `PurchasingAnalyticsComponent` at `/purchasing/analytics` — completes #937)
-- 🚧 Epic #569 (Polyglot Azure Functions Architecture) started: ✅ US 806–810 Sales Order Saga (durable validation/inventory/reservation, payment authorization and external-result correlation, confirmation, exact-allocation compensation, and SQL retries) implemented; deployment verification remains.
-- 📋 Future infrastructure/function backlog: #567, #568 (#566 marked Removed)
+## Where Things Stand
 
----
+| Epic                                                                                                 | Initiative | State       | Features                            | Stories                           |
+| ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | ----------------------------------- | --------------------------------- |
+| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 2 of 20 Done, 1 In Progress, 17 New | 6 of 62 Done, 1 Committed, 55 New |
+| [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 12 New                              | none written                      |
+| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 2 In Progress, 5 New   | 25 open (1 Committed)             |
+| [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 3 New                  | 10 open                           |
 
-## Initiative 1: Sales + HR Management Web Application (Angular + API)
+## What's Next
 
-### Technical Foundation
+The API comes first.
 
-- **Framework**: Angular v21.1.1 standalone components with Signals (zoneless)
-- **Monorepo**: Nx 22+ workspace
-- **Styling**: Tailwind CSS v4.2.0 + DaisyUI v5.5.19
-- **State Management**: NgRx SignalStore (`@ngrx/signals` v21.0.1)
-- **HTTP**: Interceptors for MSAL JWT, correlation IDs, error/loading handling
-- **Real-Time**: `@microsoft/signalr`
-- **Auth**: MSAL Angular v5.1.0 + MSAL Browser v5.3.0
-- **Testing**: Vitest, Playwright, k6
-- **Telemetry**: Azure Application Insights + OpenTelemetry
+| Step | Work                                                                         | Why here                                        |
+| ---- | ---------------------------------------------------------------------------- | ----------------------------------------------- |
+| 1    | Close 1069 (run its Postman requests and k6 check); finish 828               | Already started                                 |
+| 2    | API wave 1: 1063 → 1068 → 1074, and 1080                                     | 1080 is independent of the chain                |
+| 3    | Seeder 1027 → 1028                                                           | Story 1096 (wave 2) waits on 1028               |
+| 4    | API wave 2: 1062 first, then the rest                                        | Many stories wait on 1062                       |
+| 5    | Seeder 1030 and 1037, alongside wave 2                                       | Wave 3 stories 1085, 1089 and 1101 wait on them |
+| 6    | API wave 3, then wave 4; fill-ins when unblocked                             | The epic's build order                          |
+| 7    | Rest of the Seeder: 1029, 1031, 1034, 1032, 1038, 1033, 1035, 1036           | Dependency order                                |
+| 8    | Polyglot Functions, in the [recommended order](#polyglot-functions-epic-569) | After the API and Seeder                        |
+| 9    | [Real-Time Dashboard](#real-time-dashboard-epic-563): 774, 775, 776          | After the API and Seeder                        |
 
-### Epic Status (Initiative 1)
+## API Round 3 (Epic 1040)
 
-- **ADO rollup**: Epics — Done 4, In Progress 1, New 4. Features — Done 36, In Progress 8, New 16.
+The epic adds the missing reads, role-based access, pricing, and the write workflows for orders, inventory, manufacturing and purchasing. Angular screens, Azure deployment and shopping carts are outside it.
 
-#### Epic #560 -- Angular Foundation ✅ COMPLETE (2026-03-17)
+**Wave rule:** finish a wave before starting the next. Fill-in items sit outside the waves and can start once their predecessors are done.
 
-- ✅ #571 Nx Workspace Setup
-- ✅ #572 Tailwind CSS + DaisyUI Configuration
-- ✅ #573 Shared Component Library
-- ✅ #574 Routing Configuration with Guards
-- ✅ #575 Microsoft Entra ID Authentication
-- ✅ #576 HTTP Client with Interceptors
-- ✅ #578 Environment Configuration
-- ✅ #579 Global Error Handling and Loading States
-- ✅ #580 App Shell with Navigation
+**Definition of Done for every story:**
 
-#### Epic #577 -- Data Interaction Layer ✅ COMPLETE (2026-05-25)
+- Unit and integration tests pass. A story that relies on triggers or computed columns is also tested against SQL Server, because the integration test host uses the EF InMemory provider.
+- Each new route has a Postman request, and each new read route has a k6 smoke check.
+- Each write publishes `EntityChangedNotification`.
+- Every response carries the correlation ID.
+- Any new package version was published at least 7 days ago.
 
-- ✅ #617 Shared Data Models & API Contracts
-- ✅ #639 API Contract Corrections
-- ✅ #618 Enhanced HTTP Pipeline
-- ✅ #619 NgRx SignalStore Foundation
-- ✅ #620 Domain Data Access Libraries (Sales, HR)
-- ✅ #621 Real-Time Communication (SignalR)
+Postman requests, k6 smoke checks and `EntityChangedNotification` were not checked for the six Done stories.
 
-#### Epic #873 -- API Completion ✅ COMPLETE (2026-05-22)
+### Wave 1
 
-- ✅ **Wave 1**: Store Manager Completion (#874, #878, #882, #886)
-- ✅ **Wave 2**: HR Process Completion (#890, #892, #894)
-- ✅ **Wave 3**: Person Foundation (#898, #903, #908, #911)
-- ✅ **Wave 4**: Lookup Endpoint Blitz (#913, #918)
-- ✅ Reparented enablers under #873: #715, #716, #722
-- ✅ Additional enablers: #669 (.NET API integration tests), #709 (sales order paginated list), US-727 dashboard KPI endpoint
+| Feature                                                      | Stories, in order                                                                                            |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| 1043 Vendor sourcing and purchase order search (In Progress) | 1069 Products a vendor supplies (Committed); 1080 Search purchase orders across vendors                      |
+| 1044 Inventory ledger (New)                                  | 1063 Cursor paging of a product's transactions → 1068 Page the full ledger → 1074 k6: ledger paging at depth |
 
-#### Epic #935 -- Customer Module ✅ COMPLETE (2026-08-22)
+Story 1069 is pushed in `8bde579`. Its unit and integration tests pass and its query was checked against SQL Server. Its Postman requests and k6 check have not been run against a running API. Closing 1069 and 1080 closes 1043. The other wave 1 features, 1041 and 1042, are Done.
 
-- ✅ Feature #947 Customer LTV List
-- ✅ US-951 Customer LTV List API (`GET /v1/customers`, LTV rank + inactivity computed via `CustomerRepository.GetCustomersAsync`)
-- ✅ US-952 Angular Customer State (`CustomerStore` in `sales/data-access`, server-side paginated)
-- ✅ US-953 Angular Customer UI (`CustomerListComponent` in `sales/feature-customers`, ranked list with search)
-- ✅ Feature #948, US-954/955/956 (Customer detail profile — LTV rank, metric tiles, inactive badge, store link)
-- ✅ US-954 Customer Detail API (`GET /v1/customers/{id}`, `CustomerRepository.GetCustomerDetailAsync` shares its full-table ranking method with `GetCustomersAsync` so `ltvRank` agrees between the list and detail endpoints)
-- ✅ US-955/956 Angular Customer Detail UI (`CustomerDetailComponent` in `sales/feature-customers` at `/sales/customers/:id` — store name links to `/sales/stores/:id`, metric tiles for Total Spend/Order Count/Avg Order Value/Last Order Date, inactive badge via the shared `StatusBadgeComponent`)
-- ✅ Feature #949, US-957/958/959 Customer-Scoped Orders — `GET /v1/sales-orders?customerId={id}` and `POST /v1/sales-orders/analytics` share validated `customerId` filtering through `SalesOrderRepository`; `CustomerDetailComponent` loads the five newest orders and exposes View Orders/View All/detail links; `OrderListComponent` persists `customerId` in its reactive URL, analytics payload, reset flow, and order-detail back navigation.
+### Wave 2
 
-#### Additional Initiative 1 Epics (ADO status)
+Start 1062 (app roles and authorization policies) first.
 
-- 🚧 #561 Sales CRUD UI — In Progress (8 child features); ✅ Feature 713 (Sales Dashboard) done; ✅ Feature 934 (Order Analytics + Dashboard Drill-Down) done — US-938–946 complete, includes analytics panel, live filter chart, trend chart click navigation, territory row drill-down (US-944), SalesPersonDetail "View Orders" link (US-945), and trend chart hover cursor (US-946)
-- 🚧 #562 HR CRUD UI — In Progress (5 child features; Departments CRUD list/detail/create/edit implemented; ✅ US-756 Create Employee wizard implemented; ✅ US-757 Edit Employee Personal Info inline implemented; ✅ Feature 719 (Interactive Organization Chart) done — US-762–764 complete, `hr/feature-org-chart` at `/hr/org-chart`, recursive `OrgNodeComponent`, `OrgChartStore`, department-group color-coding, search/click-through, summary stats; ✅ Feature 721 (Employee History and Payroll UI) done — US-768/769/770 complete, new hr/feature-history lib (DepartmentTimelineComponent, PayHistoryTableComponent, CombinedTimelineComponent; client-side merge of existing department-history/pay-history endpoints, no new backend work) wired into EmployeeDetailComponent's tab bar)
-- 📋 #563 Real-Time Dashboard — New (5 child features)
-- ✅ #936 Work Orders / Manufacturing Module — Complete (5 child features); ✅ US-966 Work Orders List API done (`GET /api/v1/work-orders` — paginated/filterable, computed `yieldRate` and `isCompletedLate`); ✅ Feature 962 US-967/968 done (`WorkOrderStore` + `WorkOrderListComponent` at `/manufacturing/work-orders`); ✅ Feature 963 US-969/970 done (`GET /api/v1/work-orders/{id}` with computed `daysLate` and `scrapReasonName`; `WorkOrderDetailComponent` at `/manufacturing/work-orders/:id`); ✅ Feature 964 US-971/972 done (`GET /api/v1/manufacturing/kpis` aggregate manufacturing metrics and `ManufacturingKpiDashboardComponent` at `/manufacturing`); ✅ Feature 965 US-973/974/975 done (`GET /api/v1/manufacturing/quality-scorecard` with top scrap/bottom yield rankings and scrap-reason breakdown; dashboard tables link to existing `productId`/`scrapReasonId` work-order filters)
-- ✅ #937 Purchasing / Vendor Management Module — Complete (4 child features); ✅ Feature 977 US-981/982/983 done — `GET /api/v1/vendors` (`VendorRepository.GetVendorsAsync`), paginated vendor list ranked by total spend descending with pre-computed `isHighRisk` flags (CreditRating >= 4 and pre-filter spend-rank <= 52); `VendorStore` (`libs/purchasing/data-access`) + `VendorListComponent` (`libs/purchasing/feature-vendors`) at `/purchasing/vendors` complete the Angular UI; ✅ Feature 978 US-984/985 done — `GET /api/v1/vendors/{id}` (`VendorRepository.GetVendorDetailAsync`, spend metrics + PO history), vendor profile UI; ✅ Feature 979 US-986/987 done — `GET /api/v1/purchase-orders/{id}` (`PurchaseOrderRepository.GetPurchaseOrderDetailAsync`), full purchase order detail with line items and a null-safe approving-employee name (falls back to "Unknown employee" via an explicit LEFT JOIN rather than `Include`, since AdventureWorks data can contain unresolvable `EmployeeId` references), plus additive `VendorName`/`ShipMethodName`/`ProductName` server-side joins (plain `.Include()`, no null-safety edge case); `PurchaseOrderDetailComponent` (`libs/purchasing/feature-vendors`) at `/purchasing/purchase-orders/:id` completes the Angular UI, replacing the earlier `PurchaseOrderDetailPlaceholderComponent`; ✅ Feature 980 US-988/989/990 done — `GET /api/v1/purchasing/analytics` (`PurchasingAnalyticsRepository`), Pareto vendor-spend data (all 104 vendors, C#-computed running cumulative percent forced to exactly 100 on the last row) plus a 4-status PO pipeline summary (Pending/Approved/Rejected/Complete, zero-backfilled); new `libs/purchasing/ui-pareto-chart` (`ParetoChartComponent`, Chart.js mixed bar/line chart with an inline `afterDatasetsDraw` plugin drawing 80%/95% reference lines — no `chartjs-plugin-annotation` dependency added) and `PurchasingAnalyticsComponent` at `/purchasing/analytics` complete the Angular UI
+| Feature                                        | Stories                                                                                                                                                          |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1045 Role-based authorization and HR redaction | 1062 App roles and policies → 931 Department reporting authorization, 1067 Roles on existing writes, 1073 Restrict pay history and redact HR fields              |
+| 1046 Complete sales order detail               | 1071 Shipping, payment, currency and sales reasons; 1078 Product, offer and tracking on lines                                                                    |
+| 1047 Exchange and tax rates                    | 1072 Exchange rate history → 1077 Convert at a historical rate; 1081 State tax rates                                                                             |
+| 1048 Special offers                            | 1076 Extend the No Discount offer; 1082 Offers a product qualifies for; 1086 Create and update offers → 1091 Assign products → 1096 Seeder: offers from a recipe |
+| 1049 Order quote                               | 1079 Line pricing with best offer → 1084 Tax, freight and currency                                                                                               |
 
-### Dependencies and Sequencing (Initiative 1)
+Cross-feature waits: 1086 needs 1062. 1096 also needs Seeder 1028. 1079 needs 1076 and 1082. 1084 needs 1077, 1079 and 1081.
 
-- API Completion (#873) is complete and enables richer UI work in Epics #561 and #562.
-- Person foundation and lookup endpoints from #873 are available for form and search screens.
-- SignalR real-time infrastructure is available and being used by dashboard work.
+### Wave 3
 
----
+| Feature                                  | Stories and what they wait on                                                                                                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1050 Saga changes for API-created orders | No predecessors: 1083 Stop duplicate ledger rows, 1087 Record saga failures, 1093 Authorize payment for the order total. 1099 Cancel while payment is pending, after 1087 |
+| 1051 Order placement and cancellation    | 1085 Place a sales order, after 1062, 1083, 1084, 1087, 1093 and Seeder 1030 → 1090 Idempotency key, 1104 Saga status; 1095 Cancel an order, after 1085 and 1099          |
+| 1052 Inventory transfers and adjustments | 1088 Detect concurrent writes (no predecessors); 1092 Transfer stock, after 1088 and 1062 → 1097 Adjust with a reason, 1100 List movements                                |
+| 1053 Work order lifecycle                | 1089 Create, after 1062 and Seeder 1037; 1094 Issue components, after 1089 and 1092; 1098 Complete, after 1089 and 1092                                                   |
+| 1054 Purchase order workflow             | 1101 Create, after 1062 and Seeder 1037 → 1106 Approve or reject → 1111 Receive, which also needs 1092                                                                    |
 
-## Initiative 2: Event-Driven Microservices + Production Infrastructure
+### Wave 4
 
-### Epic Status (Initiative 2)
+Feature 1055, material requirements planning: 1102 Start a planning run → 1107 Net requirements → 1112 Suggest orders → 1117 Release a suggestion. Story 1117 also needs 1089 and 1101. Story 1102 needs only 1062, but the wave rule holds it.
 
-- **ADO rollup**: Epics — Done 1, In Progress 1, New 3, Removed 1. Features — Done 7, New 12.
+### Fill-in
 
-#### Epic #570 -- Simple IaC + CI/CD ✅ COMPLETE (2026-03-29)
+| Feature                     | Stories and what they wait on                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1056 Catalog content        | 1103 Description by culture, 1109 Product photo, 1113 List documents; 1119 Download a document, after 1062 and 1113 |
+| 1057 Affinity and segments  | 1105 Bought together, 1110 Customer segments, 1115 Retention by cohort                                              |
+| 1058 Recruiting             | 1108 Read job candidates, after 1062 → 1114 Hire a candidate                                                        |
+| 1059 Stores near a location | 1116 Coordinates on store addresses → 1120 Search by radius                                                         |
+| 1060 Bulk import and export | 1121 Export orders as CSV; 1118 Import products from CSV, after 1062 and 1076                                       |
 
-- ✅ #643 IaC with Bicep
-- ✅ #644 Environment & Secrets Management
-- ✅ #645 GitHub Actions PR Validation
-- ✅ #646 Azure Pipelines CI/CD Enhancement
-- ✅ #647 Docker Local Dev Environment
+### Critical Path to Order Placement
 
-#### Epic #565 -- Testing Foundation 🚧 IN PROGRESS
+1072 → 1077 → 1084 → 1085, then 1095 closes the cancel path. Story 1085 also needs 1062, 1083, 1087, 1093 and Seeder 1030.
 
-- ✅ #669 .NET Integration Tests (WebApplicationFactory)
-- ✅ #923 Local Database Reset Tooling for Test Workflows
-- ✅ #672 Angular Testing Foundation & Utilities
-- 🚧 #670 k6 Load Testing Foundation — smoke/load/stress profiles, MSAL-based automatic `LOADTEST_*` token acquisition (US-992), HumanResources smoke coverage (US-993), Person smoke coverage (US-994), Production smoke coverage (US-995), Product Review smoke coverage (US-996), Sales Orders/Dashboard smoke coverage (US-997), Sales Persons smoke coverage (US-998), and Stores smoke coverage (US-999) in place; remaining child items (678, 679, 680) not yet started
-- 🚧 #671 Playwright E2E Smoke Test Suite — POM framework, smoke/a11y/visual specs, and CI stage in place; blocked on a provisioned real Entra test account for authenticated runs
+### Blockers from the Seeder
 
-#### Epic #569 -- Polyglot Azure Functions Architecture 🚧 IN PROGRESS
+| Seeder feature                                        | Blocks                                              |
+| ----------------------------------------------------- | --------------------------------------------------- |
+| 1028 Library foundation                               | Story 1096 (feature 1048)                           |
+| 1030 Sales order write path                           | Story 1085 (feature 1051)                           |
+| 1037 HR, Purchasing and Production write repositories | Stories 1089 (feature 1053) and 1101 (feature 1054) |
 
-- 🚧 Feature 610 (Sales Order Saga Orchestrator) / Feature 608 (Shared Azure Serverless Infrastructure):
-  US 806 scaffold complete — new `apps/functions-dotnet/` app (.NET 10 isolated worker, Durable
-  Functions), Service Bus Standard namespace (`sales-order-events` topic / `sales-order-saga`
-  subscription — Topic+Subscription chosen over Feature 610's literal "Queue" wording to match
-  Feature 608's shared-backbone design; the local emulator's `Config.json` schema confirmed to
-  support this), Flex Consumption Function App with managed identity only (no connection
-  strings), local NuGet feed for `AdventureWorks.Domain`/`AdventureWorks.Application`, and local
-  dev via Azurite + the Service Bus emulator.
-- ✅ US 807 (`apps/functions-dotnet`): `ValidateOrderActivity`, `CheckInventorySubOrchestrator`
-  (fan-out per line item), `ReserveStockActivity` (transactional decrement + `TransactionHistory`
-  insert). First SQL access in this app — a minimal `SalesOrderSagaDbContext`, environment-specific
-  connection string (SQL-auth locally, managed identity in Azure).
-- ✅ US 808-810 implemented: outbound configurable payment authorization, Service Bus payment results with a durable 30-minute timeout, confirmation/approval events, exact inventory compensation, and transient SQL retries.
-- 🚧 Feature 609 (BOM Cost Explosion & Manufacturing Feasibility Engine): implemented locally in `apps/functions-rust/` as a Rust Azure Functions custom handler (axum, `tiberius` 0.13 with a hand-written `bb8` pool, Redis, `azure_data_cosmos` 1.0.0-beta.1). `GET /api/bom-cost/{productId}` returns a per-level cost tree (material from `StandardCost`, labor from `WorkOrderRouting`), cycle detection, an aggregate-quantity availability check with a shortage report, and what-if price overrides that return a delta from baseline. A Service Bus queue trigger (`bom-batch-requests`) costs batches and upserts them to Cosmos DB, failing the message if any pair fails so the host retries and dead-letters. Deviations and gaps: Redis was built now although the Feature says in-memory with Redis deferred to #1000; cache invalidation on `ProductCostHistory`/`ProductInventory` is TTL-only; infrastructure (Bicep, Premium plan, Easy Auth, APIM) is deferred and the Premium-plan behavior is unverified; the 500 ms target is measured locally only; RabbitMQ (`rabbitmq` compose profile) backs ignored integration tests of the handler's retry and dead-letter contract, which do not exercise the Service Bus trigger binding itself; the live Service Bus trigger has not been run against an emulator; Azure setup is documented in `infra/AZURE_FUNCTIONS_SETUP.md` and has not been run; Cosmos auth with a developer login works against the real account locally, and a managed identity is unverified. CI (cargo fmt/clippy/test) is wired into `azure-pipelines.yml` and `pr-validation.yml` but has not been executed.
-- Still future: #567 (Intelligent Document Processing Function), #568 (Real-Time Fraud Detection
-  Function) — no work started.
+### Notes
 
-#### Additional Initiative 2 Epics (ADO status)
+- Story 931 keeps a title without the `API:` prefix and overlaps with 1067 and 1073. It was tagged into wave 2 on 2026-12-25.
+- Feature 1043 is a predecessor of 1054 and 1055 because feature links are derived from story links. The story links behind it, from 1101 and 1112 to 1065, are satisfied, so the open 1043 stories block neither.
+- Feature [774](#real-time-dashboard-epic-563) (activity log and dashboard API) is the other open API work and is not part of this epic.
 
-- 📋 #567 Intelligent Document Processing Function — New
-- 📋 #568 Real-Time Fraud Detection Function — New
-- ❌ #566 Docker Basics — Removed
+## Seeder (Epic 1026)
 
----
+A Seeder library, CLI and API. All 12 features are New and have descriptions and acceptance criteria, but none has stories yet; the acceptance criteria should become the story tests. The only story-level item under the epic is Bug 1039 (Done), under 1037. Its closure rests on reading the code, not on a test run.
 
-## Execution Queue
+| Feature                                               | Waits on               | Scope                                                                                                                                             |
+| ----------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1027 Database target safety guard                     | none                   | Move `DualRoleSafetyValidator` into `libs/dotnet/AdventureWorks.DatabaseSafety` and add the dev-database opt-in; DbReset behavior does not change |
+| 1028 Library foundation                               | 1027                   | `tools/seeder/`: recipe pipeline, data distributions, mangling, preset loader; the guard runs before any step                                     |
+| 1029 Person and customer write repositories           | none                   | Person write path in one transaction, customer account number, credit cards                                                                       |
+| 1030 Sales order write path                           | none                   | Header, detail and sales reason mappings and aggregate insert; currency rate write                                                                |
+| 1031 Customer and store seeding                       | 1028, 1029             | Factories, recipes and scenes for individual customers and stores                                                                                 |
+| 1032 Sales order seeding                              | 1030, 1031             | Order recipe with channel rules and measured distributions; rejects offer and product pairs not in the data                                       |
+| 1033 CLI and preset catalog                           | 1027, 1031, 1032       | `customers`, `stores` and `preset` verbs; `dev.*` and `e2e.*` presets                                                                             |
+| 1034 Play-ID tracking and cleanup                     | 1028                   | `seeder.PlayItem` table and transactional set-based cleanup                                                                                       |
+| 1035 Seeder API                                       | 1027, 1031, 1032, 1034 | Seed, query and delete routes, cleanup job, API key, Aspire resource                                                                              |
+| 1036 Bulk committer                                   | 1032, 1033, 1034       | `SqlBulkCopy` committer and `load.*` presets, only if timing justifies it                                                                         |
+| 1037 HR, Purchasing and Production write repositories | 1039 (Done)            | Department history, quota and territory history, product vendor, purchase order and work order writes                                             |
+| 1038 HR, Purchasing and Production seeding            | 1031, 1034, 1037       | Employee, vendor, purchase order and work order recipes, with cleanup                                                                             |
 
-### Now
+- **Critical path:** 1027 → 1028 → 1031 → 1032 → 1033 → 1036.
+- **1034** adds a DbUp script, so follow [`database/dbup/.claude/CLAUDE.md`](../../database/dbup/.claude/CLAUDE.md).
+- **1036** is gated: time a 30,000-order preset on the repository path and record the decision on the feature before writing any bulk code.
+- **New packages** (1028 may add Bogus) must have been published at least 7 days ago.
 
-1. Continue Phase 5 Sales + HR CRUD UI work (Epics #561 and #562).
-2. Continue Real-Time Dashboard work (Epic #563).
-3. Complete remaining Testing Foundation features (#670, #671).
+## Polyglot Functions (Epic 569)
 
-### Later
+Feature 610 (Sales Order Saga) is Done. The order and reasons below are **a past session's inference**; the current state is from ADO on the snapshot date. Feature 609 (BOM Cost Explosion, Rust) was first in that order and is now Done, including 1024 (deploy and verify on Azure), so it has dropped out.
 
-1. Continue Azure Functions work under Epic #569 (US 808-810: payment authorization, compensation) after current UI/testing priorities.
+| Order | Feature                                         | Why here                                                                | Current state and open stories                                                                                      |
+| ----- | ----------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1     | 608 Shared Azure Serverless Infrastructure      | Reconcile the board now, then add one slice per feature. It closes last | In Progress: 794 Compute Bicep, 795 Messaging and data Bicep, 797 Entra ID auth, 1000 Redis caching (post-capstone) |
+| 2     | 613 Notification and Real-time Hub (TypeScript) | It is the sink for every other feature's events                         | In Progress: 826 Done; 828 SignalR push (Committed); 829 Dead letter handling and telemetry                         |
+| 3     | 614 Vendor Health (Go)                          | The safest way to land the Go scaffold                                  | New: 823 Scaffold, 824 Scoring, 825 Comparison endpoint and alerts                                                  |
+| 4     | 611 Inventory Event Processor (Go)              | It needs a redesign first                                               | New: 819 Scaffold, 820 OrderPlaced consumer, 821 Safety stock timer, 822 Availability endpoint and concurrency      |
+| 5     | 616 Reporting and Analytics (C# Durable)        |                                                                         | New: 815 Scaffold, 816 Daily sales Excel, 817 On-demand reports, 818 Real-time analytics (post-capstone)            |
+| 6     | 612 Product Image Pipeline (Rust)               |                                                                         | New: 802 Scaffold, 803 Validate and resize, 804 Palette and hash (post-capstone), 805 Publish and error handling    |
+| 7     | 615 Employee Lifecycle (C# Durable)             | Highest risk: needs Microsoft Graph permissions to create users         | New: 811 Scaffold, 812 Onboarding, 813 Offboarding (post-capstone), 814 Timers and escalation                       |
 
----
+Stories 827 (email notifications) and 796 (APIM) are Removed.
 
-## Completed Milestones (Compressed)
+### Flags
 
-- ✅ Epic #560 complete
-- ✅ Epic #577 complete
-- ✅ Epic #873 complete
-- ✅ Epic #570 complete
-- 🚧 Epic #565 partially complete
-- 🚧 Phase 5 UI/dashboard in progress
+- **611 would double-decrement stock.** Story 820 decrements `ProductInventory` on an `OrderPlaced` event, but the saga's `ReserveStockActivity` already does that, and `SagaContracts.cs` has no `OrderPlaced`. The past session suggested re-scoping 611 to stories 821 and 822. The case is now stronger: story 1083 removes the saga's `TransactionHistory` insert because a database trigger already writes that row, and 820 would add a duplicate again. With 820 dropped, the "optimistic concurrency on updates" half of 822 has no stock write to protect.
+- **613's event names don't match.** It expects `OrderStatusChanged`, but the saga emits `OrderApproved` and `OrderFailed`, and no open story publishes `OrderStatusChanged`. The saga also writes PascalCase payloads, which the hub rejects.
+- **The API does not publish `OrderCreated` today.** Story 1085 adds it through the saga outbox.
+- **The order is inferred.** Features 608 and 611 to 616 are all priority 2, with no stack rank or dependency links, and their 25 open stories have no story points.
+- **Neither the sales saga nor the notification hub is verified in Azure**, per [`apps/functions-dotnet/.claude/CLAUDE.md`](../../apps/functions-dotnet/.claude/CLAUDE.md) and [`apps/functions-node/.claude/CLAUDE.md`](../../apps/functions-node/.claude/CLAUDE.md).
+- **Check 794 and 795 against `infra/modules/`**, which already has `functionApp`, `functionAppRust` and `serviceBus` modules.
 
----
+## Real-Time Dashboard (Epic 563)
+
+| Feature                                         | Stories                                                                                          |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 774 Cross-domain dashboard API and activity log | 781 `ActivityLog` table, 782 `vDashboardKPIs` view, 783 KPI endpoint, 784 Activity feed endpoint |
+| 775 Unified real-time dashboard UI              | 785 KPI cards, 786 Charts, 787 Real-time KPI refresh                                             |
+| 776 Activity feed and notifications             | 788 Feed with REST load, 789 SignalR updates, 790 Connection status indicator                    |
+
+## Done
+
+| Epic                                                                                                   | Done features                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [552](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/552) API Round 1                      | [526](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/526), [527](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/527), [554](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/554)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| [873](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/873) API Round 2: completion          | [715](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/715), [716](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/716), [722](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/722), [874](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/874), [878](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/878), [882](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/882), [886](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/886), [890](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/890), [892](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/892), [894](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/894), [898](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/898), [903](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/903), [908](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/908), [911](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/911), [913](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/913), [918](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/918) |
+| [560](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/560) Angular Foundation               | [571](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/571), [572](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/572), [573](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/573), [574](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/574), [575](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/575), [576](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/576), [578](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/578), [579](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/579), [580](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/580)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| [577](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/577) Data Interaction Layer           | [617](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/617), [618](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/618), [619](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/619), [620](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/620), [621](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/621), [639](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/639)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [561](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/561) Sales CRUD UI                    | [709](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/709), [710](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/710), [711](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/711), [712](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/712), [713](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/713), [714](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/714), [933](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/933), [934](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/934)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| [562](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/562) HR CRUD UI                       | [717](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/717), [718](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/718), [719](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/719), [720](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/720), [721](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/721)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| [935](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/935) Customer Module                  | [947](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/947), [948](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/948), [949](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/949), [950](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/950)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| [936](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/936) Work Orders and Manufacturing    | [962](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/962), [963](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/963), [964](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/964), [965](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/965)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| [937](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/937) Purchasing and Vendor Management | [977](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/977), [978](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/978), [979](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/979), [980](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/980)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| [565](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/565) Testing Foundation               | [669](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/669), [670](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/670), [671](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/671), [672](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/672), [923](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/923)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| [570](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/570) IaC and CI/CD                    | [643](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/643), [644](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/644), [645](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/645), [646](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/646), [647](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/647)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| [1040](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040) API Round 3 (epic open)        | [1041](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1041), [1042](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1042)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| [569](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) Polyglot Functions (epic open)   | [609](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/609), [610](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/610)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| [563](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563) Real-Time Dashboard (epic open)  | [773](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/773), [777](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/777)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ## Out of Scope (Current Phase)
 
-- Full Products/Production/Purchasing CRUD (lookup endpoints are complete; full CRUD is future).
-- PWA/offline capabilities.
+- PWA and offline capabilities.
 - Mobile apps beyond responsive web.
 - Multi-region deployment.
-- Advanced deployment strategies (blue-green/canary).
+- Blue-green and canary deployment.
+
+No open AdventureWorks story adds Angular screens for the Round 3 endpoints or for the Seeder.
 
 ---
 
-## References
-
-- ADO Initiative #559 (Web App)
-- ADO Initiative #564 (Microservices + Infrastructure)
-
----
-
-**Document Version**: 3.12
-**Last Updated**: 2026-08-29
-**Status**: Active execution
+**Version** 4.0, last updated 2026-12-25.

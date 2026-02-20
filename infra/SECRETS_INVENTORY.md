@@ -56,7 +56,7 @@ No Cosmos account key anywhere, and no Cosmos emulator: with `KeyVault__VaultUri
 
 ## Notification Hub Functions Configuration (`apps/functions-node`)
 
-Nothing is provisioned in Azure yet, so the Azure Runtime column is the intended design and is unverified. It uses managed identity and no connection strings, like the other Functions apps. Locally, Aspire injects every value except the Application Insights one, which stays unset.
+Nothing is provisioned in Azure yet, so the Azure Runtime column is the intended design and is unverified. It uses managed identity and no connection strings, like the other Functions apps. Locally, Aspire injects every value except the Application Insights one, which stays unset, and the Entra ones, which come from the gitignored `local.settings.json`.
 
 | Config Key                              | Local Dev                          | Azure Runtime (intended)                                                        |
 | --------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
@@ -71,6 +71,9 @@ Nothing is provisioned in Azure yet, so the Azure Runtime column is the intended
 | `ServiceBusProductPhotoProcessedTopicName` | Aspire (`product-photo-processed`) | App setting, with the `-dev` suffix in dev                                   |
 | `ServiceBusVendorAlertTopicName`        | Aspire (`vendor-alert`)            | App setting, with the `-dev` suffix in dev                                      |
 | `ServiceBusReportReadyTopicName`        | Aspire (`report-ready`)            | App setting, with the `-dev` suffix in dev                                      |
+| `EntraTenantId`                         | `local.settings.json`              | App setting                                                                     |
+| `EntraClientId`                         | `local.settings.json`              | App setting (the API app registration)                                          |
+| `EntraRequiredScope`                    | `local.settings.json`              | App setting (`access_via_group_assignments`)                                    |
 
 ## Angular Configuration (Frontend)
 

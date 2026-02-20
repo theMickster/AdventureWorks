@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { runSignalrEventSubscriptionStep, runSignalrLifecycleStep, runStoreRefreshOnReconnectStep } from './app.config';
+import {
+  runSignalrEventSubscriptionStep,
+  runSignalrLifecycleStep,
+  runStoreRefreshOnReconnectStep,
+  runNotificationSubscriptionStep,
+} from './app.config';
+import type { NotificationEventHandlers } from './notification-events';
 
 describe('runSignalrLifecycleStep', () => {
   it('disconnects when unauthenticated', async () => {
@@ -200,5 +206,26 @@ describe('runSignalrEventSubscriptionStep', () => {
 
     expect(handlersRegistered).toBe(false);
     expect(appInsightsService.trackException).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('runNotificationSubscriptionStep', () => {
+  const handlers = { InventoryLow: vi.fn(), ReportReady: vi.fn() } as unknown as NotificationEventHandlers;
+  const appInsightsService = { trackException: vi.fn() };
+
+  it('subscribes every event once per connection, and again after a disconnect', () => {
+    const notificationHub = { on: vi.fn() };
+    const step = (registered: boolean, status: 'connected' | 'disconnected') =>
+      runNotificationSubscriptionStep(registered, status, notificationHub, handlers, appInsightsService);
+
+    let registered = step(false, 'connected');
+    registered = step(registered, 'connected');
+
+    expect(notificationHub.on.mock.calls.map(([eventName]) => eventName)).toEqual(['InventoryLow', 'ReportReady']);
+
+    registered = step(step(registered, 'disconnected'), 'connected');
+
+    expect(registered).toBe(true);
+    expect(notificationHub.on).toHaveBeenCalledTimes(4);
   });
 });

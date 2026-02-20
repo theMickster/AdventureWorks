@@ -4,6 +4,7 @@ import { InteractionStatus, RedirectRequest } from '@azure/msal-browser';
 import { MSAL_GUARD_CONFIG, MsalBroadcastService, MsalGuardConfiguration, MsalService } from '@azure/msal-angular';
 import { filter } from 'rxjs';
 import { AuthUser } from './auth.model';
+import { NotificationHubService } from '../signalr/notification-hub.service';
 import { SignalrService } from '../signalr/signalr.service';
 import { AppInsightsService } from '../telemetry/app-insights.service';
 
@@ -14,6 +15,7 @@ export class AuthService {
   private readonly msalBroadcastService = inject(MsalBroadcastService);
   private readonly guardConfig = inject<MsalGuardConfiguration>(MSAL_GUARD_CONFIG);
   private readonly signalrService = inject(SignalrService);
+  private readonly notificationHubService = inject(NotificationHubService);
   private readonly appInsightsService = inject(AppInsightsService);
   private logoutExecution: Promise<void> | null = null;
 
@@ -53,21 +55,26 @@ export class AuthService {
     this.msalService.loginRedirect({ ...authRequest } as RedirectRequest).subscribe();
   }
 
-  /** Trigger a redirect logout flow. Disconnects SignalR before redirecting for a clean shutdown. */
+  /** Trigger a redirect logout flow. Disconnects both SignalR hubs before redirecting for a clean shutdown. */
   logout(): void {
     if (this.logoutExecution) {
       return;
     }
 
     this.logoutExecution = (async () => {
-      try {
-        await this.signalrService.disconnect();
-      } catch (error: unknown) {
-        this.appInsightsService.trackException(error instanceof Error ? error : new Error(String(error)));
-      } finally {
-        this.logoutExecution = null;
-        this.msalService.logoutRedirect({ postLogoutRedirectUri: '/' }).subscribe();
+      const disconnects = await Promise.allSettled([
+        this.signalrService.disconnect(),
+        this.notificationHubService.disconnect(),
+      ]);
+      for (const result of disconnects) {
+        if (result.status === 'rejected') {
+          const error: unknown = result.reason;
+          this.appInsightsService.trackException(error instanceof Error ? error : new Error(String(error)));
+        }
       }
+
+      this.logoutExecution = null;
+      this.msalService.logoutRedirect({ postLogoutRedirectUri: '/' }).subscribe();
     })();
   }
 

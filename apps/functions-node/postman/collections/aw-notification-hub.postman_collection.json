@@ -1,0 +1,242 @@
+{
+	"info": {
+		"_postman_id": "bec0e64e-b7ce-469f-9dc6-22fc8cf7c9cc",
+		"name": "AW Notification Hub",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "Postman collection for apps/functions-node (story 828): the SignalR negotiate endpoint. Authenticates with the same Entra OAuth settings as the apps/api-dotnet collections. userObjectId is the signed-in user's Entra object ID, the oid claim of the token."
+	},
+	"auth": {
+		"type": "oauth2",
+		"oauth2": [
+			{
+				"key": "accessTokenUrl",
+				"value": "https://login.microsoftonline.com/{{tenantId}}/oauth2/v2.0/token",
+				"type": "string"
+			},
+			{
+				"key": "authUrl",
+				"value": "https://login.microsoftonline.com/{{tenantId}}/oauth2/v2.0/authorize",
+				"type": "string"
+			},
+			{
+				"key": "scope",
+				"value": "{{scope}}",
+				"type": "string"
+			},
+			{
+				"key": "clientSecret",
+				"value": "{{clientSecret}}",
+				"type": "string"
+			},
+			{
+				"key": "clientId",
+				"value": "{{clientId}}",
+				"type": "string"
+			},
+			{
+				"key": "redirect_uri",
+				"value": "{{callbackUrl}}",
+				"type": "string"
+			},
+			{
+				"key": "client_authentication",
+				"value": "header",
+				"type": "string"
+			},
+			{
+				"key": "tokenName",
+				"value": "AdventureWorks",
+				"type": "string"
+			},
+			{
+				"key": "useBrowser",
+				"value": false,
+				"type": "boolean"
+			},
+			{
+				"key": "grant_type",
+				"value": "authorization_code",
+				"type": "string"
+			},
+			{
+				"key": "refreshRequestParams",
+				"value": [],
+				"type": "any"
+			},
+			{
+				"key": "tokenRequestParams",
+				"value": [],
+				"type": "any"
+			},
+			{
+				"key": "authRequestParams",
+				"value": [],
+				"type": "any"
+			},
+			{
+				"key": "challengeAlgorithm",
+				"value": "S256",
+				"type": "string"
+			},
+			{
+				"key": "addTokenTo",
+				"value": "header",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Negotiate",
+			"item": [
+				{
+					"name": "Negotiate",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Has X-Correlation-Id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));",
+									"pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.test(\"Returns the SignalR URL and access token\", () => { pm.expect(body.url).to.be.a(\"string\").and.not.empty; pm.expect(body.accessToken).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-notification-user-id",
+								"value": "{{userObjectId}}"
+							}
+						],
+						"url": {
+							"raw": "{{notificationHubBaseUrl}}/negotiate",
+							"host": [
+								"{{notificationHubBaseUrl}}"
+							],
+							"path": [
+								"negotiate"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Negotiate without a token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Has X-Correlation-Id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));",
+									"pm.test(\"Status is 401 Unauthorized\", () => pm.response.to.have.status(401));",
+									"pm.test(\"No connection is handed out\", () => pm.expect(pm.response.json()).to.not.have.property(\"accessToken\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-notification-user-id",
+								"value": "{{userObjectId}}"
+							}
+						],
+						"url": {
+							"raw": "{{notificationHubBaseUrl}}/negotiate",
+							"host": [
+								"{{notificationHubBaseUrl}}"
+							],
+							"path": [
+								"negotiate"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Negotiate as another user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Has X-Correlation-Id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));",
+									"pm.test(\"Status is 403 Forbidden\", () => pm.response.to.have.status(403));",
+									"pm.test(\"No connection is handed out\", () => pm.expect(pm.response.json()).to.not.have.property(\"accessToken\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-notification-user-id",
+								"value": "00000000-0000-0000-0000-000000000000"
+							}
+						],
+						"url": {
+							"raw": "{{notificationHubBaseUrl}}/negotiate",
+							"host": [
+								"{{notificationHubBaseUrl}}"
+							],
+							"path": [
+								"negotiate"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Echo Correlation Id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Correlation id is echoed\", () => pm.expect(pm.response.headers.get(\"X-Correlation-Id\")).to.eql(\"postman-828\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-notification-user-id",
+								"value": "{{userObjectId}}"
+							},
+							{
+								"key": "X-Correlation-Id",
+								"value": "postman-828"
+							}
+						],
+						"url": {
+							"raw": "{{notificationHubBaseUrl}}/negotiate",
+							"host": [
+								"{{notificationHubBaseUrl}}"
+							],
+							"path": [
+								"negotiate"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

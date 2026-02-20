@@ -13,6 +13,8 @@ Aspire is the canonical local experience. One AppHost starts the API, Angular ap
 dotnet user-secrets set "ConnectionStrings:AdventureWorks" "YOUR_CONNECTION_STRING" --project tools/aspire/AdventureWorks.AppHost
 ```
 
+`notification-hub` needs extra setup: see [`NOTIFICATION_HUB_TESTING.md`](NOTIFICATION_HUB_TESTING.md).
+
 DbUp keeps its separate `ConnectionStrings:AdventureWorks` user secret. If the external SQL container is not named `tosk-mssql`, set `SqlServer:ContainerName` in the AppHost configuration.
 
 ## Launch
@@ -30,7 +32,7 @@ Open the dashboard URL printed in the terminal. No emulator ports or connection 
 | `functions-storage`     | Session-scoped Azurite host and Durable storage                             |
 | `servicebus`            | Session-scoped emulator; its internal SQL is isolated from AdventureWorks   |
 | `sales-order-functions` | Durable saga, topic triggers, status endpoint, and outbox timer             |
-| `notification-hub`      | TypeScript Functions app: 7 event topics to SignalR (port 7072)             |
+| `notification-hub`      | TypeScript Functions app: 7 event topics to SignalR, negotiate (port 7072)  |
 | `signalr`               | Session-scoped Azure SignalR emulator (serverless mode)                     |
 | `saga-test-harness`     | Payment simulator, fixture controller, evidence reader, and smoke scenarios |
 | `api` / `angular-web`   | Existing application workflow                                               |

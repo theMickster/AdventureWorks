@@ -351,6 +351,8 @@ apps/functions-dotnet/postman/environments/*.postman_environment.json
 !apps/functions-dotnet/postman/environments/*.example.postman_environment.json
 apps/functions-rust/postman/environments/*.postman_environment.json
 !apps/functions-rust/postman/environments/*.example.postman_environment.json
+apps/functions-node/postman/environments/*.postman_environment.json
+!apps/functions-node/postman/environments/*.example.postman_environment.json
 
 # Playwright E2E: persisted authenticated storage state (cookies + localStorage)
 apps/angular-web/apps/adventureworks-web-e2e/playwright/.auth/

@@ -36,7 +36,7 @@ Path-scoped rules live at the repo root in `.claude/rules/` and load automatical
 
 ## SignalR
 
-`SignalrService` lives in `libs/shared/util/src/lib/signalr/`. Both `AuthService.logout()` and the `initializeSignalrLifecycle` effect in `app.config.ts` disconnect SignalR. Keep both: logout must finish disconnecting before the MSAL redirect, and the lifecycle effect covers every other auth-state change. `connect()` never throws; callers read the `connectionStatus` signal.
+`SignalrService` (API dashboard hub) and `NotificationHubService` (Notification Hub) live in `libs/shared/util/src/lib/signalr/` and share `HubConnectionService`. Both `AuthService.logout()` and the `initializeSignalrLifecycle` effects in `app.config.ts` disconnect them. Keep both: logout must finish disconnecting before the MSAL redirect, and the lifecycle effect covers every other auth-state change. `connect()` never throws; callers read the `connectionStatus` signal.
 
 ## Testing
 

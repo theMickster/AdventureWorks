@@ -31,6 +31,7 @@ export { minAgeValidator } from './lib/validators/min-age.validator';
 export { maxFutureDateValidator } from './lib/validators/max-future-date.validator';
 export { minDateValidator } from './lib/validators/min-date.validator';
 export { SignalrService } from './lib/signalr/signalr.service';
+export { NotificationHubService } from './lib/signalr/notification-hub.service';
 export type {
   SignalRConnectionStatus,
   SignalRHandler,

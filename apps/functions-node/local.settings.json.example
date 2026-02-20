@@ -1,6 +1,13 @@
 {
   "IsEncrypted": false,
   "Values": {
-    "FUNCTIONS_WORKER_RUNTIME": "node"
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "EntraTenantId": "<YOUR_TENANT_ID>",
+    "EntraClientId": "<YOUR_API_CLIENT_ID>",
+    "EntraRequiredScope": "access_via_group_assignments"
+  },
+  "Host": {
+    "CORS": "http://localhost:4200",
+    "CORSCredentials": true
   }
 }

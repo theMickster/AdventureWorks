@@ -40,13 +40,17 @@ import {
   msalInstanceFactory,
   msalInterceptorConfigFactory,
   EntityChangedEvent,
+  NotificationHubService,
+  NotificationService,
+  SignalRHandler,
   SignalRConnectionStatus,
   SignalrService,
 } from '@adventureworks-web/shared/util';
 import { EmployeeStore } from '@adventureworks-web/hr/data-access';
-import { SalesPersonStore, StoreStore } from '@adventureworks-web/sales/data-access';
+import { DashboardStore, SalesPersonStore, StoreStore } from '@adventureworks-web/sales/data-access';
 import { environment } from '../environments/environment';
 import { appRoutes } from './app.routes';
+import { createNotificationEventHandlers, NotificationEventHandlers } from './notification-events';
 
 export async function runSignalrLifecycleStep(
   isAuthenticated: boolean,
@@ -98,14 +102,14 @@ export function runStoreRefreshOnReconnectStep(
   return currentStatus;
 }
 
-export function runSignalrEventSubscriptionStep(
+/**
+ * Registers hub event handlers once per connection. Returns whether they are registered, so the caller can pass the
+ * result back in on the next status change.
+ */
+function runHandlerRegistrationStep(
   handlersRegistered: boolean,
   currentStatus: SignalRConnectionStatus,
-  signalrService: Pick<SignalrService, 'on'>,
-  stores: {
-    storeStore: { refresh: () => void };
-    employeeStore: { handleSignalrEmployeeLifecycleEvent: () => void };
-  },
+  register: () => void,
   appInsightsService: Pick<AppInsightsService, 'trackException'>,
 ): boolean {
   if (currentStatus === 'disconnected') {
@@ -117,6 +121,25 @@ export function runSignalrEventSubscriptionStep(
   }
 
   try {
+    register();
+    return true;
+  } catch (error: unknown) {
+    appInsightsService.trackException(error instanceof Error ? error : new Error(String(error)));
+    return false;
+  }
+}
+
+export function runSignalrEventSubscriptionStep(
+  handlersRegistered: boolean,
+  currentStatus: SignalRConnectionStatus,
+  signalrService: Pick<SignalrService, 'on'>,
+  stores: {
+    storeStore: { refresh: () => void };
+    employeeStore: { handleSignalrEmployeeLifecycleEvent: () => void };
+  },
+  appInsightsService: Pick<AppInsightsService, 'trackException'>,
+): boolean {
+  const register = (): void => {
     // EntityChanged carries a notification (entityType, entityId) — not store data.
     // Each handler re-fetches; do not attempt to patch from the event payload.
     // Group subscription is handled server-side in DashboardHub.OnConnectedAsync.
@@ -127,11 +150,9 @@ export function runSignalrEventSubscriptionStep(
         stores.employeeStore.handleSignalrEmployeeLifecycleEvent();
       }
     });
-    return true;
-  } catch (error: unknown) {
-    appInsightsService.trackException(error instanceof Error ? error : new Error(String(error)));
-    return false;
-  }
+  };
+
+  return runHandlerRegistrationStep(handlersRegistered, currentStatus, register, appInsightsService);
 }
 
 export function initializeSignalrReconnectRefresh(
@@ -171,6 +192,45 @@ export function initializeSignalrEventSubscriptions(
   });
 }
 
+export function runNotificationSubscriptionStep(
+  handlersRegistered: boolean,
+  currentStatus: SignalRConnectionStatus,
+  notificationHub: Pick<NotificationHubService, 'on'>,
+  handlers: NotificationEventHandlers,
+  appInsightsService: Pick<AppInsightsService, 'trackException'>,
+): boolean {
+  const register = (): void => {
+    for (const [eventName, handler] of Object.entries(handlers)) {
+      notificationHub.on(eventName, handler as SignalRHandler<unknown>);
+    }
+  };
+
+  return runHandlerRegistrationStep(handlersRegistered, currentStatus, register, appInsightsService);
+}
+
+/** Turns Notification Hub events into toasts and store refreshes. */
+export function initializeNotificationSubscriptions(
+  notificationHub: Pick<NotificationHubService, 'connectionStatus' | 'on'> = inject(NotificationHubService),
+  handlers: NotificationEventHandlers = createNotificationEventHandlers({
+    notificationService: inject(NotificationService),
+    dashboardStore: inject(DashboardStore),
+    employeeStore: inject(EmployeeStore),
+  }),
+  appInsightsService: Pick<AppInsightsService, 'trackException'> = inject(AppInsightsService),
+): EffectRef {
+  let handlersRegistered = false;
+
+  return effect(() => {
+    handlersRegistered = runNotificationSubscriptionStep(
+      handlersRegistered,
+      notificationHub.connectionStatus(),
+      notificationHub,
+      handlers,
+      appInsightsService,
+    );
+  });
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -198,8 +258,10 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => inject(AuthService).initialize()),
     provideAppInitializer(() => {
       initializeSignalrLifecycle();
+      initializeSignalrLifecycle(inject(AuthService), inject(NotificationHubService), inject(AppInsightsService));
       initializeSignalrReconnectRefresh();
       initializeSignalrEventSubscriptions();
+      initializeNotificationSubscriptions();
     }),
     provideAppInitializer(() => inject(AppInsightsService).initialize()),
   ],

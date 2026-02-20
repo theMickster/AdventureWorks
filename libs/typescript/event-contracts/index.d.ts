@@ -51,7 +51,7 @@ export interface ReportReadyEvent extends DomainEvent {
   reportId: string;
   reportName: string;
   downloadUrl: string;
-  /** The only user who may be told about the report. */
+  /** Entra object ID (`oid`) of the only user who may be told about the report. */
   targetUserId: string;
 }
 
