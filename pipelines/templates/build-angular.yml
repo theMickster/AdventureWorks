@@ -18,14 +18,19 @@ steps:
     inputs:
       version: "${{ parameters.nodeVersion }}"
 
-  - task: Cache@2
-    displayName: "Cache npm packages"
-    inputs:
-      key: 'npm | "$(Agent.OS)" | ${{ parameters.workingDirectory }}/package-lock.json'
-      restoreKeys: 'npm | "$(Agent.OS)"'
-      path: "$(HOME)/.npm"
+  - script: |
+      npm install -g pnpm@12.30.1
+      echo "##vso[task.setvariable variable=PNPM_CONFIG_STORE_DIR]$(Pipeline.Workspace)/.pnpm-store"
+    displayName: "Install pnpm"
 
-  - script: npm ci $(npmVerbose)
+  - task: Cache@2
+    displayName: "Cache pnpm store"
+    inputs:
+      key: 'pnpm | "$(Agent.OS)" | ${{ parameters.workingDirectory }}/pnpm-lock.yaml'
+      restoreKeys: 'pnpm | "$(Agent.OS)"'
+      path: "$(Pipeline.Workspace)/.pnpm-store"
+
+  - script: pnpm install --frozen-lockfile $(pnpmVerbose)
     displayName: "Install dependencies"
     workingDirectory: "${{ parameters.workingDirectory }}"
 
@@ -38,24 +43,24 @@ steps:
   - task: Cache@2
     displayName: "Cache Nx computation"
     inputs:
-      key: 'nx | "$(Agent.OS)" | ${{ parameters.workingDirectory }}/package-lock.json'
+      key: 'nx | "$(Agent.OS)" | ${{ parameters.workingDirectory }}/pnpm-lock.yaml'
       restoreKeys: 'nx | "$(Agent.OS)"'
       path: "${{ parameters.workingDirectory }}/.nx/cache"
 
-  - script: npx nx run-many -t lint $(nxVerbose)
+  - script: pnpm exec nx run-many -t lint $(nxVerbose)
     displayName: "Lint"
     workingDirectory: "${{ parameters.workingDirectory }}"
 
-  - script: npm audit --audit-level=high --omit=dev
-    displayName: "Security scan (npm audit)"
+  - script: pnpm audit --audit-level=high --prod
+    displayName: "Security scan (pnpm audit)"
     workingDirectory: "${{ parameters.workingDirectory }}"
     continueOnError: true
 
-  - script: npx nx build adventureworks-web --configuration=production $(nxVerbose)
+  - script: pnpm exec nx build adventureworks-web --configuration=production $(nxVerbose)
     displayName: "Build (production)"
     workingDirectory: "${{ parameters.workingDirectory }}"
 
-  - script: npx nx run-many -t test --exclude=adventureworks-web $(nxVerbose)
+  - script: pnpm exec nx run-many -t test --exclude=adventureworks-web $(nxVerbose)
     displayName: "Run library unit tests"
     workingDirectory: "${{ parameters.workingDirectory }}"
 
@@ -69,7 +74,7 @@ steps:
       testRunTitle: "Angular Library Tests - $(Build.BuildNumber)"
       mergeTestResults: true
 
-  - script: npx nx test adventureworks-web --buildTarget=adventureworks-web:build:production $(nxVerbose)
+  - script: pnpm exec nx test adventureworks-web --buildTarget=adventureworks-web:build:production $(nxVerbose)
     displayName: "Run app unit tests"
     workingDirectory: "${{ parameters.workingDirectory }}"
 

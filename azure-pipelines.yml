@@ -21,11 +21,11 @@ variables:
     system.debug: 'true'
     dotnetVerbosity: 'diagnostic'
     nxVerbose: '--verbose'
-    npmVerbose: '--loglevel verbose'
+    pnpmVerbose: '--loglevel debug'
   ${{ else }}:
     dotnetVerbosity: 'minimal'
     nxVerbose: ''
-    npmVerbose: ''
+    pnpmVerbose: ''
 
 stages:
   # --- Build (parallel) ---

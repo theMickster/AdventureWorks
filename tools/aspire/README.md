@@ -4,7 +4,7 @@ Aspire is the canonical local experience. One AppHost starts the API, Angular ap
 
 ## Prerequisites and setup
 
-- .NET SDK 10, Node.js/npm, and a Docker-compatible container runtime
+- .NET SDK 10, Node.js/pnpm, and a Docker-compatible container runtime
 - Azure Functions Core Tools 4 (`func`) on your `PATH`, for the Functions apps
 - An AdventureWorks SQL Server with the latest DbUp scripts, including the saga allocation and outbox tables
 - The AppHost database secret:

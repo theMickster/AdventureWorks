@@ -28,7 +28,7 @@
     {
       "label": "serve-web",
       "type": "shell",
-      "command": "npm start",
+      "command": "pnpm start",
       "options": {
         "cwd": "${workspaceFolder}/apps/angular-web"
       },

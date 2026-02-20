@@ -1,0 +1,14 @@
+# Supply-chain policy for this project. See .github/SECURITY.md.
+minimumReleaseAge: 10080 # 7 days in minutes
+minimumReleaseAgeIgnoreMissingTime: false
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+strictDepBuilds: true
+
+# Dependency install scripts. false = reviewed and not run.
+allowBuilds:
+  esbuild: false
+  fsevents: false
+
+overrides:
+  postcss: ">=8.5.23"

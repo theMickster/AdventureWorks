@@ -2,6 +2,7 @@
   "name": "@adventureworks-web/shared/util",
   "version": "0.0.1",
   "peerDependencies": {
+    "@adventureworks/event-contracts": "*",
     "@angular/common": "^22.2.0",
     "@angular/core": "^22.2.0",
     "@angular/platform-browser": "^22.2.0",

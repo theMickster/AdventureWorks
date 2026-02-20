@@ -3,22 +3,23 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "start": "npx nx serve adventureworks-web",
-    "build": "npx nx build adventureworks-web",
-    "build:prod": "npx nx build adventureworks-web --configuration=production",
-    "test": "npx nx test adventureworks-web",
-    "lint": "npx nx lint adventureworks-web",
-    "format": "npx prettier --write .",
-    "format:check": "npx prettier --check .",
-    "e2e": "npx nx e2e adventureworks-web-e2e",
-    "graph": "npx nx graph",
+    "start": "nx serve adventureworks-web",
+    "build": "nx build adventureworks-web",
+    "build:prod": "nx build adventureworks-web --configuration=production",
+    "test": "nx test adventureworks-web",
+    "lint": "nx lint adventureworks-web",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "e2e": "nx e2e adventureworks-web-e2e",
+    "graph": "nx graph",
     "prepare": "cd ../.. && husky",
-    "affected:build": "npx nx affected -t build",
-    "affected:test": "npx nx affected -t test",
-    "affected:lint": "npx nx affected -t lint",
-    "ci": "npx nx affected -t lint test build --configuration=production"
+    "affected:build": "nx affected -t build",
+    "affected:test": "nx affected -t test",
+    "affected:lint": "nx affected -t lint",
+    "ci": "nx affected -t lint test build --configuration=production"
   },
   "private": true,
+  "packageManager": "pnpm@12.30.1",
   "dependencies": {
     "@angular/cdk": "22.3.2",
     "@angular/common": "22.3.2",
@@ -44,7 +45,7 @@
     "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@adventureworks/event-contracts": "file:../../libs/typescript/event-contracts",
+    "@adventureworks/event-contracts": "link:../../libs/typescript/event-contracts",
     "@angular-devkit/build-angular": "22.3.0",
     "@angular-devkit/core": "22.3.0",
     "@angular-devkit/schematics": "22.3.0",
@@ -94,42 +95,5 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "5.1.2"
-  },
-  "overrides": {
-    "serialize-javascript": ">=7.1.3",
-    "immutable": ">=5.1.8",
-    "follow-redirects": ">=1.16.2",
-    "undici": "7.30.1",
-    "piscina": ">=5.3.2",
-    "js-yaml": "5.4.1",
-    "@babel/core": ">=7.29.6",
-    "flatted": ">=3.4.2",
-    "vite": ">=8.3.3",
-    "picomatch": ">=4.0.4",
-    "fast-uri": "4.2.3",
-    "@babel/plugin-transform-modules-systemjs": ">=7.29.4",
-    "@nevware21/ts-utils": ">=0.14.0",
-    "qs": ">=6.16.1",
-    "nanoid": ">=3.3.18",
-    "webpack-dev-server": ">=5.2.6",
-    "ws": "8.23.1",
-    "shell-quote": ">=1.11.0",
-    "brace-expansion": ">=5.0.12",
-    "body-parser": ">=2.4.0",
-    "esbuild": "0.28.1",
-    "smol-toml": ">=1.8.1",
-    "terser": "5.51.4",
-    "http-proxy-middleware": "4.2.2",
-    "nx": {
-      ".": "24.1.1",
-      "minimatch": "11.0.10"
-    },
-    "@nx/devkit": {
-      ".": "24.1.1",
-      "minimatch": "11.0.10"
-    },
-    "@nx/playwright": {
-      "minimatch": "11.0.10"
-    }
   }
 }

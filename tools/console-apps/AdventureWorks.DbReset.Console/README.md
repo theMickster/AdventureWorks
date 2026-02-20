@@ -85,13 +85,13 @@ The tool refuses to run any destructive verb until five rules pass against the r
 
 Feature #670 (k6) and Feature #671 (Playwright) authors can invoke `reset` as a pre-test setup step using these patterns.
 
-**npm script (Playwright — Feature #671):** Add this to the E2E project's `package.json` scripts. The path is relative to a project inside `apps/angular-web/`; adjust the depth or use an absolute path as needed.
+**pnpm script (Playwright — Feature #671):** Add this to the E2E project's `package.json` scripts. The path is relative to a project inside `apps/angular-web/`; adjust the depth or use an absolute path as needed.
 
 ```json
 {
   "scripts": {
     "pretest": "dotnet run --project ../../tools/console-apps/AdventureWorks.DbReset.Console -- reset",
-    "test": "npx playwright test"
+    "test": "playwright test"
   }
 }
 ```

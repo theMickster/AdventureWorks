@@ -41,7 +41,7 @@ Path-scoped rules live at the repo root in `.claude/rules/` and load automatical
 ## Testing
 
 - Test framework is **Vitest**, not Jest.
-- `npx nx test adventureworks-web` runs ONLY the app project; every lib under `libs/` has its own test target. Use `npx nx run-many -t test` (or `nx affected -t test`) to cover them, and check the test count, not just pass/fail.
+- `pnpm exec nx test adventureworks-web` runs ONLY the app project; every lib under `libs/` has its own test target. Use `pnpm exec nx run-many -t test` (or `nx affected -t test`) to cover them, and check the test count, not just pass/fail.
 - Mock stores, services, and third-party SDKs. Stub `ActivatedRoute` with `buildActivatedRoute()` and spy on `Router.navigate`; do not mock other Angular internals.
 - **Never assert on the Chart.js constructor or `destroy()` in specs.** Chart components build their instance in `afterNextRender`, and Angular routes exceptions thrown there to the plain `ErrorHandler`, so a failing hook becomes a silent `vi.waitFor` timeout. Keep the `vi.mock('chart.js', …)` factory (module-scope `Chart.register(...)` needs it), but assert only on the canvas, its `role`/`aria-label`, the DOM legend, and component `computed()` state. Precedent: `6cf98cb`, `88ea17b`.
 - Every Chart.js component destroys its chart in `ngOnDestroy` to release the canvas context. The rule above means this is not spec-tested; keep the teardown anyway.

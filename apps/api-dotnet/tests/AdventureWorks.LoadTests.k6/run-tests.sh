@@ -43,11 +43,11 @@ if [[ "${PROFILE}" != "smoke" || ${#present_vars[@]} -gt 0 ]]; then
 
   if [[ ! -d "${SCRIPT_DIR}/node_modules" ]]; then
     echo "Installing k6 script dependencies (@azure/msal-node, tsx)..."
-    (cd "${SCRIPT_DIR}" && npm ci)
+    (cd "${SCRIPT_DIR}" && pnpm install --frozen-lockfile)
   fi
 
   echo "Acquiring Entra access token via MSAL (LOADTEST_* credentials)..."
-  if ! K6_AUTH_TOKEN="$(cd "${SCRIPT_DIR}" && npx tsx get-token.ts)"; then
+  if ! K6_AUTH_TOKEN="$(cd "${SCRIPT_DIR}" && ./node_modules/.bin/tsx get-token.ts)"; then
     echo "Token acquisition failed; see MSAL error above." >&2
     exit 1
   fi

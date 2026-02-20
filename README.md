@@ -23,7 +23,8 @@ AdventureWorks is a sample application built around Microsoft's AdventureWorks S
 ## Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Node.js 26 or later](https://nodejs.org/) and npm
+- [Node.js 26 or later](https://nodejs.org/)
+- [pnpm](https://pnpm.io/installation): `npm install -g pnpm@12.30.1`. Each Node project pins this version in `packageManager`.
 - A Docker-compatible container runtime
 - Access to a SQL Server instance containing the AdventureWorks database
 - [Visual Studio](https://visualstudio.microsoft.com/) or [Visual Studio Code](https://code.visualstudio.com/)
@@ -35,7 +36,7 @@ Run these commands from the repository root:
 
 ```bash
 cd apps/angular-web
-npm install
+pnpm install
 cd ../..
 
 dotnet user-secrets set "ConnectionStrings:AdventureWorks" "YOUR_CONNECTION_STRING" --project tools/aspire/AdventureWorks.AppHost

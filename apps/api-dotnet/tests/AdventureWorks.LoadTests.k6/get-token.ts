@@ -11,7 +11,7 @@ import { PublicClientApplication, type Configuration } from '@azure/msal-node';
  * test tenant/app registration with MFA excluded via Conditional Access — never against
  * production Entra config.
  *
- * `run-tests.sh` invokes this file via `npx tsx get-token.ts` and captures stdout with `$(...)`:
+ * `run-tests.sh` invokes this file via `./node_modules/.bin/tsx get-token.ts` and captures stdout with `$(...)`:
  * stdout is reserved exclusively for the bare token string on success. All diagnostics
  * (validation errors, MSAL rejections) go to stderr so they still print live to the terminal
  * without being captured into `K6_AUTH_TOKEN`.

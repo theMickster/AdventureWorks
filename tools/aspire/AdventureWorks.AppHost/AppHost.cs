@@ -66,6 +66,7 @@ var signalR = builder.AddAzureSignalR("signalr", AzureSignalRServiceMode.Serverl
 // AzureWebJobsStorage: the Functions host keeps its own state in blob storage.
 var notificationHostStorage = storage.AddBlobs("notification-hub-storage");
 var notificationHub = builder.AddJavaScriptApp("notification-hub", "../../../apps/functions-node", "start")
+    .WithPnpm(install: false)
     .WithHttpEndpoint(port: NotificationHubPort, name: "http", isProxied: false)
     .WithEnvironment("FUNCTIONS_WORKER_RUNTIME", "node")
     .WithEnvironment("AzureWebJobsStorage", notificationHostStorage)
@@ -102,6 +103,7 @@ var api = builder.AddProject<Projects.AdventureWorks_API>("api", apiLaunchProfil
     .WithReference(adventureWorksConnection);
 
 builder.AddJavaScriptApp("angular-web", "../../../apps/angular-web", "start")
+    .WithPnpm(install: false)
     .WithHttpEndpoint(port: AngularDevServerPort, name: "http", isProxied: false)
     .WithEnvironment("NODE_ENV", "development")
     .WaitFor(api);

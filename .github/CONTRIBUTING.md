@@ -16,7 +16,7 @@
 cd apps/api-dotnet && dotnet build
 
 # Angular Web
-cd apps/angular-web && npm install && npx nx serve adventureworks-web
+cd apps/angular-web && pnpm install && pnpm exec nx serve adventureworks-web
 ```
 
 ## Commit Messages

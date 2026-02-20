@@ -160,30 +160,35 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: apps/functions-node/package.json
+
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
-          cache: "npm"
-          cache-dependency-path: apps/functions-node/package-lock.json
+          cache: "pnpm"
+          cache-dependency-path: apps/functions-node/pnpm-lock.yaml
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Lint
-        run: npm run lint
+        run: pnpm run lint
 
       - name: Format check
-        run: npm run format:check
+        run: pnpm run format:check
 
       - name: Type check
-        run: npm run typecheck
+        run: pnpm run typecheck
 
       - name: Test
-        run: npm test
+        run: pnpm test
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
   angular:
     name: Angular Web
@@ -194,33 +199,38 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: apps/angular-web/package.json
+
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "26"
-          cache: "npm"
-          cache-dependency-path: apps/angular-web/package-lock.json
+          cache: "pnpm"
+          cache-dependency-path: apps/angular-web/pnpm-lock.yaml
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Cache Nx
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/angular-web/.nx/cache
-          key: nx-${{ hashFiles('apps/angular-web/package-lock.json') }}-${{ github.sha }}
+          key: nx-${{ hashFiles('apps/angular-web/pnpm-lock.yaml') }}-${{ github.sha }}
           restore-keys: |
-            nx-${{ hashFiles('apps/angular-web/package-lock.json') }}-
+            nx-${{ hashFiles('apps/angular-web/pnpm-lock.yaml') }}-
             nx-
 
       - name: Lint
-        run: npx nx lint adventureworks-web
+        run: pnpm exec nx lint adventureworks-web
 
       - name: Format check
-        run: npx prettier --check "apps/**/*.ts" "libs/**/*.ts"
+        run: pnpm exec prettier --check "apps/**/*.ts" "libs/**/*.ts"
 
       - name: Build
-        run: npx nx build adventureworks-web --configuration=production
+        run: pnpm exec nx build adventureworks-web --configuration=production
 
       - name: Test
-        run: npx nx test adventureworks-web
+        run: pnpm exec nx test adventureworks-web

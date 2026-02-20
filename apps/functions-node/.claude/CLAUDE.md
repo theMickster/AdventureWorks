@@ -16,5 +16,5 @@ TypeScript Azure Functions app (Feature 613). Seven Service Bus topic triggers v
 - **App Insights SDK:** it rewrites `http://` ingestion endpoints to `https://`, so a local fake endpoint must use TLS.
 - **`overrides` in `package.json`** pins a patched `@opentelemetry/instrumentation-http` (GHSA-3v2p-hm54-8qcq). Remove it once `@azure/monitor-opentelemetry` depends on 0.222.0 or later.
 - **Local run and manual testing:** `tools/aspire/NOTIFICATION_HUB_TESTING.md`, including a SignalR emulator quirk that can drop team messages.
-- **Checks:** `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `npm run build`. Vitest does not type-check, so `npm test` alone misses contract errors.
+- **Checks:** `pnpm run lint`, `pnpm run format:check`, `pnpm run typecheck`, `pnpm test`, `pnpm run build`. Vitest does not type-check, so `pnpm test` alone misses contract errors.
 - **Unverified:** nothing is deployed. The Function App, topics and SignalR service do not exist in Azure, and managed-identity access has not been exercised.

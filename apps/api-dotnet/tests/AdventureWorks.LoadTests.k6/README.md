@@ -124,7 +124,7 @@ LOADTEST_PASSWORD="<test-user-password>" \
 
 The first time an authenticated profile actually runs, `run-tests.sh` installs the token script's
 dependencies (`@azure/msal-node`, `tsx`) into a local `node_modules/` automatically via
-`npm install`. A pure unauthenticated `smoke` run never triggers this install.
+`pnpm install --frozen-lockfile`. A pure unauthenticated `smoke` run never triggers this install.
 
 **Security caveat**: `acquireTokenByUsernamePassword` implements the ROPC flow, which Microsoft
 documents specifically for test-automation scenarios

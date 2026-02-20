@@ -56,9 +56,9 @@ Use this file together with `apps/angular-web/README.md`.
 Run from `apps/angular-web/`:
 
 ```bash
-npm run lint
-npm run test
-npm run build
+pnpm run lint
+pnpm run test
+pnpm run build
 ```
 
 Use project-specific Nx commands when narrower validation is enough, but prefer existing workspace targets over custom scripts.

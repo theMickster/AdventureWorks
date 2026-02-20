@@ -15,38 +15,43 @@ steps:
     inputs:
       version: "${{ parameters.nodeVersion }}"
 
-  - task: Cache@2
-    displayName: "Cache npm packages"
-    inputs:
-      key: 'npm | "$(Agent.OS)" | ${{ parameters.workingDirectory }}/package-lock.json'
-      restoreKeys: 'npm | "$(Agent.OS)"'
-      path: "$(HOME)/.npm"
+  - script: |
+      npm install -g pnpm@12.30.1
+      echo "##vso[task.setvariable variable=PNPM_CONFIG_STORE_DIR]$(Pipeline.Workspace)/.pnpm-store"
+    displayName: "Install pnpm"
 
-  - script: npm ci $(npmVerbose)
+  - task: Cache@2
+    displayName: "Cache pnpm store"
+    inputs:
+      key: 'pnpm | "$(Agent.OS)" | ${{ parameters.workingDirectory }}/pnpm-lock.yaml'
+      restoreKeys: 'pnpm | "$(Agent.OS)"'
+      path: "$(Pipeline.Workspace)/.pnpm-store"
+
+  - script: pnpm install --frozen-lockfile $(pnpmVerbose)
     displayName: "Install dependencies"
     workingDirectory: "${{ parameters.workingDirectory }}"
 
-  - script: npm run lint
+  - script: pnpm run lint
     displayName: "Lint"
     workingDirectory: "${{ parameters.workingDirectory }}"
 
-  - script: npm run format:check
+  - script: pnpm run format:check
     displayName: "Format check"
     workingDirectory: "${{ parameters.workingDirectory }}"
 
-  - script: npm run typecheck
+  - script: pnpm run typecheck
     displayName: "Type check"
     workingDirectory: "${{ parameters.workingDirectory }}"
 
-  - script: npm audit --audit-level=high --omit=dev
-    displayName: "Security scan (npm audit)"
+  - script: pnpm audit --audit-level=high --prod
+    displayName: "Security scan (pnpm audit)"
     workingDirectory: "${{ parameters.workingDirectory }}"
     continueOnError: true
 
-  - script: npm test
+  - script: pnpm test
     displayName: "Run tests"
     workingDirectory: "${{ parameters.workingDirectory }}"
 
-  - script: npm run build
+  - script: pnpm run build
     displayName: "Build"
     workingDirectory: "${{ parameters.workingDirectory }}"

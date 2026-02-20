@@ -26,7 +26,7 @@ Never invent new tags without updating the ESLint `depConstraints` array.
 
 ## CLI
 
-- Always use `npx nx` — never `ng` directly
+- Always use `pnpm exec nx` — never `ng` directly
 - All commands run from `apps/angular-web/` (the Nx workspace root)
 
 ## Post-Generation Checklist

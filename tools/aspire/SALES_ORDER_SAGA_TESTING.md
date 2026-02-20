@@ -4,7 +4,7 @@ This playbook is the human verification gate for the Aspire-based Sales Order Sa
 
 ## 1. One-time prerequisites
 
-You need .NET 10, Node.js/npm, a running Docker-compatible engine, and the externally managed AdventureWorks SQL Server.
+You need .NET 10, Node.js/pnpm, a running Docker-compatible engine, and the externally managed AdventureWorks SQL Server.
 
 Set the AppHost connection string:
 

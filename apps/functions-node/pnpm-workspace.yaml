@@ -1,0 +1,19 @@
+# Supply-chain policy for this project. See .github/SECURITY.md.
+minimumReleaseAge: 10080 # 7 days in minutes
+minimumReleaseAgeIgnoreMissingTime: false
+trustPolicy: no-downgrade
+blockExoticSubdeps: true
+strictDepBuilds: true
+
+# Dependency install scripts. false = reviewed and not run.
+allowBuilds:
+  fsevents: false
+  protobufjs: false
+
+overrides:
+  '@opentelemetry/instrumentation-http': '0.222.0'
+  # applicationinsights needs @opentelemetry/api below 1.10 (its SDK peer ranges); the rest of the tree uses 1.10.
+  'applicationinsights>@opentelemetry/api': '1.9.1'
+  '@azure/monitor-opentelemetry>@opentelemetry/api': '1.9.1'
+  '@azure/monitor-opentelemetry-exporter@1.0.0-beta.47>@opentelemetry/api': '1.9.1'
+  '@azure/opentelemetry-instrumentation-azure-sdk>@opentelemetry/api': '1.9.1'

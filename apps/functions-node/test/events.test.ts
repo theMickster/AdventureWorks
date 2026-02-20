@@ -5,7 +5,7 @@ import { samples } from './samples.js';
 
 describe('event contracts', () => {
   it('reject a payload that does not match the interface at compile time', () => {
-    // @ts-expect-error status must be a number; `npm run typecheck` fails if the contract stops enforcing it
+    // @ts-expect-error status must be a number; `pnpm run typecheck` fails if the contract stops enforcing it
     const event: OrderStatusChangedEvent = { ...samples.OrderStatusChanged, status: 'Shipped' };
 
     expect(() => parseEvent('OrderStatusChanged', event)).toThrow('invalid fields: status.');

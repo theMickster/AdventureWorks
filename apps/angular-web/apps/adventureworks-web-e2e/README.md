@@ -52,34 +52,34 @@ ASPNETCORE_ENVIRONMENT=PlaywrightTesting dotnet run --no-launch-profile
 cd apps/angular-web
 
 # Full suite (spins up the `playwright`-configured dev server automatically)
-npx nx e2e adventureworks-web-e2e
+pnpm exec nx e2e adventureworks-web-e2e
 
 # Read-only Chromium route/API GET baseline
-npx playwright test --project=chromium-route-smoke --config=apps/adventureworks-web-e2e/playwright.config.ts
+pnpm exec playwright test --project=chromium-route-smoke --config=apps/adventureworks-web-e2e/playwright.config.ts
 
 # Authenticated, read-only list search/filter/sort workflows (requires the test tenant,
 # E2E_TEST_* variables, and an API running in PlaywrightTesting)
-npx playwright test src/list-workflows.spec.ts --project=chromium --config=apps/adventureworks-web-e2e/playwright.config.ts
+pnpm exec playwright test src/list-workflows.spec.ts --project=chromium --config=apps/adventureworks-web-e2e/playwright.config.ts
 
 # Only the tests that don't require a real Entra account
-npx playwright test --project=chromium-unauthenticated --config=apps/adventureworks-web-e2e/playwright.config.ts
+pnpm exec playwright test --project=chromium-unauthenticated --config=apps/adventureworks-web-e2e/playwright.config.ts
 
 # Against a deployed environment instead of the local dev server
-BASE_URL=https://adventureworks-dev.example.com npx nx e2e adventureworks-web-e2e
+BASE_URL=https://adventureworks-dev.example.com pnpm exec nx e2e adventureworks-web-e2e
 ```
 
 Nx caches this target. If nothing it considers an input changed (app source, test files), a re-run replays the previous result instead of executing — `Nx read the output from the cache instead of running the command`, finishing in milliseconds. E2E tests hit a live API/DB whose state Nx can't see, so a cached "pass" doesn't guarantee the next real run would also pass. Force a real run with:
 
 ```bash
-npx nx e2e adventureworks-web-e2e --skip-nx-cache
+pnpm exec nx e2e adventureworks-web-e2e --skip-nx-cache
 ```
 
 ## Viewing the HTML report
 
-The command Playwright prints after a run (`npx playwright show-report ../../dist/.playwright/apps/adventureworks-web-e2e/playwright-report`) assumes you're standing in `apps/adventureworks-web-e2e/` — it fails with "No report found" if run from `apps/angular-web` (where `nx e2e` is actually invoked from above). From `apps/angular-web`, use the path without `../../` instead:
+The command Playwright prints after a run (`pnpm exec playwright show-report ../../dist/.playwright/apps/adventureworks-web-e2e/playwright-report`) assumes you're standing in `apps/adventureworks-web-e2e/` — it fails with "No report found" if run from `apps/angular-web` (where `nx e2e` is actually invoked from above). From `apps/angular-web`, use the path without `../../` instead:
 
 ```bash
-npx playwright show-report dist/.playwright/apps/adventureworks-web-e2e/playwright-report
+pnpm exec playwright show-report dist/.playwright/apps/adventureworks-web-e2e/playwright-report
 ```
 
 `dist/.playwright/...` is Nx's standard output convention (every project's build/test artifacts land under the workspace's shared top-level `dist/`).
@@ -89,7 +89,7 @@ npx playwright show-report dist/.playwright/apps/adventureworks-web-e2e/playwrig
 `visual-regression.spec.ts` uses `expect(page).toHaveScreenshot()`. Baselines are committed under `test-snapshots/`. On the first run — or whenever a baseline needs to change intentionally — regenerate them with:
 
 ```bash
-npx nx e2e adventureworks-web-e2e -- --update-snapshots
+pnpm exec nx e2e adventureworks-web-e2e -- --update-snapshots
 ```
 
 Review the diff before committing regenerated baselines.

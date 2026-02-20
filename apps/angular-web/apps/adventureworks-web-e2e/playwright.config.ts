@@ -37,7 +37,7 @@ export default defineConfig({
    * file-replaces environment.ts with the gitignored environment.playwright.ts (test tenant),
    * leaving environment.development.ts untouched for normal dev runs. */
   webServer: {
-    command: 'npx nx run adventureworks-web:serve:playwright',
+    command: 'pnpm exec nx run adventureworks-web:serve:playwright',
     url: LOCAL_E2E_ORIGIN,
     reuseExistingServer: true,
     cwd: workspaceRoot,

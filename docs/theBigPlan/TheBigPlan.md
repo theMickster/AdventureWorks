@@ -8,7 +8,7 @@ Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-25. Re-query ADO befo
 | ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | ----------------------------------- | --------------------------------- |
 | [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 2 of 20 Done, 1 In Progress, 17 New | 6 of 62 Done, 1 Committed, 55 New |
 | [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 12 New                              | none written                      |
-| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 2 In Progress, 5 New   | 25 open (1 Committed)             |
+| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 2 In Progress, 5 New   | 25 open                           |
 | [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 3 New                  | 10 open                           |
 
 ## What's Next
@@ -17,7 +17,7 @@ The API comes first.
 
 | Step | Work                                                                         | Why here                                        |
 | ---- | ---------------------------------------------------------------------------- | ----------------------------------------------- |
-| 1    | Close 1069 (run its Postman requests and k6 check); finish 828               | Already started                                 |
+| 1    | Close 1069 (run its Postman requests and k6 check)                           | Already started                                 |
 | 2    | API wave 1: 1063 → 1068 → 1074, and 1080                                     | 1080 is independent of the chain                |
 | 3    | Seeder 1027 → 1028                                                           | Story 1096 (wave 2) waits on 1028               |
 | 4    | API wave 2: 1062 first, then the rest                                        | Many stories wait on 1062                       |
@@ -136,15 +136,15 @@ A Seeder library, CLI and API. All 12 features are New and have descriptions and
 
 Feature 610 (Sales Order Saga) is Done. The order and reasons below are **a past session's inference**; the current state is from ADO on the snapshot date. Feature 609 (BOM Cost Explosion, Rust) was first in that order and is now Done, including 1024 (deploy and verify on Azure), so it has dropped out.
 
-| Order | Feature                                         | Why here                                                                | Current state and open stories                                                                                      |
-| ----- | ----------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 1     | 608 Shared Azure Serverless Infrastructure      | Reconcile the board now, then add one slice per feature. It closes last | In Progress: 794 Compute Bicep, 795 Messaging and data Bicep, 797 Entra ID auth, 1000 Redis caching (post-capstone) |
-| 2     | 613 Notification and Real-time Hub (TypeScript) | It is the sink for every other feature's events                         | In Progress: 826 Done; 828 SignalR push (Committed); 829 Dead letter handling and telemetry                         |
-| 3     | 614 Vendor Health (Go)                          | The safest way to land the Go scaffold                                  | New: 823 Scaffold, 824 Scoring, 825 Comparison endpoint and alerts                                                  |
-| 4     | 611 Inventory Event Processor (Go)              | It needs a redesign first                                               | New: 819 Scaffold, 820 OrderPlaced consumer, 821 Safety stock timer, 822 Availability endpoint and concurrency      |
-| 5     | 616 Reporting and Analytics (C# Durable)        |                                                                         | New: 815 Scaffold, 816 Daily sales Excel, 817 On-demand reports, 818 Real-time analytics (post-capstone)            |
-| 6     | 612 Product Image Pipeline (Rust)               |                                                                         | New: 802 Scaffold, 803 Validate and resize, 804 Palette and hash (post-capstone), 805 Publish and error handling    |
-| 7     | 615 Employee Lifecycle (C# Durable)             | Highest risk: needs Microsoft Graph permissions to create users         | New: 811 Scaffold, 812 Onboarding, 813 Offboarding (post-capstone), 814 Timers and escalation                       |
+| Order | Feature                                         | Why here                                                                | Current state and open stories                                                                                                                      |
+| ----- | ----------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | 608 Shared Azure Serverless Infrastructure      | Reconcile the board now, then add one slice per feature. It closes last | In Progress: 794 Compute Bicep, 795 Messaging and data Bicep, 797 Entra ID auth, 1000 Redis caching (post-capstone)                                 |
+| 2     | 613 Notification and Real-time Hub (TypeScript) | It is the sink for every other feature's events                         | In Progress: 826 Done; 828 SignalR push Done; New: 829 Dead letter handling and telemetry, 1122 Angular production hub settings (after 794 and 795) |
+| 3     | 614 Vendor Health (Go)                          | The safest way to land the Go scaffold                                  | New: 823 Scaffold, 824 Scoring, 825 Comparison endpoint and alerts                                                                                  |
+| 4     | 611 Inventory Event Processor (Go)              | It needs a redesign first                                               | New: 819 Scaffold, 820 OrderPlaced consumer, 821 Safety stock timer, 822 Availability endpoint and concurrency                                      |
+| 5     | 616 Reporting and Analytics (C# Durable)        |                                                                         | New: 815 Scaffold, 816 Daily sales Excel, 817 On-demand reports, 818 Real-time analytics (post-capstone)                                            |
+| 6     | 612 Product Image Pipeline (Rust)               |                                                                         | New: 802 Scaffold, 803 Validate and resize, 804 Palette and hash (post-capstone), 805 Publish and error handling                                    |
+| 7     | 615 Employee Lifecycle (C# Durable)             | Highest risk: needs Microsoft Graph permissions to create users         | New: 811 Scaffold, 812 Onboarding, 813 Offboarding (post-capstone), 814 Timers and escalation                                                       |
 
 Stories 827 (email notifications) and 796 (APIM) are Removed.
 
@@ -164,6 +164,8 @@ Stories 827 (email notifications) and 796 (APIM) are Removed.
 | 774 Cross-domain dashboard API and activity log | 781 `ActivityLog` table, 782 `vDashboardKPIs` view, 783 KPI endpoint, 784 Activity feed endpoint |
 | 775 Unified real-time dashboard UI              | 785 KPI cards, 786 Charts, 787 Real-time KPI refresh                                             |
 | 776 Activity feed and notifications             | 788 Feed with REST load, 789 SignalR updates, 790 Connection status indicator                    |
+
+[Bug 1123](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1123) (New, no parent): the deployed Angular app cannot connect to the API dashboard hub, because `__SIGNALR_HUB_URL__` is never replaced. Found by reading the code.
 
 ## Done
 

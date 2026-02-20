@@ -18,7 +18,7 @@ paths:
 
 ## CI Cache Keys Must Hit
 
-Never put commit SHA or build ID in primary cache keys. For npm, cache `~/.npm`, not `node_modules` (`npm ci` deletes it).
+Never put commit SHA or build ID in primary cache keys. For pnpm, cache the store (`PNPM_CONFIG_STORE_DIR`), not `node_modules`.
 
 ## GitHub Actions
 

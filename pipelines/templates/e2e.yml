@@ -1,5 +1,5 @@
 # E2E smoke tests (Playwright): boots the API against PlaywrightTesting config, then runs
-# `npx nx e2e adventureworks-web-e2e` against a local `nx serve` dev server (BASE_URL can
+# `pnpm exec nx e2e adventureworks-web-e2e` against a local `nx serve` dev server (BASE_URL can
 # override this to target a deployed environment instead — see the e2e README).
 # Called as a job template from the main pipeline. Runs in parallel with the deploy stages
 # (US-991) — a failure here does not block DeployDev/DeployProd, since a real Entra test
@@ -31,7 +31,10 @@ steps:
       packageType: sdk
       version: "${{ parameters.dotNetSdkVersion }}"
 
-  - script: npm ci
+  - script: npm install -g pnpm@12.30.1
+    displayName: "Install pnpm"
+
+  - script: pnpm install --frozen-lockfile
     displayName: "Install Angular dependencies"
     workingDirectory: "${{ parameters.workingDirectory }}"
 
@@ -70,7 +73,7 @@ steps:
       E2E_ENTRA_CLIENT_ID: $(playwrightTestingEntraSpaClientId)
       E2E_ENTRA_API_SCOPE: $(playwrightTestingEntraApiScope)
 
-  - script: npx playwright install --with-deps chromium firefox webkit
+  - script: pnpm exec playwright install --with-deps chromium firefox webkit
     displayName: "Install Playwright browsers"
     workingDirectory: "${{ parameters.workingDirectory }}"
 
@@ -104,7 +107,7 @@ steps:
       AzureAdPlaywrightTesting__ClientId: $(playwrightTestingEntraClientId)
       AzureAdPlaywrightTesting__Audience: $(playwrightTestingEntraAudience)
 
-  - script: npx nx e2e adventureworks-web-e2e
+  - script: pnpm exec nx e2e adventureworks-web-e2e
     displayName: "Run Playwright E2E smoke tests"
     workingDirectory: "${{ parameters.workingDirectory }}"
     continueOnError: true

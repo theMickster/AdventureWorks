@@ -2,6 +2,10 @@
 # cool-off rule (.claude/CLAUDE.md, "Dependency Security"). Cooldown does NOT apply to security updates, so a
 # security PR can propose a version younger than 7 days. Check its publish date by hand before merging.
 #
+# The Node projects use pnpm; Dependabot's ecosystem name for pnpm lockfiles is still "npm". Cooldown covers the
+# dependency a PR targets, not the transitive versions its lockfile regeneration picks. If CI fails with
+# ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION, wait and re-run; do not add an exclusion.
+#
 # Deliberately absent: apps/functions-dotnet. Its nuget.config points at ./local-nuget-feed, which is gitignored and
 # built by pack-local-nuget.sh, so Dependabot cannot restore it.
 version: 2

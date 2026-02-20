@@ -6,8 +6,8 @@ Angular 22 frontend for AdventureWorks Cycling, built with Nx 24.x monorepo arch
 
 ```bash
 cd apps/angular-web
-npm install
-npx nx serve adventureworks-web
+pnpm install
+pnpm exec nx serve adventureworks-web
 # Open http://localhost:4200
 ```
 
@@ -124,25 +124,25 @@ Microsoft Entra ID authentication via `@azure/msal-angular` v6 (redirect flow).
 
 ```bash
 # Development
-npx nx serve adventureworks-web        # Dev server on :4200
-npx nx build adventureworks-web        # Production build
+pnpm exec nx serve adventureworks-web        # Dev server on :4200
+pnpm exec nx build adventureworks-web        # Production build
 
 # Testing
-npx nx test adventureworks-web         # App project unit tests only (Vitest)
-npx nx run-many -t test                # Unit tests for the app and every lib
-npx nx test adventureworks-web --coverage
-npx nx e2e adventureworks-web-e2e      # E2E tests (Playwright)
+pnpm exec nx test adventureworks-web         # App project unit tests only (Vitest)
+pnpm exec nx run-many -t test                # Unit tests for the app and every lib
+pnpm exec nx test adventureworks-web --coverage
+pnpm exec nx e2e adventureworks-web-e2e      # E2E tests (Playwright)
 
 # Linting
-npx nx lint adventureworks-web
+pnpm exec nx lint adventureworks-web
 
 # Workspace-wide
-npx nx affected -t build              # Build changed projects only
-npx nx affected -t test               # Test changed projects only
-npx nx graph                          # Visual dependency graph
+pnpm exec nx affected -t build              # Build changed projects only
+pnpm exec nx affected -t test               # Test changed projects only
+pnpm exec nx graph                          # Visual dependency graph
 
 # Generate new library
-npx nx g @nx/angular:library \
+pnpm exec nx g @nx/angular:library \
   --directory=libs/{scope}/{type}-{name} \
   --tags="type:{type},scope:{scope}" \
   --importPath=@adventureworks-web/{scope}/{type}-{name} \

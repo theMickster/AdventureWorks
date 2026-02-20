@@ -34,7 +34,7 @@ setup('authenticate', async ({ page, baseURL }) => {
     throw new Error(
       `${missing.join(', ')} must be set to run authenticated Playwright specs (ROPC flow against ` +
         'the dedicated E2E test tenant/app registration). Set them in the environment before running ' +
-        '`npx nx e2e adventureworks-web-e2e` (a real test tenant/app/user is not provisioned yet — see the e2e README).',
+        '`pnpm exec nx e2e adventureworks-web-e2e` (a real test tenant/app/user is not provisioned yet — see the e2e README).',
     );
   }
 
