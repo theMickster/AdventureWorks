@@ -1,0 +1,71 @@
+<button
+  id="aw-notification-center-trigger"
+  type="button"
+  class="btn btn-ghost btn-circle"
+  popovertarget="aw-notification-center-panel"
+  [attr.aria-label]="triggerLabel()"
+>
+  <span class="indicator">
+    <i class="fa-solid fa-bell text-lg" aria-hidden="true"></i>
+    @if (notificationService.unreadCount(); as unread) {
+      <span id="aw-notification-center-badge" class="indicator-item badge badge-error badge-xs">{{ unread }}</span>
+    }
+  </span>
+</button>
+
+<!-- The native popover closes on Escape or an outside click and returns focus to the bell. -->
+<div
+  #panel
+  id="aw-notification-center-panel"
+  popover
+  tabindex="-1"
+  role="dialog"
+  aria-labelledby="aw-notification-center-title"
+  class="inset-auto top-16 right-4 m-0 max-h-[calc(100dvh-5rem)] w-96 max-w-[calc(100vw-2rem)] rounded-box border border-base-300 bg-base-100 p-4 text-base-content shadow-lg"
+>
+  <div class="flex items-center justify-between gap-2">
+    <h2 id="aw-notification-center-title" class="font-semibold">Notifications</h2>
+    @if (notificationService.history().length > 0) {
+      <!-- These buttons can remove themselves, so focus moves to the panel instead of being lost. -->
+      <div class="flex gap-1">
+        @if (notificationService.unreadCount() > 0) {
+          <button
+            id="aw-notification-center-mark-read"
+            type="button"
+            class="btn btn-ghost btn-xs"
+            (click)="notificationService.markAllRead(); panel.focus()"
+          >
+            Mark all read
+          </button>
+        }
+        <button
+          id="aw-notification-center-clear"
+          type="button"
+          class="btn btn-ghost btn-xs"
+          (click)="notificationService.clearHistory(); panel.focus()"
+        >
+          Clear
+        </button>
+      </div>
+    }
+  </div>
+
+  <ul id="aw-notification-center-list" class="mt-2 max-h-96 overflow-y-auto" tabindex="0" aria-label="Recent events">
+    @for (entry of notificationService.history(); track entry.id) {
+      <li class="flex items-start gap-3 border-t border-base-300 py-2 text-sm" [class.font-semibold]="!entry.read">
+        <i [class]="iconClasses[entry.type]" class="mt-1" aria-hidden="true"></i>
+        <div class="min-w-0 flex-1 break-words">
+          @if (!entry.read) {
+            <span class="sr-only">Unread:</span>
+          }
+          {{ entry.message }}
+          <time class="block text-xs font-normal text-secondary" [attr.datetime]="entry.receivedAt.toISOString()">
+            {{ entry.receivedAt | date: 'short' }}
+          </time>
+        </div>
+      </li>
+    } @empty {
+      <li class="border-t border-base-300 py-4 text-center text-sm text-secondary">No live events yet.</li>
+    }
+  </ul>
+</div>

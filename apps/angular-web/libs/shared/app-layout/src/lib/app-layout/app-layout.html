@@ -59,7 +59,7 @@
           </nav>
         </div>
 
-        <!-- Theme toggle + user menu -->
+        <!-- Connection status, notifications, theme toggle, user menu -->
         <div id="aw-navbar-end" class="flex-none flex items-center gap-1">
           <div id="aw-connection-status" role="status" aria-live="polite" class="flex items-center gap-1 px-2 text-xs">
             <i
@@ -86,6 +86,8 @@
               </button>
             }
           </div>
+
+          <aw-notification-center />
 
           <!-- Theme toggle -->
           <button id="aw-theme-toggle" (click)="themeService.toggle()" class="btn btn-ghost btn-circle">

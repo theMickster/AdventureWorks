@@ -3,6 +3,7 @@ export { ButtonComponent } from './lib/button/button';
 export { CardComponent } from './lib/card/card';
 export { EmptyStateComponent } from './lib/empty-state/empty-state';
 export { InputFieldComponent } from './lib/input-field/input-field';
+export { NotificationCenterComponent } from './lib/notification-center/notification-center';
 export { SelectFieldComponent } from './lib/select-field/select-field';
 export { SkeletonComponent } from './lib/skeleton/skeleton';
 export { SpinnerComponent } from './lib/spinner/spinner';

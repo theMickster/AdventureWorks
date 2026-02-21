@@ -4,7 +4,7 @@ const envelope = { correlationId: 'abc-123', occurredAt: '2026-12-25T12:00:00Z' 
 const hire = { ...envelope, employeeId: 291, departmentId: 7 };
 
 function setup({ dashboard = null as object | null } = {}) {
-  const notificationService = { info: vi.fn(), warning: vi.fn(), success: vi.fn() };
+  const notificationService = { live: vi.fn() };
   const dashboardStore = { dashboard: () => dashboard, load: vi.fn() };
   const employeeStore = { handleSignalrEmployeeLifecycleEvent: vi.fn() };
   const handlers = createNotificationEventHandlers({ notificationService, dashboardStore, employeeStore });
@@ -20,7 +20,7 @@ describe('createNotificationEventHandlers', () => {
 
     handlers.OrderStatusChanged(orderShipped);
 
-    expect(notificationService.info).toHaveBeenCalledExactlyOnceWith('Order 43659 is now Shipped.');
+    expect(notificationService.live).toHaveBeenCalledExactlyOnceWith('info', 'Order 43659 is now Shipped.');
     expect(dashboardStore.load).toHaveBeenCalledOnce();
   });
 
@@ -37,7 +37,7 @@ describe('createNotificationEventHandlers', () => {
 
     handlers.OrderStatusChanged({ ...orderShipped, status: 99 });
 
-    expect(notificationService.info).toHaveBeenCalledExactlyOnceWith('Order 43659 changed status.');
+    expect(notificationService.live).toHaveBeenCalledExactlyOnceWith('info', 'Order 43659 changed status.');
   });
 
   it('warns about low inventory and vendor alerts', () => {
@@ -46,9 +46,9 @@ describe('createNotificationEventHandlers', () => {
     handlers.InventoryLow({ ...envelope, productId: 316, productName: 'Blade', quantityOnHand: 12, reorderPoint: 600 });
     handlers.VendorAlert({ ...envelope, vendorId: 1492, vendorName: 'Bike Co', reason: 'Late deliveries' });
 
-    expect(notificationService.warning.mock.calls).toEqual([
-      ['Low inventory: Blade has 12 on hand (reorder point 600).'],
-      ['Vendor alert for Bike Co: Late deliveries'],
+    expect(notificationService.live.mock.calls).toEqual([
+      ['warning', 'Low inventory: Blade has 12 on hand (reorder point 600).'],
+      ['warning', 'Vendor alert for Bike Co: Late deliveries'],
     ]);
   });
 
@@ -58,9 +58,9 @@ describe('createNotificationEventHandlers', () => {
     handlers.EmployeeHired({ ...hire, hireDate: '2026-12-25' });
     handlers.EmployeeTerminated({ ...hire, terminationDate: '2026-12-25' });
 
-    expect(notificationService.info.mock.calls).toEqual([
-      ['Employee 291 was hired.'],
-      ['Employee 291 was terminated.'],
+    expect(notificationService.live.mock.calls).toEqual([
+      ['info', 'Employee 291 was hired.'],
+      ['info', 'Employee 291 was terminated.'],
     ]);
     expect(employeeStore.handleSignalrEmployeeLifecycleEvent).toHaveBeenCalledTimes(2);
   });
@@ -70,7 +70,7 @@ describe('createNotificationEventHandlers', () => {
 
     handlers.ProductPhotoProcessed({ ...envelope, productId: 680, productPhotoId: 70 });
 
-    expect(notificationService.info).toHaveBeenCalledExactlyOnceWith('A new photo for product 680 is ready.');
+    expect(notificationService.live).toHaveBeenCalledExactlyOnceWith('info', 'A new photo for product 680 is ready.');
   });
 
   it('announces a ready report by name without exposing its download link', () => {
@@ -84,6 +84,6 @@ describe('createNotificationEventHandlers', () => {
       targetUserId: 'user-1',
     });
 
-    expect(notificationService.success).toHaveBeenCalledExactlyOnceWith('Report ready: Daily sales.');
+    expect(notificationService.live).toHaveBeenCalledExactlyOnceWith('success', 'Report ready: Daily sales.');
   });
 });

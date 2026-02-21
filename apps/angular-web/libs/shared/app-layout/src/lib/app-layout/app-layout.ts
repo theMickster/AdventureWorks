@@ -12,7 +12,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { ConfirmDialogComponent, ToastContainerComponent } from '@adventureworks-web/shared/ui';
+import {
+  ConfirmDialogComponent,
+  NotificationCenterComponent,
+  ToastContainerComponent,
+} from '@adventureworks-web/shared/ui';
 import type { AwRouteData } from '@adventureworks-web/shared/util';
 import {
   AppInsightsService,
@@ -37,6 +41,7 @@ interface Breadcrumb {
     RouterLink,
     RouterLinkActive,
     NgOptimizedImage,
+    NotificationCenterComponent,
     ToastContainerComponent,
     ConfirmDialogComponent,
   ],

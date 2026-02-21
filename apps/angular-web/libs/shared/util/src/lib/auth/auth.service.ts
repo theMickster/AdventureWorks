@@ -4,6 +4,7 @@ import { InteractionStatus, RedirectRequest } from '@azure/msal-browser';
 import { MSAL_GUARD_CONFIG, MsalBroadcastService, MsalGuardConfiguration, MsalService } from '@azure/msal-angular';
 import { filter } from 'rxjs';
 import { AuthUser } from './auth.model';
+import { NotificationService } from '../notification/notification.service';
 import { NotificationHubService } from '../signalr/notification-hub.service';
 import { SignalrService } from '../signalr/signalr.service';
 import { AppInsightsService } from '../telemetry/app-insights.service';
@@ -16,6 +17,7 @@ export class AuthService {
   private readonly guardConfig = inject<MsalGuardConfiguration>(MSAL_GUARD_CONFIG);
   private readonly signalrService = inject(SignalrService);
   private readonly notificationHubService = inject(NotificationHubService);
+  private readonly notificationService = inject(NotificationService);
   private readonly appInsightsService = inject(AppInsightsService);
   private logoutExecution: Promise<void> | null = null;
 
@@ -55,7 +57,7 @@ export class AuthService {
     this.msalService.loginRedirect({ ...authRequest } as RedirectRequest).subscribe();
   }
 
-  /** Trigger a redirect logout flow. Disconnects both SignalR hubs before redirecting for a clean shutdown. */
+  /** Trigger a redirect logout flow. Disconnects both SignalR hubs and clears notifications before redirecting. */
   logout(): void {
     if (this.logoutExecution) {
       return;
@@ -73,6 +75,7 @@ export class AuthService {
         }
       }
 
+      this.notificationService.reset();
       this.logoutExecution = null;
       this.msalService.logoutRedirect({ postLogoutRedirectUri: '/' }).subscribe();
     })();

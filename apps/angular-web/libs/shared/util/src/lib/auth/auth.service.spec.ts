@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MSAL_GUARD_CONFIG, MsalBroadcastService, MsalGuardConfiguration, MsalService } from '@azure/msal-angular';
 import { InteractionStatus } from '@azure/msal-browser';
 import { Subject, of } from 'rxjs';
+import { NotificationService } from '../notification/notification.service';
 import { NotificationHubService } from '../signalr/notification-hub.service';
 import { SignalrService } from '../signalr/signalr.service';
 import { AppInsightsService } from '../telemetry/app-insights.service';
@@ -139,6 +140,20 @@ describe('AuthService', () => {
     await vi.waitFor(() => expect(logoutRedirect).toHaveBeenCalledOnce());
 
     expect(disconnectNotifications).toHaveBeenCalledOnce();
+  });
+
+  it('clears notifications that arrive while the hubs are disconnecting', async () => {
+    const deferredDisconnect = createDeferredPromise<void>();
+    const { service, logoutRedirect } = setup({ disconnect: vi.fn(() => deferredDisconnect.promise) });
+    const notificationService = TestBed.inject(NotificationService);
+
+    service.logout();
+    notificationService.live('info', 'Employee 204 was hired.');
+    deferredDisconnect.resolve(undefined);
+    await vi.waitFor(() => expect(logoutRedirect).toHaveBeenCalledOnce());
+
+    expect(notificationService.notifications()).toEqual([]);
+    expect(notificationService.history()).toEqual([]);
   });
 
   it('still calls logoutRedirect when disconnect fails', async () => {
