@@ -110,6 +110,10 @@ public class AdventureWorksDbContext : DbContext, IAdventureWorksDbContext
 
     public DbSet<ProductVendor> ProductVendors { get; set; }
 
+    public DbSet<TransactionHistory> TransactionHistories { get; set; }
+
+    public DbSet<TransactionHistoryArchive> TransactionHistoryArchives { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var assemblyWithConfigurations = GetType().Assembly;

@@ -82,4 +82,8 @@ public interface IAdventureWorksDbContext
     DbSet<BillOfMaterials> BillsOfMaterials { get; set; }
 
     DbSet<ProductVendor> ProductVendors { get; set; }
+
+    DbSet<TransactionHistory> TransactionHistories { get; set; }
+
+    DbSet<TransactionHistoryArchive> TransactionHistoryArchives { get; set; }
 }

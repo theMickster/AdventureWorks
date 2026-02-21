@@ -1,0 +1,22 @@
+using AdventureWorks.Models.Features.Production;
+
+namespace AdventureWorks.Application.PersistenceContracts.Repositories.Production;
+
+/// <summary>
+/// Reads the inventory ledger, which is split between a live table and an archive table.
+/// </summary>
+public interface ITransactionHistoryRepository
+{
+    /// <summary>
+    /// Retrieves a product's transactions from the live and archive tables, newest first.
+    /// </summary>
+    /// <param name="productId">the product primary key</param>
+    /// <param name="beforeTransactionId">only return transactions older than this ID; null starts at the newest</param>
+    /// <param name="take">the maximum number of transactions to return</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    Task<IReadOnlyList<ProductTransactionModel>> GetProductTransactionsAsync(
+        int productId,
+        int? beforeTransactionId,
+        int take,
+        CancellationToken cancellationToken = default);
+}
