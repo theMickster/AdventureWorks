@@ -2640,21 +2640,14 @@
 											"    pm.expect(pm.response.json()).to.be.an('object');\r",
 											"});\r",
 											"\r",
-											"// Test 4: Response contains employee ID (positive integer)\r",
-											"pm.test(\"Response contains valid employee ID\", function () {\r",
-											"    const jsonData = pm.response.json();\r",
-											"    pm.expect(jsonData).to.have.property('employeeId');\r",
-											"    pm.expect(jsonData.id).to.be.a('number');\r",
-											"    pm.expect(jsonData.id).to.be.above(0);\r",
+											"pm.test(\"Response contains the hired employee's ID\", function () {\r",
+											"    pm.expect(String(pm.response.json().businessEntityId)).to.eql(String(pm.collectionVariables.get(\"lifecycleEmployeeId\")));\r",
 											"});\r",
 											"\r",
-											"pm.test(\"Response contains required lifecycle fields\", function () {\r",
-											"    const jsonData = pm.response.json();\r",
-											"    pm.expect(jsonData).to.have.property('fullName');\r",
-											"    pm.expect(jsonData).to.have.property('employmentStatus');\r",
-											"});\r",
-											"\r",
-											""
+											"// The same ID is sent on the published event, so it also appears in the Notification Hub logs\r",
+											"pm.test(\"Correlation id is echoed\", function () {\r",
+											"    pm.expect(pm.response.headers.get(\"X-Correlation-Id\")).to.eql(\"postman-829-hire\");\r",
+											"});"
 										],
 										"type": "text/javascript",
 										"packages": {},
@@ -2664,10 +2657,15 @@
 							],
 							"request": {
 								"method": "POST",
-								"header": [],
+								"header": [
+									{
+										"key": "X-Correlation-Id",
+										"value": "postman-829-hire"
+									}
+								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\r\n  \"employeeId\": {{lifecycleEmployeeId}},\r\n  \"hireDate\": \"2025-12-02\",\r\n  \"departmentId\": 0,\r\n  \"shiftId\": 0,\r\n  \"initialPayRate\": 0,\r\n  \"payFrequency\": 0,\r\n  \"managerId\": 0,\r\n  \"initialVacationHours\": 0,\r\n  \"initialSickLeaveHours\": 0,\r\n  \"notes\": \"string\"\r\n}",
+									"raw": "{\r\n  \"employeeId\": {{lifecycleEmployeeId}},\r\n  \"hireDate\": \"{{currentDate}}\",\r\n  \"departmentId\": 7,\r\n  \"shiftId\": 1,\r\n  \"initialPayRate\": 25.00,\r\n  \"payFrequency\": 2,\r\n  \"initialVacationHours\": 40,\r\n  \"initialSickLeaveHours\": 24,\r\n  \"notes\": \"Postman hire\"\r\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -2720,21 +2718,14 @@
 											"    pm.expect(pm.response.json()).to.be.an('object');\r",
 											"});\r",
 											"\r",
-											"// Test 4: Response contains employee ID (positive integer)\r",
-											"pm.test(\"Response contains valid employee ID\", function () {\r",
-											"    const jsonData = pm.response.json();\r",
-											"    pm.expect(jsonData).to.have.property('employeeId');\r",
-											"    pm.expect(jsonData.id).to.be.a('number');\r",
-											"    pm.expect(jsonData.id).to.be.above(0);\r",
+											"pm.test(\"Response confirms the termination\", function () {\r",
+											"    pm.expect(pm.response.json().message).to.eql(\"Employee terminated successfully\");\r",
 											"});\r",
 											"\r",
-											"pm.test(\"Response contains required lifecycle fields\", function () {\r",
-											"    const jsonData = pm.response.json();\r",
-											"    pm.expect(jsonData).to.have.property('fullName');\r",
-											"    pm.expect(jsonData).to.have.property('employmentStatus');\r",
-											"});\r",
-											"\r",
-											""
+											"// The same ID is sent on the published event, so it also appears in the Notification Hub logs\r",
+											"pm.test(\"Correlation id is echoed\", function () {\r",
+											"    pm.expect(pm.response.headers.get(\"X-Correlation-Id\")).to.eql(\"postman-829-terminate\");\r",
+											"});"
 										],
 										"type": "text/javascript",
 										"packages": {},
@@ -2744,10 +2735,15 @@
 							],
 							"request": {
 								"method": "POST",
-								"header": [],
+								"header": [
+									{
+										"key": "X-Correlation-Id",
+										"value": "postman-829-terminate"
+									}
+								],
 								"body": {
 									"mode": "raw",
-									"raw": "",
+									"raw": "{\r\n  \"employeeId\": {{lifecycleEmployeeId}},\r\n  \"terminationDate\": \"{{currentDate}}\",\r\n  \"reason\": \"Postman termination\",\r\n  \"terminationType\": \"Voluntary\",\r\n  \"eligibleForRehire\": true,\r\n  \"payoutPto\": false\r\n}",
 									"options": {
 										"raw": {
 											"language": "json"

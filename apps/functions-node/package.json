@@ -21,6 +21,8 @@
   },
   "dependencies": {
     "@azure/functions": "4.17.1",
+    "@azure/identity": "4.14.1",
+    "@azure/service-bus": "7.10.0",
     "applicationinsights": "3.17.1",
     "jose": "6.3.1"
   },

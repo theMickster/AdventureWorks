@@ -1,3 +1,4 @@
+using AdventureWorks.API.Messaging;
 using AdventureWorks.Application.PersistenceContracts.DbContext;
 using AdventureWorks.Infrastructure.Persistence.DbContexts;
 using Microsoft.AspNetCore.Authentication;
@@ -28,6 +29,9 @@ namespace AdventureWorks.IntegrationTests.Setup;
 public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
     private readonly string _databaseName = $"AdventureWorks_{Guid.NewGuid():N}";
+
+    /// <summary>The domain events the API has published.</summary>
+    public RecordingDomainEventPublisher DomainEvents { get; } = new();
 
     /// <summary>
     /// Configures the test host to use InMemory persistence and a no-op authentication scheme.
@@ -73,6 +77,8 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
                 TestAuthHandler.SchemeName, _ => { });
 
             services.AddControllers();
+
+            services.AddSingleton<IDomainEventPublisher>(DomainEvents);
         });
     }
 

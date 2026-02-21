@@ -59,6 +59,16 @@ To check the refreshes, open the sales dashboard or the employee list before sen
 
 To check that a removed role stops delivery, remove the assignment, sign out and back in, and send again.
 
+## Send an event through the API
+
+Hire or terminate an employee with the **Lifecycle** requests in the `aw-human-resources` Postman collection, after setting its `lifecycleEmployeeId` variable. Both send an `X-Correlation-Id`, and the same value appears in the `notification-hub` logs and in the message the browser receives.
+
+## Check dead-lettering
+
+1. Publish a message that breaks its contract, such as `{}`, to one of the topics.
+2. In the `notification-hub` logs, expect three `delivery N of 3 failed` errors, then `notification.deadlettered=1`.
+3. Run **Run dead-letter monitor** in the Postman collection instead of waiting for the 10-minute timer. Expect one `notification.dlq.depth` entry per event, and a warning when the queues hold 5 or more messages in total.
+
 ## Postman
 
 Import the collection and the example environment from [`apps/functions-node/postman/`](../../apps/functions-node/postman/), fill in the environment, get a token from the collection's **Authorization** tab, and run the collection. `userObjectId` is the same user ID as above.

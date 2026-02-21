@@ -1,7 +1,7 @@
 import type { InvocationContext } from '@azure/functions';
 import appInsights from 'applicationinsights';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLOUD_ROLE_NAME, logTrace, startTelemetry } from '../src/telemetry.js';
+import { CLOUD_ROLE_NAME, logTrace, startTelemetry, trackMetric } from '../src/telemetry.js';
 
 vi.mock('applicationinsights', () => ({ default: { setup: vi.fn(), defaultClient: undefined } }));
 
@@ -54,7 +54,11 @@ describe('logTrace', () => {
 
     logTrace({ log } as unknown as InvocationContext, 'message', properties);
 
-    expect(trackTrace).toHaveBeenCalledExactlyOnceWith({ message: 'message', properties });
+    expect(trackTrace).toHaveBeenCalledExactlyOnceWith({
+      message: 'message',
+      properties,
+      severity: 'Information',
+    });
     expect(log).not.toHaveBeenCalled();
   });
 
@@ -64,5 +68,28 @@ describe('logTrace', () => {
     logTrace({ log } as unknown as InvocationContext, 'message', properties);
 
     expect(log).toHaveBeenCalledExactlyOnceWith('message', properties);
+  });
+});
+
+describe('trackMetric', () => {
+  const properties = { correlationId: 'abc-123', eventType: 'InventoryLow' };
+
+  it('writes only to the SDK when it is running', () => {
+    const sdkTrackMetric = vi.fn();
+    sdk.defaultClient = { trackMetric: sdkTrackMetric };
+    const log = vi.fn();
+
+    trackMetric({ log } as unknown as InvocationContext, 'notification.dlq.depth', 5, properties);
+
+    expect(sdkTrackMetric).toHaveBeenCalledExactlyOnceWith({ name: 'notification.dlq.depth', value: 5, properties });
+    expect(log).not.toHaveBeenCalled();
+  });
+
+  it('writes to the invocation log when the SDK is not running', () => {
+    const log = vi.fn();
+
+    trackMetric({ log } as unknown as InvocationContext, 'notification.dlq.depth', 5, properties);
+
+    expect(log).toHaveBeenCalledExactlyOnceWith('notification.dlq.depth=5', properties);
   });
 });

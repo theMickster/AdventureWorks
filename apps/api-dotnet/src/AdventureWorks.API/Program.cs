@@ -129,6 +129,8 @@ builder.RegisterAspDotNetServices();
 
 builder.RegisterApiVersioning();
 
+builder.AddDomainEventPublisher();
+
 builder.RegisterServicesViaReflection();
 
 builder.Services.Configure<ApiBehaviorOptions>(options =>

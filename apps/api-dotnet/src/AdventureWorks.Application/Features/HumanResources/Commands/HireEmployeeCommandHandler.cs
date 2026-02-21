@@ -1,4 +1,5 @@
 using AdventureWorks.Application.Features.Dashboard.Notifications;
+using AdventureWorks.Application.Features.HumanResources.Notifications;
 using AdventureWorks.Application.PersistenceContracts.Repositories;
 using AdventureWorks.Domain.Entities.HumanResources;
 using AdventureWorks.Models.Features.HumanResources;
@@ -111,6 +112,14 @@ public sealed class HireEmployeeCommandHandler(
             Action = "Hired",
             UserName = request.UserName,
             Timestamp = request.ModifiedDate
+        }, cancellationToken);
+
+        await _publisher.Publish(new EmployeeHiredNotification
+        {
+            EmployeeId = employee.BusinessEntityId,
+            DepartmentId = request.Model.DepartmentId,
+            HireDate = request.Model.HireDate,
+            OccurredAt = request.ModifiedDate
         }, cancellationToken);
 
         return employee.BusinessEntityId;

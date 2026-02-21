@@ -14,6 +14,8 @@ const string SagaSubscription = "sales-order-saga";
 const string PaymentSubscription = "sales-order-payment-results";
 const string BomBatchQueue = "bom-batch-requests";
 const string NotificationSubscription = "notification-hub";
+// Must match MAX_DELIVERY_COUNT in apps/functions-node/src/notifications.ts.
+const int NotificationMaxDeliveryCount = 3;
 const int NotificationHubPort = 7072;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -90,7 +92,9 @@ var notificationTopics = new Dictionary<string, string>
 foreach (var (setting, topic) in notificationTopics)
 {
     // Subscription resource names must be unique in the app model, so the topic name is part of the resource name.
-    serviceBus.AddServiceBusTopic(topic).AddServiceBusSubscription($"{topic}-{NotificationSubscription}", NotificationSubscription);
+    serviceBus.AddServiceBusTopic(topic)
+        .AddServiceBusSubscription($"{topic}-{NotificationSubscription}", NotificationSubscription)
+        .WithProperties(subscription => subscription.MaxDeliveryCount = NotificationMaxDeliveryCount);
     notificationHub.WithEnvironment(setting, topic);
 }
 
@@ -100,7 +104,13 @@ builder.AddProject<Projects.AdventureWorks_DbUp>("dbup")
 
 var apiLaunchProfileName = builder.Configuration["Api:LaunchProfile"] ?? "AdventureWorks.API";
 var api = builder.AddProject<Projects.AdventureWorks_API>("api", apiLaunchProfileName)
-    .WithReference(adventureWorksConnection);
+    .WithReference(adventureWorksConnection)
+    .WithEnvironment("ConnectionStrings__ServiceBus", serviceBus);
+// The API publishes these two events. It connects on first use, so it does not wait for the emulator.
+foreach (var setting in new[] { "ServiceBusEmployeeHiredTopicName", "ServiceBusEmployeeTerminatedTopicName" })
+{
+    api.WithEnvironment(setting, notificationTopics[setting]);
+}
 
 builder.AddJavaScriptApp("angular-web", "../../../apps/angular-web", "start")
     .WithPnpm(install: false)

@@ -76,4 +76,19 @@ public static class ConfigurationConstants
     /// The HTTP header name for correlation ID tracking across distributed systems
     /// </summary>
     public const string CorrelationIdHeaderName = "X-Correlation-ID";
+
+    /// <summary>
+    /// The Service Bus namespace to reach with a managed identity, used when no Service Bus connection string is set
+    /// </summary>
+    public const string ServiceBusNamespace = "ServiceBusConnection:fullyQualifiedNamespace";
+
+    /// <summary>
+    /// The topic for EmployeeHired events
+    /// </summary>
+    public const string EmployeeHiredTopicName = "ServiceBusEmployeeHiredTopicName";
+
+    /// <summary>
+    /// The topic for EmployeeTerminated events
+    /// </summary>
+    public const string EmployeeTerminatedTopicName = "ServiceBusEmployeeTerminatedTopicName";
 }

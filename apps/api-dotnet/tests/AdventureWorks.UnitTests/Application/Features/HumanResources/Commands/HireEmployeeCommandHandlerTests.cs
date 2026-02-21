@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Dashboard.Notifications;
 using AdventureWorks.Application.Features.HumanResources.Commands;
+using AdventureWorks.Application.Features.HumanResources.Notifications;
 using AdventureWorks.Application.PersistenceContracts.Repositories;
 using AdventureWorks.Domain.Entities.HumanResources;
 using AdventureWorks.Models.Features.HumanResources;
@@ -406,6 +407,32 @@ public sealed class HireEmployeeCommandHandlerTests : UnitTestBase
                 n.EntityId == 1 &&
                 n.Action == "Hired" &&
                 n.UserName == "hirer@example.com"),
+            It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_publishes_EmployeeHiredNotification_with_the_new_departmentAsync()
+    {
+        var model = HumanResourcesDomainFixtures.GetValidEmployeeHireModel(employeeId: 1);
+        model.DepartmentId = 5;
+
+        _mockValidator
+            .Setup(x => x.ValidateAsync(It.IsAny<EmployeeHireModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ValidationResult { Errors = [] });
+
+        _mockEmployeeRepository
+            .Setup(x => x.GetByIdAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(HumanResourcesDomainFixtures.GetInactiveEmployeeEntity(businessEntityId: 1));
+
+        await _sut.Handle(new HireEmployeeCommand { Model = model, ModifiedDate = DefaultAuditDate }, CancellationToken.None);
+
+        _mockPublisher.Verify(
+            p => p.Publish(It.Is<EmployeeHiredNotification>(n =>
+                n.EmployeeId == 1 &&
+                n.DepartmentId == 5 &&
+                n.HireDate == model.HireDate &&
+                n.OccurredAt == DefaultAuditDate),
             It.IsAny<CancellationToken>()),
             Times.Once);
     }

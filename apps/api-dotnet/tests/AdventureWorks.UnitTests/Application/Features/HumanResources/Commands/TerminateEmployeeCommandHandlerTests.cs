@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Dashboard.Notifications;
 using AdventureWorks.Application.Features.HumanResources.Commands;
+using AdventureWorks.Application.Features.HumanResources.Notifications;
 using AdventureWorks.Application.PersistenceContracts.Repositories;
 using AdventureWorks.Domain.Entities.HumanResources;
 using AdventureWorks.Models.Features.HumanResources;
@@ -282,6 +283,39 @@ public sealed class TerminateEmployeeCommandHandlerTests : UnitTestBase
         var result = await _sut.Handle(command, CancellationToken.None);
 
         result.Should().Be(Unit.Value);
+        // The event contract requires a department.
+        _mockPublisher.Verify(
+            p => p.Publish(It.IsAny<EmployeeTerminatedNotification>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task Handle_publishes_EmployeeTerminatedNotification_with_the_department_just_leftAsync()
+    {
+        var employee = HumanResourcesDomainFixtures.GetEmployeeWithDepartmentHistory(
+            businessEntityId: 1,
+            hasActiveAssignment: true);
+        var departmentId = employee.EmployeeDepartmentHistory.Single(x => x.EndDate == null).DepartmentId;
+        var model = HumanResourcesDomainFixtures.GetValidEmployeeTerminateModel(employeeId: 1);
+
+        _mockValidator
+            .Setup(x => x.ValidateAsync(It.IsAny<EmployeeTerminateModel>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ValidationResult { Errors = [] });
+
+        _mockEmployeeRepository
+            .Setup(x => x.GetEmployeeByIdWithDepartmentHistoryAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(employee);
+
+        await _sut.Handle(new TerminateEmployeeCommand { Model = model, ModifiedDate = DefaultAuditDate }, CancellationToken.None);
+
+        _mockPublisher.Verify(
+            p => p.Publish(It.Is<EmployeeTerminatedNotification>(n =>
+                n.EmployeeId == 1 &&
+                n.DepartmentId == departmentId &&
+                n.TerminationDate == model.TerminationDate &&
+                n.OccurredAt == DefaultAuditDate),
+            It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]

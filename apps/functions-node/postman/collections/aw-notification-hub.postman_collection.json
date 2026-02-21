@@ -3,7 +3,7 @@
 		"_postman_id": "bec0e64e-b7ce-469f-9dc6-22fc8cf7c9cc",
 		"name": "AW Notification Hub",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"description": "Postman collection for apps/functions-node (story 828): the SignalR negotiate endpoint. Authenticates with the same Entra OAuth settings as the apps/api-dotnet collections. userObjectId is the signed-in user's Entra object ID, the oid claim of the token."
+		"description": "Postman collection for apps/functions-node (stories 828 and 829): the SignalR negotiate endpoint and the dead-letter monitor. Authenticates with the same Entra OAuth settings as the apps/api-dotnet collections. userObjectId is the signed-in user's Entra object ID, the oid claim of the token."
 	},
 	"auth": {
 		"type": "oauth2",
@@ -233,6 +233,54 @@
 								"negotiate"
 							]
 						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Operations",
+			"item": [
+				{
+					"name": "Run dead-letter monitor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 202 Accepted\", () => pm.response.to.have.status(202));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{notificationHubHostUrl}}/admin/functions/DeadLetterMonitor",
+							"host": [
+								"{{notificationHubHostUrl}}"
+							],
+							"path": [
+								"admin",
+								"functions",
+								"DeadLetterMonitor"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"description": "Runs the 10-minute timer now, on a local Functions host only. The depths and any warning are in the notification-hub logs, not in the response."
 					},
 					"response": []
 				}

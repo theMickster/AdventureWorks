@@ -1,4 +1,5 @@
 using AdventureWorks.Application.Features.Dashboard.Notifications;
+using AdventureWorks.Application.Features.HumanResources.Notifications;
 using AdventureWorks.Application.PersistenceContracts.Repositories;
 using AdventureWorks.Models.Features.HumanResources;
 using FluentValidation;
@@ -114,6 +115,18 @@ public sealed class TerminateEmployeeCommandHandler(
             UserName = request.UserName,
             Timestamp = request.ModifiedDate
         }, cancellationToken);
+
+        // The event contract requires a department, so a termination without an active assignment has no event.
+        if (activeDeptHistory != null)
+        {
+            await _publisher.Publish(new EmployeeTerminatedNotification
+            {
+                EmployeeId = employee.BusinessEntityId,
+                DepartmentId = activeDeptHistory.DepartmentId,
+                TerminationDate = request.Model.TerminationDate,
+                OccurredAt = request.ModifiedDate
+            }, cancellationToken);
+        }
 
         return Unit.Value;
     }
