@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Production.Queries;
 using AdventureWorks.Application.PersistenceContracts.Repositories.Production;
+using AdventureWorks.Common.Filtering;
 using AdventureWorks.Models.Features.Production;
 using FluentAssertions;
 using Moq;
@@ -8,6 +9,8 @@ namespace AdventureWorks.UnitTests.Application.Features.Production.Queries;
 
 public sealed class ReadProductTransactionListQueryHandlerTests
 {
+    private static readonly InventoryTransactionSearchModel ProductOne = new() { ProductId = 1 };
+
     private readonly Mock<IProductRepository> _mockProductRepository = new();
     private readonly Mock<ITransactionHistoryRepository> _mockTransactionHistoryRepository = new();
     private readonly ReadProductTransactionListQueryHandler _sut;
@@ -34,7 +37,7 @@ public sealed class ReadProductTransactionListQueryHandlerTests
             .Select(i => new ProductTransactionModel { TransactionId = 9 - i })
             .ToList();
         _mockTransactionHistoryRepository
-            .Setup(x => x.GetProductTransactionsAsync(1, 50, 3, It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetTransactionsAsync(ProductOne, 50, 3, It.IsAny<CancellationToken>()))
             .ReturnsAsync(rows);
 
         var result = await _sut.Handle(
@@ -51,7 +54,7 @@ public sealed class ReadProductTransactionListQueryHandlerTests
     public async Task Handle_clamps_the_page_size(int pageSize, int expectedTake)
     {
         _mockTransactionHistoryRepository
-            .Setup(x => x.GetProductTransactionsAsync(1, null, expectedTake, It.IsAny<CancellationToken>()))
+            .Setup(x => x.GetTransactionsAsync(ProductOne, null, expectedTake, It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
 
         await _sut.Handle(
@@ -59,7 +62,7 @@ public sealed class ReadProductTransactionListQueryHandlerTests
             CancellationToken.None);
 
         _mockTransactionHistoryRepository.Verify(
-            x => x.GetProductTransactionsAsync(1, null, expectedTake, It.IsAny<CancellationToken>()), Times.Once);
+            x => x.GetTransactionsAsync(ProductOne, null, expectedTake, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

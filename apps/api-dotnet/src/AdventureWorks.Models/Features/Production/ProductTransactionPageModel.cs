@@ -1,7 +1,7 @@
 namespace AdventureWorks.Models.Features.Production;
 
 /// <summary>
-/// One cursor page of a product's transactions, newest first.
+/// One cursor page of inventory transactions, newest first.
 /// </summary>
 public sealed class ProductTransactionPageModel
 {

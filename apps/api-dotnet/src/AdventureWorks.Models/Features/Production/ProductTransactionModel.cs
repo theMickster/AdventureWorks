@@ -1,7 +1,8 @@
 namespace AdventureWorks.Models.Features.Production;
 
 /// <summary>
-/// One inventory transaction of a product (<c>GET /api/v1/products/{id}/transactions</c>).
+/// One inventory transaction (<c>GET /api/v1/products/{id}/transactions</c> and
+/// <c>GET /api/v1/inventory/transactions</c>).
 /// </summary>
 public sealed class ProductTransactionModel
 {
@@ -9,6 +10,11 @@ public sealed class ProductTransactionModel
     /// The transaction's primary key, also the paging cursor.
     /// </summary>
     public int TransactionId { get; set; }
+
+    /// <summary>
+    /// The product the transaction moved.
+    /// </summary>
+    public int ProductId { get; set; }
 
     /// <summary>
     /// When the transaction happened.

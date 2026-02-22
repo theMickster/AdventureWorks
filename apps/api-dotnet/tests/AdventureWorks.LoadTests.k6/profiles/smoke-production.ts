@@ -22,6 +22,7 @@ export default function () {
   authenticatedGet('/api/v1/products/319/vendors');
   authenticatedGet('/api/v1/products/870/transactions');
   authenticatedGet('/api/v1/product-models');
+  authenticatedGet('/api/v1/inventory/transactions');
 
   // Product's id route parameter is int-typed, so unlike Departments' short id, 999999999 fits
   // cleanly and yields a genuine 404 (no 400-width binding quirk).

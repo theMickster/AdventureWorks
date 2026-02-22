@@ -2150,6 +2150,265 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        {
+          "name": "Ledger - First Page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return 25 items, newest first\", function () {\r",
+                  "    var ids = response.items.map(x => x.transactionId);\r",
+                  "    pm.expect(ids).to.have.lengthOf(25);\r",
+                  "    pm.expect(ids).to.eql([...ids].sort((a, b) => b - a));\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Every item should name its product\", function () {\r",
+                  "    response.items.forEach(x => pm.expect(x.productId).to.be.above(0));\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/inventory/transactions",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "inventory",
+                "transactions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ledger - Filtered Live Into Archive",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should continue from the live table into the archive with filters applied\", function () {\r",
+                  "    var ids = response.items.map(x => x.transactionId);\r",
+                  "    pm.expect(ids).to.eql([100001, 100000, 89127, 89126]);\r",
+                  "    pm.expect(response.nextCursor).to.eql(89126);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/inventory/transactions?type=W&startDate=2013-07-01&endDate=2013-07-31&cursor=100002&pageSize=4",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "inventory",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "W"
+                },
+                {
+                  "key": "startDate",
+                  "value": "2013-07-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2013-07-31"
+                },
+                {
+                  "key": "cursor",
+                  "value": "100002"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "4"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ledger - Last Page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return the two oldest transactions and no cursor\", function () {\r",
+                  "    var ids = response.items.map(x => x.transactionId);\r",
+                  "    pm.expect(ids).to.eql([2, 1]);\r",
+                  "    pm.expect(response.nextCursor).to.be.null;\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/inventory/transactions?cursor=3",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "inventory",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "cursor",
+                  "value": "3"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ledger - Validation - Invalid Type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be bad request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Message should name the accepted types\", function () {\r",
+                  "    pm.expect(pm.response.text()).to.include(\"P (purchase order), S (sales order) or W (work order)\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/inventory/transactions?type=X",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "inventory",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "X"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ledger - Validation - Reversed Dates",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be bad request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Message should name the date order\", function () {\r",
+                  "    pm.expect(pm.response.text()).to.include(\"StartDate must be less than or equal to EndDate\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/inventory/transactions?startDate=2013-07-31&endDate=2013-07-01",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "inventory",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2013-07-31"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2013-07-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "auth": {

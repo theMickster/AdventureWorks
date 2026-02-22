@@ -1,4 +1,5 @@
 using AdventureWorks.Application.PersistenceContracts.Repositories.Production;
+using AdventureWorks.Common.Filtering;
 using AdventureWorks.Models.Features.Production;
 using MediatR;
 
@@ -38,17 +39,11 @@ public sealed class ReadProductTransactionListQueryHandler(
             throw new KeyNotFoundException($"Product with ID {request.ProductId} not found.");
         }
 
-        // One extra row shows whether another page follows.
-        var rows = await _transactionHistoryRepository.GetProductTransactionsAsync(
-            request.ProductId, request.Cursor, request.PageSize + 1, cancellationToken);
-
-        if (rows.Count <= request.PageSize)
-        {
-            return new ProductTransactionPageModel { Items = rows };
-        }
-
-        var items = rows.Take(request.PageSize).ToList();
-
-        return new ProductTransactionPageModel { Items = items, NextCursor = items[^1].TransactionId };
+        return await TransactionHistoryPaging.ReadPageAsync(
+            _transactionHistoryRepository,
+            new InventoryTransactionSearchModel { ProductId = request.ProductId },
+            request.Cursor,
+            request.PageSize,
+            cancellationToken);
     }
 }
