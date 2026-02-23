@@ -127,6 +127,52 @@ The pipeline automatically configures:
 3. **Web startup command** — `pm2 serve /home/site/wwwroot --no-daemon --spa` set by `AzureRmWebAppDeployment@4` `StartupCommand` input
 4. **Angular config** — Baked into the JS bundle via token replacement at pipeline deploy time
 
+## Function Platform (`functions-platform.bicep`)
+
+A separate entry point for the polyglot Function Apps. It creates the Notification Hub app, the SignalR service, the seven event topics, the `awdata<env>` storage account and the `vendor-scorecards` and `analytics-views` Cosmos containers. The Go app is written but off (`deployGoFunction`). It only references the resources `main.bicep` owns.
+
+**Why it is separate:** deploying `main.bicep` replaces the API's app settings, which removes `AutoMapperLicenseKey` and `MediatRLicenseKey` until the next pipeline run sets them again. After any `main.bicep` deployment, run the pipeline.
+
+Register the SignalR resource provider once per subscription, and wait until the second command prints `Registered`:
+
+```bash
+az provider register --namespace Microsoft.SignalRService
+az provider show --namespace Microsoft.SignalRService --query registrationState --output tsv
+```
+
+Preview, then deploy:
+
+```bash
+az deployment group what-if \
+  --resource-group AdventureWorks-West-US-3 \
+  --template-file infra/functions-platform.bicep \
+  --parameters @infra/functions-platform.parameters.dev.json
+
+az deployment group create \
+  --resource-group AdventureWorks-West-US-3 \
+  --template-file infra/functions-platform.bicep \
+  --parameters @infra/functions-platform.parameters.dev.json
+```
+
+What-if lists most role assignments as `Unsupported`, because it does not resolve an app's identity before the deployment runs. Before the first deployment, it should show no `Modify` or `Delete`.
+
+After the first deployment, check that every subscription got its match-all rule. A subscription without a rule receives nothing. Each line should end in `$Default`:
+
+```bash
+for topic in order-status-changed inventory-low employee-hired employee-terminated product-photo-processed vendor-alert report-ready; do
+  for suffix in dev local; do
+    echo "$topic-$suffix: $(az servicebus topic subscription rule list \
+      --resource-group AdventureWorks-West-US-3 \
+      --namespace-name mick-adventureworks-events \
+      --topic-name "$topic-$suffix" \
+      --subscription-name notification-hub \
+      --query '[].name' --output tsv)"
+  done
+done
+```
+
+The template creates infrastructure only. The app code is not deployed by it or by the pipeline. To use the `-local` topics, a developer's own login needs Service Bus Data Sender and Data Receiver on them.
+
 ## Rollback
 
 If a deployment fails or produces unexpected results:
@@ -143,8 +189,9 @@ Your existing App Insights, Key Vault, and SQL are never modified or deleted by 
 |------|-------------|-----------------|
 | `infra/parameters.dev.json` | `dev` | Creates `*-dev` suffixed App Services |
 | `infra/parameters.prod.json` | `prod` | Creates App Services without suffix |
+| `infra/functions-platform.parameters.dev.json` | `dev` | For `functions-platform.bicep` only; there is no prod file yet |
 
-Both reference the same App Insights, Key Vault, and Key Vault resource group.
+All reference the same App Insights, Key Vault, and Key Vault resource group.
 
 ## Related Documentation
 

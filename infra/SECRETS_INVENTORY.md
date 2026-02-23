@@ -58,7 +58,7 @@ No Cosmos account key anywhere, and no Cosmos emulator: with `KeyVault__VaultUri
 
 ## Notification Hub Functions Configuration (`apps/functions-node`)
 
-Nothing is provisioned in Azure yet, so the Azure Runtime column is the intended design and is unverified. It uses managed identity and no connection strings, like the other Functions apps. Locally, Aspire injects every value except the Application Insights one, which stays unset, and the Entra ones, which come from the gitignored `local.settings.json`.
+`infra/functions-platform.bicep` defines the Azure resources and every setting in the Azure Runtime column, but it has not been deployed, so that column is unverified. There are no secrets to store: the app uses managed identity and no connection strings, like the other Functions apps. Locally, Aspire injects every value except the Application Insights one, which stays unset, and the Entra ones, which come from the gitignored `local.settings.json`.
 
 | Config Key                              | Local Dev                          | Azure Runtime (intended)                                                        |
 | --------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
