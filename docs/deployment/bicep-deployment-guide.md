@@ -123,7 +123,7 @@ Bicep creates the infrastructure. Runtime configuration is fully managed by the 
 The pipeline automatically configures:
 
 1. **API connection strings** — `DefaultConnection` and `AdventureWorks_Azure` set by `AzureAppServiceSettings@1` (values from Key Vault linked variable groups)
-2. **API app settings** — `AutoMapperLicenseKey` set by `AzureAppServiceSettings@1` (value from Key Vault linked variable groups)
+2. **API app settings** — `AutoMapperLicenseKey` set by `AzureAppServiceSettings@1` (value from Key Vault linked variable groups). In dev, also the Service Bus namespace and the two employee event topic names, which turn on event publishing
 3. **Web startup command** — `pm2 serve /home/site/wwwroot --no-daemon --spa` set by `AzureRmWebAppDeployment@4` `StartupCommand` input
 4. **Angular config** — Baked into the JS bundle via token replacement at pipeline deploy time
 
@@ -131,7 +131,7 @@ The pipeline automatically configures:
 
 A separate entry point for the polyglot Function Apps. It creates the Notification Hub app, the SignalR service, the seven event topics, the `awdata<env>` storage account and the `vendor-scorecards` and `analytics-views` Cosmos containers. The Go app is written but off (`deployGoFunction`). It only references the resources `main.bicep` owns.
 
-**Why it is separate:** deploying `main.bicep` replaces the API's app settings, which removes `AutoMapperLicenseKey` and `MediatRLicenseKey` until the next pipeline run sets them again. After any `main.bicep` deployment, run the pipeline.
+**Why it is separate:** deploying `main.bicep` replaces the API's app settings, which removes `AutoMapperLicenseKey`, `MediatRLicenseKey` and the Service Bus publishing settings until the next pipeline run sets them again. After any `main.bicep` deployment, run the pipeline.
 
 Register the SignalR resource provider once per subscription, and wait until the second command prints `Registered`:
 

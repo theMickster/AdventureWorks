@@ -28,6 +28,14 @@ parameters:
   - name: angularArtifactName
     type: string
     default: 'angular-artifact'
+  # Host name of the Service Bus namespace the API publishes employee events to. Empty leaves publishing off, which
+  # is required until functions-platform.bicep has created the environment's topics.
+  - name: serviceBusNamespace
+    type: string
+    default: ''
+  - name: eventTopicSuffix
+    type: string
+    default: ''
 
 stages:
   - stage: ${{ parameters.stageName }}
@@ -94,6 +102,20 @@ stages:
                         { "name": "DefaultConnection", "value": "$(adventureworks-sql-connection-string)", "type": "SQLAzure", "slotSetting": false },
                         { "name": "AdventureWorks_Azure", "value": "$(adventureworks-sql-connection-string)", "type": "SQLAzure", "slotSetting": false }
                       ]
+
+                - ${{ if ne(parameters.serviceBusNamespace, '') }}:
+                    - task: AzureAppServiceSettings@1
+                      displayName: 'Configure API event publishing'
+                      inputs:
+                        azureSubscription: '${{ parameters.azureSubscription }}'
+                        appName: $(appServiceNameApi)
+                        resourceGroupName: $(resourceGroup)
+                        appSettings: |
+                          [
+                            { "name": "ServiceBusConnection__fullyQualifiedNamespace", "value": "${{ parameters.serviceBusNamespace }}", "slotSetting": false },
+                            { "name": "ServiceBusEmployeeHiredTopicName", "value": "employee-hired${{ parameters.eventTopicSuffix }}", "slotSetting": false },
+                            { "name": "ServiceBusEmployeeTerminatedTopicName", "value": "employee-terminated${{ parameters.eventTopicSuffix }}", "slotSetting": false }
+                          ]
 
                 # --- 3. Angular Deployment ---
                 - task: DownloadPipelineArtifact@2

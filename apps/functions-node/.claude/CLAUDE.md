@@ -2,7 +2,7 @@
 
 TypeScript Azure Functions app (Feature 613). Seven Service Bus topic triggers validate a domain event and push it to Azure SignalR, `POST /api/negotiate` connects browsers to it, and a timer watches the dead-letter queues. This file lists only what the code cannot tell you.
 
-- **Adding an event:** start with the payload in `libs/typescript/event-contracts/index.d.ts`. The type check then fails until `src/events.ts` and `test/samples.ts` cover it. Add its topic to `tools/aspire/AdventureWorks.AppHost/AppHost.cs` by hand; nothing checks that one.
+- **Adding an event:** start with the payload in `libs/typescript/event-contracts/index.d.ts`. The type check then fails until `src/events.ts` and `test/samples.ts` cover it. Add its topic to `tools/aspire/AdventureWorks.AppHost/AppHost.cs` and `infra/functions-platform.bicep` by hand; nothing checks those.
 - **Contracts are types only:** the package has no build step and no runtime code, so import it with `import type` and keep it in `devDependencies`. Angular uses the same package.
 - **Payloads are camelCase:** .NET publishers must serialize with `JsonSerializerDefaults.Web`. The saga's publisher uses the default options, which write PascalCase, and `parseEvent` rejects that. The API publishes `EmployeeHired` and `EmployeeTerminated`; no service publishes the other five yet.
 - **Triggers are registered in code** (`app.serviceBusTopic`, Node programming model v4). There are no `function.json` files.
@@ -19,4 +19,4 @@ TypeScript Azure Functions app (Feature 613). Seven Service Bus topic triggers v
 - **`overrides` in `package.json`** pins a patched `@opentelemetry/instrumentation-http` (GHSA-3v2p-hm54-8qcq). Remove it once `@azure/monitor-opentelemetry` depends on 0.222.0 or later.
 - **Local run and manual testing:** `tools/aspire/NOTIFICATION_HUB_TESTING.md`, including a SignalR emulator quirk that can drop team messages.
 - **Checks:** `pnpm run lint`, `pnpm run format:check`, `pnpm run typecheck`, `pnpm test`, `pnpm run build`. Vitest does not type-check, so `pnpm test` alone misses contract errors.
-- **Unverified:** nothing is deployed. The Function App, topics and SignalR service do not exist in Azure, and managed-identity access has not been exercised.
+- **Azure:** dev runs as `mick-adventureworks-notifications-dev`, created by `infra/functions-platform.bicep`; there is no prod app. No pipeline publishes the code yet, so publish it by hand. Managed-identity access to Service Bus, SignalR and storage works there, but a browser connection has not been tested.

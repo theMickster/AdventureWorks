@@ -55,6 +55,7 @@ var notificationHubAppName = '${namingPrefix}-notifications${envSuffix}'
 var signalRName = '${namingPrefix}-signalr${envSuffix}'
 var goFunctionAppName = '${namingPrefix}-go${envSuffix}'
 var webAppName = '${namingPrefix}-web${envSuffix}'
+var apiAppName = '${namingPrefix}-api${envSuffix}'
 // Storage account names allow only 3-24 lowercase letters and digits, so they cannot use namingPrefix.
 var notificationHubStorageAccountName = 'awhubfn${environment}'
 var goStorageAccountName = 'awgofn${environment}'
@@ -76,6 +77,9 @@ var eventTopics = [
   { setting: 'ServiceBusReportReadyTopicName', topic: 'report-ready' }
 ]
 
+// The events the API publishes. pipelines/templates/deploy-stage.yml sets the matching API app settings.
+var apiPublishedTopics = ['employee-hired', 'employee-terminated']
+
 // --- Tags ---
 var tags = {
   Environment: environment
@@ -91,6 +95,10 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' existing = {
 
 resource webApp 'Microsoft.Web/sites@2024-04-01' existing = {
   name: webAppName
+}
+
+resource apiApp 'Microsoft.Web/sites@2024-04-01' existing = {
+  name: apiAppName
 }
 
 resource rustFunctionApp 'Microsoft.Web/sites@2024-04-01' existing = if (!empty(rustFunctionAppName)) {
@@ -162,6 +170,8 @@ module eventTopicsForEnvironment 'modules/serviceBusEventTopics.bicep' = {
     namespaceName: serviceBusNamespaceName
     topicNames: map(eventTopics, event => '${event.topic}${envSuffix}')
     receiverPrincipalId: notificationHub.outputs.principalId
+    publisherPrincipalId: apiApp.identity.principalId
+    publisherTopicNames: map(apiPublishedTopics, topic => '${topic}${envSuffix}')
   }
 }
 

@@ -110,6 +110,8 @@ stages:
       secretsVariableGroup: 'AdventureWorks-Dev-Secrets'
       azureSubscription: $(azureSubscription)
       dotNetSdkVersion: $(dotNetSdkVersion)
+      serviceBusNamespace: 'mick-adventureworks-events.servicebus.windows.net'
+      eventTopicSuffix: '-dev'
 
   # --- Deploy BOM Cost Rust Function App to Dev (no prod app is provisioned yet, so there is no prod stage) ---
 

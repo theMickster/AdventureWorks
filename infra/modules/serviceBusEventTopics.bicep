@@ -11,11 +11,18 @@ param topicNames string[]
 @description('Principal ID of the Notification Hub Function App (granted Service Bus Data Receiver on each topic). Empty skips the assignments.')
 param receiverPrincipalId string = ''
 
+@description('Principal ID of the API (granted Service Bus Data Sender on publisherTopicNames). Empty skips the assignments.')
+param publisherPrincipalId string = ''
+
+@description('Topics the API publishes to. Each must also be in topicNames.')
+param publisherTopicNames string[] = []
+
 // Must match SUBSCRIPTION_NAME and MAX_DELIVERY_COUNT in apps/functions-node/src/notifications.ts.
 var subscriptionName = 'notification-hub'
 var maxDeliveryCount = 3
 
 var serviceBusDataReceiverRoleId = '4f6d3b9b-027b-4f4c-9142-0e5a2a2247e0'
+var serviceBusDataSenderRoleId = '69a216fc-b8fb-44d8-bc22-1f3c2cd27a39'
 
 resource serviceBusNamespace 'Microsoft.ServiceBus/namespaces@2024-01-01' existing = {
   name: namespaceName
@@ -52,6 +59,18 @@ resource receiverRoleAssignments 'Microsoft.Authorization/roleAssignments@2022-0
     properties: {
       roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', serviceBusDataReceiverRoleId)
       principalId: receiverPrincipalId
+      principalType: 'ServicePrincipal'
+    }
+  }
+]
+
+resource publisherRoleAssignments 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
+  for (topicName, i) in topicNames: if (!empty(publisherPrincipalId) && contains(publisherTopicNames, topicName)) {
+    name: guid(topics[i].id, publisherPrincipalId, serviceBusDataSenderRoleId)
+    scope: topics[i]
+    properties: {
+      roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', serviceBusDataSenderRoleId)
+      principalId: publisherPrincipalId
       principalType: 'ServicePrincipal'
     }
   }

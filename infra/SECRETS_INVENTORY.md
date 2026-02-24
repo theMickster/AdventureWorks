@@ -9,8 +9,8 @@ Single reference for how every configuration value flows across environments.
 | SQL Connection String          | User Secrets                  | `CONNECTION_STRING` env var        | Key Vault linked var              | Key Vault linked var             | Pipeline `AzureAppServiceSettings@1` (from Key Vault linked var group) |
 | Key Vault URI                  | User Secrets                  | Dummy in `appsettings.Docker.json` | `keyVaultUri` pipeline var        | `keyVaultUri` pipeline var       | `KeyVault__VaultUri` Bicep app setting                    |
 | App Insights Connection String | User Secrets                  | Dummy in `appsettings.Docker.json` | Key Vault linked var              | Key Vault linked var             | `APPLICATIONINSIGHTS_CONNECTION_STRING` Bicep app setting |
-| Service Bus (domain events)    | Aspire (Service Bus emulator); unset otherwise | N/A (publishing is off)            | N/A                               | N/A                              | `ServiceBusConnection__fullyQualifiedNamespace` (intended, managed identity); unset today, so publishing is off |
-| Event topic names              | Aspire                        | N/A                                | N/A                               | N/A                              | `ServiceBusEmployeeHiredTopicName` and `ServiceBusEmployeeTerminatedTopicName` (intended); required once Service Bus is set |
+| Service Bus (domain events)    | Aspire (Service Bus emulator); unset otherwise | N/A (publishing is off)            | N/A                               | N/A                              | Dev: `ServiceBusConnection__fullyQualifiedNamespace`, set by the pipeline (managed identity). Prod: unset, so publishing is off |
+| Event topic names              | Aspire                        | N/A                                | N/A                               | N/A                              | Dev: `ServiceBusEmployeeHiredTopicName` and `ServiceBusEmployeeTerminatedTopicName`, set by the pipeline; required once Service Bus is set |
 | ASPNETCORE_ENVIRONMENT         | VS Code `launch.json` env var | `Docker` (docker-compose)          | Bicep app setting (`Development`) | Bicep app setting (`Production`) | Bicep app setting                                         |
 | AutoMapper License Key         | User Secrets                  | N/A                                | Key Vault linked var / GH Secret  | Key Vault linked var             | Pipeline `AzureAppServiceSettings@1` (from Key Vault linked var group) |
 
@@ -58,9 +58,9 @@ No Cosmos account key anywhere, and no Cosmos emulator: with `KeyVault__VaultUri
 
 ## Notification Hub Functions Configuration (`apps/functions-node`)
 
-`infra/functions-platform.bicep` defines the Azure resources and every setting in the Azure Runtime column, but it has not been deployed, so that column is unverified. There are no secrets to store: the app uses managed identity and no connection strings, like the other Functions apps. Locally, Aspire injects every value except the Application Insights one, which stays unset, and the Entra ones, which come from the gitignored `local.settings.json`.
+`infra/functions-platform.bicep` defines the Azure resources and every setting in the Azure Runtime column. It is deployed to dev (`mick-adventureworks-notifications-dev`) but not to prod. There are no secrets to store: the app uses managed identity and no connection strings, like the other Functions apps. Locally, Aspire injects every value except the Application Insights one, which stays unset, and the Entra ones, which come from the gitignored `local.settings.json`.
 
-| Config Key                              | Local Dev                          | Azure Runtime (intended)                                                        |
+| Config Key                              | Local Dev                          | Azure Runtime                                                                   |
 | --------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------- |
 | `AzureWebJobsStorage`                   | Aspire (Azurite)                   | `AzureWebJobsStorage__accountName` + `__credential=managedidentity`             |
 | `ServiceBusConnection`                  | Aspire (Service Bus emulator)      | `ServiceBusConnection__fullyQualifiedNamespace`                                 |
