@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Replaces Angular placeholder tokens in built output with environment-specific values.
 # Usage: ./replace-tokens.sh <angular-dist-dir>
-# All environment variables must be set before running.
+# All environment variables must be set before running, except NOTIFICATION_HUB_URL: blank turns that hub off.
 
 DIST_DIR="${1:?Usage: replace-tokens.sh <angular-dist-dir>}"
 
@@ -14,6 +14,9 @@ declare -A TOKENS=(
   ["__ENTRA_REDIRECT_URI__"]="${ENTRA_REDIRECT_URI:?}"
   ["__ENTRA_POST_LOGOUT_REDIRECT_URI__"]="${ENTRA_POST_LOGOUT_REDIRECT_URI:?}"
   ["__ENTRA_API_SCOPE__"]="${ENTRA_API_SCOPE:?}"
+  ["__API_BASE_URL__"]="${API_BASE_URL:?}"
+  ["__SIGNALR_HUB_URL__"]="${SIGNALR_HUB_URL:?}"
+  ["__NOTIFICATION_HUB_URL__"]="${NOTIFICATION_HUB_URL:-}"
 )
 
 for token in "${!TOKENS[@]}"; do

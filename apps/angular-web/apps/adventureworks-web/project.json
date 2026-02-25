@@ -29,7 +29,6 @@
           "optimization": true,
           "namedChunks": false,
           "extractLicenses": true,
-          "subresourceIntegrity": true,
           "budgets": [
             {
               "type": "initial",

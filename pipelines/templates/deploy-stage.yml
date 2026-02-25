@@ -36,6 +36,10 @@ parameters:
   - name: eventTopicSuffix
     type: string
     default: ''
+  # API root of the Notification Hub Function App. Empty leaves the web app's notification connection off.
+  - name: notificationHubUrl
+    type: string
+    default: ''
 
 stages:
   - stage: ${{ parameters.stageName }}
@@ -77,6 +81,7 @@ stages:
                     path: '$(System.ArtifactsDirectory)/${{ parameters.apiArtifactName }}'
 
                 - task: AzureRmWebAppDeployment@4
+                  name: deployApi
                   displayName: 'Deploy API to App Service'
                   inputs:
                     ConnectionType: AzureRM
@@ -95,7 +100,12 @@ stages:
                     appSettings: |
                       [
                         { "name": "AutoMapperLicenseKey", "value": "$(automapper-license-key)", "slotSetting": false },
-                        { "name": "MediatRLicenseKey", "value": "$(mediatr-license-key)", "slotSetting": false }
+                        { "name": "MediatRLicenseKey", "value": "$(mediatr-license-key)", "slotSetting": false },
+                        { "name": "ApplicationInsights__ConnectionString", "value": "$(adventureworks-aplication-insights-connection-string)", "slotSetting": false },
+                        { "name": "EntityFrameworkCoreSettings__CurrentConnectionStringName", "value": "AdventureWorks_Azure", "slotSetting": false },
+                        { "name": "AzureAd__Authority", "value": "$(entraAuthority)", "slotSetting": false },
+                        { "name": "AzureAd__ClientId", "value": "$(adventureworks-entra-client-id)", "slotSetting": false },
+                        { "name": "Cors__AllowedOrigins__0", "value": "https://$(appServiceNameWeb).azurewebsites.net", "slotSetting": false }
                       ]
                     connectionStrings: |
                       [
@@ -116,6 +126,31 @@ stages:
                             { "name": "ServiceBusEmployeeHiredTopicName", "value": "employee-hired${{ parameters.eventTopicSuffix }}", "slotSetting": false },
                             { "name": "ServiceBusEmployeeTerminatedTopicName", "value": "employee-terminated${{ parameters.eventTopicSuffix }}", "slotSetting": false }
                           ]
+
+                # The deploy task reports success even when the API never starts, so ask it. A cold start on the shared B1
+                # plan takes over a minute. /health is anonymous, so a 403 means App Service itself is refusing requests
+                # because the app is stopped: that is allowed, with a warning.
+                - bash: |
+                    set -uo pipefail
+                    url="${APP_URL%/}/health"
+                    for attempt in $(seq 1 20); do
+                      status=$(curl --silent --location --max-time 20 --output /dev/null --write-out '%{http_code}' "$url")
+                      if [ "$status" = "200" ]; then
+                        echo "API is healthy: $url"
+                        exit 0
+                      fi
+                      if [ "$status" = "403" ]; then
+                        echo "##vso[task.logissue type=warning]The API app is stopped, so its health was not checked: $url"
+                        exit 0
+                      fi
+                      echo "Attempt $attempt: $url not healthy yet (HTTP $status); retrying in 10 seconds"
+                      sleep 10
+                    done
+                    echo "##vso[task.logissue type=error]Health check failed after 20 attempts: $url"
+                    exit 1
+                  displayName: 'Probe API /health'
+                  env:
+                    APP_URL: $(deployApi.AppServiceApplicationUrl)
 
                 # --- 3. Angular Deployment ---
                 - task: DownloadPipelineArtifact@2
@@ -139,6 +174,9 @@ stages:
                     ENTRA_REDIRECT_URI: $(entraRedirectUri)
                     ENTRA_POST_LOGOUT_REDIRECT_URI: $(entraPostLogoutRedirectUri)
                     ENTRA_API_SCOPE: $(entraApiScope)
+                    API_BASE_URL: https://$(appServiceNameApi).azurewebsites.net/api
+                    SIGNALR_HUB_URL: https://$(appServiceNameApi).azurewebsites.net/hubs/dashboard
+                    NOTIFICATION_HUB_URL: ${{ parameters.notificationHubUrl }}
 
                 - task: ArchiveFiles@2
                   displayName: 'Re-zip Angular after token replacement'

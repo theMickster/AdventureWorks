@@ -63,32 +63,7 @@ if (skipExternalConfig)
 
 builder.Services.AddDefaultHealthCheck();
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AdventureWorksCorsPolicy", corsBuilder =>
-    {
-        if (environment.IsDevelopment())
-        {
-            corsBuilder
-                .SetIsOriginAllowed(origin => new Uri(origin).Host == "localhost")
-                .AllowAnyMethod()
-                .AllowAnyHeader()
-                .AllowCredentials();
-        }
-        else
-        {
-            var allowedOrigins = builder.Configuration
-                .GetSection("Cors:AllowedOrigins")
-                .Get<string[]>() ?? [];
-
-            corsBuilder
-                .WithOrigins(allowedOrigins)
-                .AllowAnyMethod()
-                .AllowAnyHeader()
-                .AllowCredentials();
-        }
-    });
-});
+builder.AddAdventureWorksCors();
 
 // A named AzureAd section (selected per environment, mirroring CurrentConnectionStringName) lets
 // test-tenant credentials coexist with the default tenant's in user secrets and env vars.

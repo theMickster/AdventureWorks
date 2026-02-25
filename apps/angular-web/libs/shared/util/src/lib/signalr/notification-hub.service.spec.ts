@@ -56,12 +56,16 @@ describe('NotificationHubService', () => {
     expect(service.connectionStatus()).toBe('connected');
   });
 
-  it('stays disconnected where no notification hub is configured', async () => {
-    const service = setup({ notificationHub: undefined });
+  it.each([
+    ['is missing', undefined],
+    ['was deployed blank', { hubUrl: '', trustedOrigins: [''] }],
+  ])('stays disconnected where the notification hub %s', async (_case, notificationHub) => {
+    const service = setup({ notificationHub });
 
     await service.connect();
 
     expect(start).not.toHaveBeenCalled();
     expect(service.connectionStatus()).toBe('disconnected');
+    expect(TestBed.inject(AppInsightsService).trackException).not.toHaveBeenCalled();
   });
 });

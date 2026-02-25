@@ -131,7 +131,7 @@ The pipeline automatically configures:
 
 A separate entry point for the polyglot Function Apps. It creates the Notification Hub app, the SignalR service, the seven event topics, the `awdata<env>` storage account and the `vendor-scorecards` and `analytics-views` Cosmos containers. The Go app is written but off (`deployGoFunction`). It only references the resources `main.bicep` owns.
 
-**Why it is separate:** deploying `main.bicep` replaces the API's app settings, which removes `AutoMapperLicenseKey`, `MediatRLicenseKey` and the Service Bus publishing settings until the next pipeline run sets them again. After any `main.bicep` deployment, run the pipeline.
+**Why it is separate:** deploying `main.bicep` replaces the API's app settings, which removes every setting that `pipelines/templates/deploy-stage.yml` adds. The API does not start until the next pipeline run sets them again. After any `main.bicep` deployment, run the pipeline.
 
 Register the SignalR resource provider once per subscription, and wait until the second command prints `Registered`:
 

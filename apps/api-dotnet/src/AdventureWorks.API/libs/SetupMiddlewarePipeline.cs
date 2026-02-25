@@ -22,7 +22,7 @@ internal static class SetupMiddlewarePipeline
 
         app.ConfigureApplicatonHeaders(isDevelopment, _swaggerNonceString);
 
-        app.UseCors("AdventureWorksCorsPolicy");
+        app.UseCors(SetupCors.PolicyName);
 
         app.UseHsts();
 

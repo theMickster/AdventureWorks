@@ -75,9 +75,9 @@ public sealed class SalesOrderSagaOrchestratorPaymentInProcessTests
         var calls = new Calls();
         await using var host = await StartHostAsync(calls, reserveFailures: 1);
         await host.Client.ScheduleNewOrchestrationInstanceAsync(
-            nameof(SalesOrderSagaOrchestrator), Input, new StartOrchestrationOptions(InstanceId));
+            nameof(SalesOrderSagaOrchestrator), Input, new StartOrchestrationOptions(InstanceId), TestContext.Current.CancellationToken);
 
-        await host.Client.RaiseEventAsync(InstanceId, SagaEventNames.PaymentApproved, new PaymentResultEvent(SalesOrderId, InstanceId));
+        await host.Client.RaiseEventAsync(InstanceId, SagaEventNames.PaymentApproved, new PaymentResultEvent(SalesOrderId, InstanceId), TestContext.Current.CancellationToken);
         var metadata = await host.Client.WaitForInstanceCompletionAsync(InstanceId, getInputsAndOutputs: true, Timeout());
 
         Assert.Equal(OrchestrationRuntimeStatus.Completed, metadata.RuntimeStatus);
@@ -93,10 +93,10 @@ public sealed class SalesOrderSagaOrchestratorPaymentInProcessTests
         var calls = new Calls();
         await using var host = await StartHostAsync(calls, reserveFailures: 0);
         await host.Client.ScheduleNewOrchestrationInstanceAsync(
-            nameof(SalesOrderSagaOrchestrator), Input, new StartOrchestrationOptions(InstanceId));
+            nameof(SalesOrderSagaOrchestrator), Input, new StartOrchestrationOptions(InstanceId), TestContext.Current.CancellationToken);
 
         await host.Client.RaiseEventAsync(
-            InstanceId, SagaEventNames.PaymentDeclined, new PaymentResultEvent(SalesOrderId, InstanceId, Reason: "Card Declined"));
+            InstanceId, SagaEventNames.PaymentDeclined, new PaymentResultEvent(SalesOrderId, InstanceId, Reason: "Card Declined"), TestContext.Current.CancellationToken);
         var metadata = await host.Client.WaitForInstanceCompletionAsync(InstanceId, getInputsAndOutputs: true, Timeout());
 
         Assert.Equal(OrchestrationRuntimeStatus.Completed, metadata.RuntimeStatus);

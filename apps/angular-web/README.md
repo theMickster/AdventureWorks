@@ -119,7 +119,7 @@ Microsoft Entra ID authentication via `@azure/msal-angular` v6 (redirect flow).
 - **Lifecycle wiring**: `apps/adventureworks-web/src/app/app.config.ts` reacts to auth state and connects/disconnects SignalR
 - **Notification center**: holds the last 50 live events in memory only. They can include employee data, so never write them to browser storage; a reload clears them
 - **Logout cleanup**: `AuthService.logout()` disconnects both hubs and clears notifications before MSAL redirect logout
-- **Environment**: `environment.signalr.hubUrl` (placeholder `__SIGNALR_HUB_URL__` in non-dev configs); `environment.notificationHub` is optional and set only for local development
+- **Environment**: `environment.signalr.hubUrl` and `environment.notificationHub` use placeholders (`__SIGNALR_HUB_URL__`, `__NOTIFICATION_HUB_URL__`) in `environment.ts`; the notification hub is optional, and a blank URL leaves it off
 
 ## Commands
 

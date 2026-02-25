@@ -97,6 +97,8 @@ steps:
     inputs:
       command: publish
       publishWebProjects: false
+      zipAfterPublish: false
+      modifyOutputPath: false
       projects: "${{ parameters.project }}"
       arguments: "--configuration ${{ parameters.buildConfiguration }} --output $(Build.ArtifactStagingDirectory)/api --verbosity $(dotnetVerbosity)"
 

@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Azure;
+using Aspire.Hosting.Dotnet;
 using AdventureWorks.AppHost;
 using Aspire.Hosting.Lifecycle;
 using Microsoft.Extensions.DependencyInjection;
@@ -34,7 +35,7 @@ events.AddServiceBusSubscription(SagaSubscription);
 events.AddServiceBusSubscription(PaymentSubscription);
 serviceBus.AddServiceBusQueue(BomBatchQueue);
 
-var harness = builder.AddProject<Projects.AdventureWorks_SalesOrderSaga_TestHarness>("saga-test-harness")
+var harness = builder.AddDotnetProject("saga-test-harness", "../../../apps/functions-dotnet/tests/AdventureWorks.SalesOrderSaga.TestHarness/AdventureWorks.SalesOrderSaga.TestHarness.csproj")
     .WithHttpEndpoint(name: "http")
     .WithReference(adventureWorksConnection)
     .WithReference(serviceBus)
@@ -44,7 +45,7 @@ var harness = builder.AddProject<Projects.AdventureWorks_SalesOrderSaga_TestHarn
     .WithExplicitStart()
     .WaitFor(serviceBus);
 
-var functions = builder.AddAzureFunctionsProject<Projects.AdventureWorks_SalesOrderSaga>("sales-order-functions")
+var functions = builder.AddAzureFunctionsProject("sales-order-functions", "../../../apps/functions-dotnet/src/AdventureWorks.SalesOrderSaga/AdventureWorks.SalesOrderSaga.csproj")
     .WithHostStorage(storage)
     .WithReference(adventureWorksConnection)
     .WithReference(serviceBus)
@@ -98,12 +99,12 @@ foreach (var (setting, topic) in notificationTopics)
     notificationHub.WithEnvironment(setting, topic);
 }
 
-builder.AddProject<Projects.AdventureWorks_DbUp>("dbup")
+builder.AddDotnetProject("dbup", "../../../database/dbup/AdventureWorks.DbUp/AdventureWorks.DbUp.csproj")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithExplicitStart();
 
 var apiLaunchProfileName = builder.Configuration["Api:LaunchProfile"] ?? "AdventureWorks.API";
-var api = builder.AddProject<Projects.AdventureWorks_API>("api", apiLaunchProfileName)
+var api = builder.AddDotnetProject("api", "../../../apps/api-dotnet/src/AdventureWorks.API/AdventureWorks.API.csproj", o => o.LaunchProfileName = apiLaunchProfileName)
     .WithReference(adventureWorksConnection)
     .WithEnvironment("ConnectionStrings__ServiceBus", serviceBus);
 // The API publishes these two events. It connects on first use, so it does not wait for the emulator.
@@ -120,7 +121,7 @@ builder.AddJavaScriptApp("angular-web", "../../../apps/angular-web", "start")
 
 builder.Build().Run();
 
-static void AddHarnessCommands(IResourceBuilder<ProjectResource> harness)
+static void AddHarnessCommands(IResourceBuilder<DotnetProjectResource> harness)
 {
     AddHttpCommand(harness, "start-order", "Start test order", HttpMethod.Post, "/test-control/orders", "{}", [Number("quantity", "Quantity", "1")]);
     AddHttpCommand(harness, "list-payments", "List payments", HttpMethod.Get, "/test-control/authorizations");
@@ -142,7 +143,7 @@ static InteractionInput Number(string name, string label, string? value = null) 
 };
 
 static void AddHttpCommand(
-    IResourceBuilder<ProjectResource> harness,
+    IResourceBuilder<DotnetProjectResource> harness,
     string name,
     string displayName,
     HttpMethod method,

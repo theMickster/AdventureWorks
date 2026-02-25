@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="../../apps/api-dotnet/src/AdventureWorks.API/AdventureWorks.API.csproj" />
+  <Project Path="../../apps/functions-dotnet/src/AdventureWorks.SalesOrderSaga/AdventureWorks.SalesOrderSaga.csproj" />
+  <Project Path="../../database/dbup/AdventureWorks.DbUp/AdventureWorks.DbUp.csproj" />
   <Project Path="../../apps/functions-dotnet/src/AdventureWorks.SalesOrderSaga.Contracts/AdventureWorks.SalesOrderSaga.Contracts.csproj" />
   <Project Path="../../apps/functions-dotnet/tests/AdventureWorks.SalesOrderSaga.TestHarness.Tests/AdventureWorks.SalesOrderSaga.TestHarness.Tests.csproj" />
   <Project Path="../../apps/functions-dotnet/tests/AdventureWorks.SalesOrderSaga.TestHarness/AdventureWorks.SalesOrderSaga.TestHarness.csproj" />

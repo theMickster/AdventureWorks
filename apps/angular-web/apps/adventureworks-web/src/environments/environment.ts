@@ -4,7 +4,7 @@ export const environment: Environment = {
   production: true,
   defaultLocale: 'en',
   api: {
-    primary: { baseUrl: '/api', name: 'AdventureWorks API' },
+    primary: { baseUrl: '__API_BASE_URL__', name: 'AdventureWorks API' },
   },
   appInsights: {
     connectionString: '__APP_INSIGHTS_CONNECTION_STRING__',
@@ -19,5 +19,10 @@ export const environment: Environment = {
   },
   signalr: {
     hubUrl: '__SIGNALR_HUB_URL__',
+  },
+  // Blank after deployment where no Notification Hub exists, which leaves that connection off.
+  notificationHub: {
+    hubUrl: '__NOTIFICATION_HUB_URL__',
+    trustedOrigins: ['__NOTIFICATION_HUB_URL__'],
   },
 };

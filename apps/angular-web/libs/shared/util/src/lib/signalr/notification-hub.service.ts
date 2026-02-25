@@ -9,7 +9,7 @@ const USER_ID_HEADER = 'x-notification-user-id';
 @Injectable({ providedIn: 'root' })
 export class NotificationHubService extends HubConnectionService {
   override async connect(): Promise<void> {
-    if (!this.hubConfig()) {
+    if (!this.hubConfig()?.hubUrl) {
       return;
     }
 

@@ -37,7 +37,7 @@ steps:
   - task: Cache@2
     displayName: "Cache NuGet packages"
     inputs:
-      key: 'nuget | "$(Agent.OS)" | apps/functions-dotnet/**/*.csproj | apps/api-dotnet/src/AdventureWorks.Domain/*.csproj | apps/api-dotnet/src/AdventureWorks.Application/*.csproj'
+      key: 'nuget | "$(Agent.OS)" | apps/functions-dotnet/**/*.csproj, !**/obj/** | apps/api-dotnet/src/AdventureWorks.Domain/*.csproj | apps/api-dotnet/src/AdventureWorks.Application/*.csproj'
       restoreKeys: 'nuget | "$(Agent.OS)"'
       path: "$(HOME)/.nuget/packages"
 
@@ -85,6 +85,8 @@ steps:
     inputs:
       command: publish
       publishWebProjects: false
+      zipAfterPublish: false
+      modifyOutputPath: false
       projects: "${{ parameters.project }}"
       arguments: "--configuration ${{ parameters.buildConfiguration }} --output $(Build.ArtifactStagingDirectory)/functions --verbosity $(dotnetVerbosity)"
 

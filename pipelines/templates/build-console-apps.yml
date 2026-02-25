@@ -34,7 +34,7 @@ steps:
   - task: Cache@2
     displayName: "Cache NuGet packages"
     inputs:
-      key: 'nuget | "$(Agent.OS)" | tools/console-apps/**/*.csproj | tools/aspire/**/*.csproj | apps/api-dotnet/**/*.csproj | apps/functions-dotnet/**/*.csproj | database/dbup/**/*.csproj'
+      key: 'nuget | "$(Agent.OS)" | tools/console-apps/**/*.csproj | tools/aspire/**/*.csproj | apps/api-dotnet/**/*.csproj | apps/functions-dotnet/**/*.csproj, !**/obj/** | database/dbup/**/*.csproj'
       restoreKeys: 'nuget | "$(Agent.OS)"'
       path: "$(HOME)/.nuget/packages"
 
