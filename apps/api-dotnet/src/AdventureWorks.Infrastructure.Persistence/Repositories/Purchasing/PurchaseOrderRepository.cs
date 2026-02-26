@@ -1,5 +1,7 @@
 using AdventureWorks.Application.PersistenceContracts.Repositories.Purchasing;
 using AdventureWorks.Common.Attributes;
+using AdventureWorks.Common.Constants;
+using AdventureWorks.Common.Filtering;
 using AdventureWorks.Domain.Entities.Purchasing;
 using AdventureWorks.Infrastructure.Persistence.DbContexts;
 using AdventureWorks.Models.Features.Purchasing;
@@ -123,6 +125,89 @@ public sealed class PurchaseOrderRepository(AdventureWorksDbContext dbContext)
             Freight = purchaseOrder.Freight,
             TotalDue = purchaseOrder.TotalDue,
             LineItems = lineItems
+        };
+    }
+
+    /// <inheritdoc />
+    public async Task<(IReadOnlyList<PurchaseOrderReceiptSummaryModel> Results, int TotalCount)> SearchPurchaseOrdersAsync(
+        PurchaseOrderParameter parameters,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+
+        var query = ApplyFilters(DbContext.PurchaseOrderHeaders.AsNoTracking(), parameters);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var results = await query
+            .OrderByDescending(p => p.OrderDate)
+            .ThenByDescending(p => p.PurchaseOrderId)
+            .Skip(parameters.GetRecordsToSkip())
+            .Take(parameters.PageSize)
+            .Select(p => new PurchaseOrderReceiptSummaryModel
+            {
+                PurchaseOrderId = p.PurchaseOrderId,
+                OrderDate = p.OrderDate,
+                DueDate = p.PurchaseOrderDetails.Min(d => (DateTime?)d.DueDate),
+                Status = p.Status,
+                TotalDue = p.TotalDue,
+                VendorId = p.VendorId,
+                VendorName = p.Vendor.Name,
+                OrderQty = p.PurchaseOrderDetails.Sum(d => (int)d.OrderQty),
+                ReceivedQty = p.PurchaseOrderDetails.Sum(d => d.ReceivedQty),
+                RejectedQty = p.PurchaseOrderDetails.Sum(d => d.RejectedQty),
+                // Limited to zero per line, so extra units on one line do not hide a shortage on another.
+                ShortQty = p.PurchaseOrderDetails.Sum(d => d.OrderQty > d.ReceivedQty ? d.OrderQty - d.ReceivedQty : 0m)
+            })
+            .ToListAsync(cancellationToken);
+
+        // The label is a C# switch that cannot translate to SQL, so it is mapped after materialization.
+        foreach (var order in results)
+        {
+            order.StatusLabel = PurchaseOrderStatusLabels.GetLabel(order.Status);
+        }
+
+        return (results.AsReadOnly(), totalCount);
+    }
+
+    private static IQueryable<PurchaseOrderHeader> ApplyFilters(
+        IQueryable<PurchaseOrderHeader> query,
+        PurchaseOrderParameter parameters)
+    {
+        if (parameters.VendorId is { } vendorId)
+        {
+            query = query.Where(p => p.VendorId == vendorId);
+        }
+
+        if (parameters.Status is { } status)
+        {
+            query = query.Where(p => p.Status == status);
+        }
+
+        if (parameters.StartDate is { } startDate)
+        {
+            var from = startDate.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(p => p.OrderDate >= from);
+        }
+
+        if (parameters.EndDate is { } endDate)
+        {
+            // The last tick of the day, because adding a day would overflow on 9999-12-31.
+            var through = endDate.ToDateTime(TimeOnly.MaxValue);
+            query = query.Where(p => p.OrderDate <= through);
+        }
+
+        return parameters.ReceiptStatus switch
+        {
+            PurchaseOrderReceiptStatusConstants.None =>
+                query.Where(p => !p.PurchaseOrderDetails.Any(d => d.ReceivedQty > 0)),
+            PurchaseOrderReceiptStatusConstants.Partial =>
+                query.Where(p => p.PurchaseOrderDetails.Any(d => d.ReceivedQty > 0)
+                    && p.PurchaseOrderDetails.Any(d => d.ReceivedQty < d.OrderQty)),
+            PurchaseOrderReceiptStatusConstants.Complete =>
+                query.Where(p => p.PurchaseOrderDetails.Any()
+                    && !p.PurchaseOrderDetails.Any(d => d.ReceivedQty < d.OrderQty)),
+            _ => query
         };
     }
 }

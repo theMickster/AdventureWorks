@@ -1635,6 +1635,270 @@
 			]
 		},
 		{
+			"name": "Purchase Order Search",
+			"id": "bbabd4e1-45af-4963-94e6-278efe919419",
+			"item": [
+				{
+					"name": "Search Purchase Orders (default list)",
+					"id": "298f9d58-5a2c-42d4-9046-e185dd4c1f1e",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Has X-Correlation-Id header\", function () {",
+									"    pm.response.to.have.header(\"X-Correlation-Id\");",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"First page of 25, newest first\", function () {",
+									"    pm.expect(body.pageNumber).to.eql(1);",
+									"    pm.expect(body.pageSize).to.eql(25);",
+									"    pm.expect(body.results).to.have.lengthOf(25);",
+									"    var dates = body.results.map(function (r) { return r.orderDate; });",
+									"    pm.expect(dates).to.eql(dates.slice().sort().reverse());",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/purchase-orders",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"purchase-orders"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search By Vendor And Status",
+					"id": "b5a97215-be29-40d8-aacc-5184220388f7",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Has X-Correlation-Id header\", function () {",
+									"    pm.response.to.have.header(\"X-Correlation-Id\");",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Every row is pending for vendor 1492\", function () {",
+									"    pm.expect(body.results).to.not.be.empty;",
+									"    body.results.forEach(function (r) {",
+									"        pm.expect(r.vendorId).to.eql(1492);",
+									"        pm.expect(r.status).to.eql(1);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/purchase-orders?vendorId=1492&status=1",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"purchase-orders"
+							],
+							"query": [
+								{
+									"key": "vendorId",
+									"value": "1492"
+								},
+								{
+									"key": "status",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Partially Received",
+					"id": "da450b14-5de4-4a7a-b4e4-46610c2e3894",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Has X-Correlation-Id header\", function () {",
+									"    pm.response.to.have.header(\"X-Correlation-Id\");",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Every row is short\", function () {",
+									"    pm.expect(body.results).to.not.be.empty;",
+									"    body.results.forEach(function (r) { pm.expect(r.shortQty).to.be.above(0); });",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/purchase-orders?receiptStatus=partial",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"purchase-orders"
+							],
+							"query": [
+								{
+									"key": "receiptStatus",
+									"value": "partial"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search Completely Received",
+					"id": "b53a6850-087d-4961-be88-a9eb01da8034",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Has X-Correlation-Id header\", function () {",
+									"    pm.response.to.have.header(\"X-Correlation-Id\");",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"No row is short\", function () {",
+									"    pm.expect(body.results).to.not.be.empty;",
+									"    body.results.forEach(function (r) { pm.expect(r.shortQty).to.eql(0); });",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/purchase-orders?receiptStatus=complete",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"purchase-orders"
+							],
+							"query": [
+								{
+									"key": "receiptStatus",
+									"value": "complete"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Search - Invalid Status (400)",
+					"id": "04a0043f-159e-46b0-a5f4-a20df8e12934",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Has X-Correlation-Id header\", function () {",
+									"    pm.response.to.have.header(\"X-Correlation-Id\");",
+									"});",
+									"",
+									"var body = pm.response.json();",
+									"",
+									"pm.test(\"Error names the status rule\", function () {",
+									"    pm.expect(body[0].errorMessage).to.eql(\"Status must be between 1 and 4.\");",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{adventureWorksApi}}/{{apiVersion}}/purchase-orders?status=9",
+							"host": [
+								"{{adventureWorksApi}}"
+							],
+							"path": [
+								"{{apiVersion}}",
+								"purchase-orders"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "9"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
 			"name": "Purchase Order Detail",
 			"id": "2410a805-9ffc-4aff-9412-5e034db64293",
 			"item": [

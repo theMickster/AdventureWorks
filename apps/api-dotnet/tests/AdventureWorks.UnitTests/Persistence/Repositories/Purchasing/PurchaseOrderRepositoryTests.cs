@@ -1,8 +1,10 @@
+using AdventureWorks.Common.Filtering;
 using AdventureWorks.Domain.Entities.HumanResources;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Domain.Entities.Production;
 using AdventureWorks.Domain.Entities.Purchasing;
 using AdventureWorks.Infrastructure.Persistence.Repositories.Purchasing;
+using AdventureWorks.Models.Features.Purchasing;
 using AdventureWorks.UnitTests.Setup;
 using FluentAssertions;
 
@@ -349,5 +351,152 @@ public sealed class PurchaseOrderRepositoryTests : PersistenceUnitTestBase
         result.Should().NotBeNull();
         result!.DueDate.Should().Be(new DateTime(2011, 8, 13));
         result.LineItems.Should().HaveCount(3);
+    }
+
+    private void SeedSearchOrder(
+        int purchaseOrderId,
+        (short Ordered, decimal Received, decimal Rejected)[] lines,
+        int vendorId = 1650,
+        byte status = 4,
+        DateTime? orderDate = null)
+    {
+        SeedVendorAndShipMethod();
+
+        DbContext.PurchaseOrderHeaders.Add(new PurchaseOrderHeader
+        {
+            PurchaseOrderId = purchaseOrderId,
+            Status = status,
+            VendorId = vendorId,
+            ShipMethodId = 5,
+            OrderDate = orderDate ?? new DateTime(2014, 1, 1),
+            ModifiedDate = StandardModifiedDate
+        });
+
+        for (var i = 0; i < lines.Length; i++)
+        {
+            DbContext.Add(new PurchaseOrderDetail
+            {
+                PurchaseOrderId = purchaseOrderId,
+                PurchaseOrderDetailId = purchaseOrderId * 10 + i,
+                DueDate = new DateTime(2014, 2, 1),
+                OrderQty = lines[i].Ordered,
+                ReceivedQty = lines[i].Received,
+                RejectedQty = lines[i].Rejected,
+                ProductId = 4,
+                ModifiedDate = StandardModifiedDate
+            });
+        }
+    }
+
+    private async Task<(IReadOnlyList<PurchaseOrderReceiptSummaryModel> Results, int TotalCount)> SearchAsync(
+        PurchaseOrderParameter parameters)
+    {
+        await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return await _sut.SearchPurchaseOrdersAsync(parameters, TestContext.Current.CancellationToken);
+    }
+
+    [Theory]
+    [InlineData("none", new[] { 1, 7 })]
+    [InlineData("partial", new[] { 2, 3, 6 })]
+    [InlineData("complete", new[] { 4, 5 })]
+    public async Task SearchPurchaseOrdersAsync_receipt_status_returns_only_its_own_orders(
+        string receiptStatus,
+        int[] expected)
+    {
+        SeedSearchOrder(1, [(10, 0, 0)]);
+        SeedSearchOrder(2, [(10, 10, 0), (10, 0, 0)]);
+        SeedSearchOrder(3, [(10, 9, 0)]);
+        SeedSearchOrder(4, [(10, 10, 0)]);
+        SeedSearchOrder(5, [(10, 12, 0)]);
+        SeedSearchOrder(6, [(10, 15, 0), (10, 5, 0)]);
+        SeedSearchOrder(7, []);
+
+        var (results, totalCount) = await SearchAsync(new PurchaseOrderParameter { ReceiptStatus = receiptStatus });
+
+        results.Select(x => x.PurchaseOrderId).Should().BeEquivalentTo(expected);
+        totalCount.Should().Be(expected.Length);
+    }
+
+    [Fact]
+    public async Task SearchPurchaseOrdersAsync_sums_lines_without_letting_extra_units_hide_a_shortage()
+    {
+        SeedSearchOrder(1, [(10, 15, 1), (10, 4, 2)]);
+
+        var (results, _) = await SearchAsync(new PurchaseOrderParameter());
+
+        var order = results.Should().ContainSingle().Subject;
+        order.OrderQty.Should().Be(20);
+        order.ReceivedQty.Should().Be(19);
+        order.RejectedQty.Should().Be(3);
+        order.ShortQty.Should().Be(6);
+        order.VendorName.Should().Be("American Bicycles and Wheels");
+        order.StatusLabel.Should().Be("Complete");
+    }
+
+    [Fact]
+    public async Task SearchPurchaseOrdersAsync_does_not_count_rejected_units_as_short()
+    {
+        SeedSearchOrder(1, [(10, 10, 2)]);
+
+        var (results, _) = await SearchAsync(new PurchaseOrderParameter());
+
+        results[0].RejectedQty.Should().Be(2);
+        results[0].ShortQty.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task SearchPurchaseOrdersAsync_combines_every_filter()
+    {
+        DbContext.Vendors.Add(new Vendor
+        {
+            BusinessEntityId = 1651,
+            AccountNumber = "OTHER0001",
+            Name = "Other Vendor",
+            ModifiedDate = StandardModifiedDate
+        });
+        var inRange = new DateTime(2014, 6, 15);
+        SeedSearchOrder(1, [(10, 5, 0)], status: 1, orderDate: inRange);
+        SeedSearchOrder(2, [(10, 5, 0)], vendorId: 1651, status: 1, orderDate: inRange);
+        SeedSearchOrder(3, [(10, 5, 0)], status: 2, orderDate: inRange);
+        SeedSearchOrder(4, [(10, 5, 0)], status: 1, orderDate: new DateTime(2014, 5, 31));
+        SeedSearchOrder(5, [(10, 5, 0)], status: 1, orderDate: new DateTime(2014, 7, 1));
+        SeedSearchOrder(6, [(10, 10, 0)], status: 1, orderDate: inRange);
+
+        var (results, totalCount) = await SearchAsync(new PurchaseOrderParameter
+        {
+            VendorId = 1650,
+            Status = 1,
+            StartDate = new DateOnly(2014, 6, 1),
+            EndDate = new DateOnly(2014, 6, 30),
+            ReceiptStatus = "partial"
+        });
+
+        results.Select(x => x.PurchaseOrderId).Should().Equal(1);
+        totalCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task SearchPurchaseOrdersAsync_end_date_includes_the_whole_day()
+    {
+        SeedSearchOrder(1, [], orderDate: new DateTime(2014, 6, 30, 23, 59, 0));
+        SeedSearchOrder(2, [], orderDate: new DateTime(2014, 7, 1));
+
+        var (results, _) = await SearchAsync(new PurchaseOrderParameter { EndDate = new DateOnly(2014, 6, 30) });
+
+        results.Select(x => x.PurchaseOrderId).Should().Equal(1);
+    }
+
+    [Fact]
+    public async Task SearchPurchaseOrdersAsync_pages_newest_first_and_breaks_date_ties_by_id()
+    {
+        SeedSearchOrder(1, [], orderDate: new DateTime(2014, 1, 1));
+        SeedSearchOrder(2, [], orderDate: new DateTime(2014, 3, 1));
+        SeedSearchOrder(3, [], orderDate: new DateTime(2014, 2, 1));
+        SeedSearchOrder(4, [], orderDate: new DateTime(2014, 2, 1));
+
+        var (results, totalCount) = await SearchAsync(new PurchaseOrderParameter { PageNumber = 2, PageSize = 2 });
+
+        results.Select(x => x.PurchaseOrderId).Should().Equal(3, 1);
+        totalCount.Should().Be(4);
     }
 }

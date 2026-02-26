@@ -1,3 +1,4 @@
+using AdventureWorks.API.libs.InternalHelpers;
 using AdventureWorks.Application.Features.Production.Queries;
 using AdventureWorks.Common.Filtering;
 using AdventureWorks.Models.Features.Production;
@@ -5,7 +6,6 @@ using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Globalization;
 
 namespace AdventureWorks.API.Controllers.v1.Inventory;
 
@@ -55,8 +55,8 @@ public sealed class ReadInventoryTransactionsController(IMediator mediator) : Co
     {
         // The automatic model state filter is off, so an unparsable filter would otherwise read as no filter.
         if (!ModelState.IsValid
-            || !TryParseDate(startDate, out var from)
-            || !TryParseDate(endDate, out var through))
+            || !QueryDateParser.TryParse(startDate, out var from)
+            || !QueryDateParser.TryParse(endDate, out var through))
         {
             return BadRequest(
                 "The productId, cursor and pageSize must be whole numbers, and dates must be in yyyy-MM-dd form.");
@@ -78,24 +78,5 @@ public sealed class ReadInventoryTransactionsController(IMediator mediator) : Co
             cancellationToken);
 
         return Ok(page);
-    }
-
-    // DateOnly model binding accepts a value with a time part and silently drops the time, so dates are parsed here.
-    private static bool TryParseDate(string? value, out DateOnly? date)
-    {
-        date = null;
-
-        if (value is null)
-        {
-            return true;
-        }
-
-        if (!DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
-        {
-            return false;
-        }
-
-        date = parsed;
-        return true;
     }
 }

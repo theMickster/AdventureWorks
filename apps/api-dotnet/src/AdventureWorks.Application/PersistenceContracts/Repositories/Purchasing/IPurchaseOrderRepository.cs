@@ -1,3 +1,4 @@
+using AdventureWorks.Common.Filtering;
 using AdventureWorks.Domain.Entities.Purchasing;
 using AdventureWorks.Models.Features.Purchasing;
 
@@ -23,4 +24,14 @@ public interface IPurchaseOrderRepository : IAsyncRepository<PurchaseOrderHeader
     /// <param name="cancellationToken">token to cancel the operation</param>
     /// <returns>The purchase order detail, or <c>null</c> if no purchase order with that id exists</returns>
     Task<PurchaseOrderDetailModel?> GetPurchaseOrderDetailAsync(int purchaseOrderId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Searches purchase orders across vendors, newest order date first, with the quantities of each order's lines.
+    /// </summary>
+    /// <param name="parameters">filter and paging parameters</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    /// <returns>The requested page and the total number of matching purchase orders</returns>
+    Task<(IReadOnlyList<PurchaseOrderReceiptSummaryModel> Results, int TotalCount)> SearchPurchaseOrdersAsync(
+        PurchaseOrderParameter parameters,
+        CancellationToken cancellationToken = default);
 }
