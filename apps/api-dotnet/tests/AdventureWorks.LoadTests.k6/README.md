@@ -53,10 +53,12 @@ From `apps/api-dotnet/tests/AdventureWorks.LoadTests.k6`:
 ./run-tests.sh smoke-store
 ./run-tests.sh smoke-work-order
 ./run-tests.sh smoke-vendor
+./run-tests.sh ledger-depth
 ```
 
 `load` ramps 0 → 50 VUs over 2 min, holds 50 VUs for 5 min, ramps down over 1 min.
 `stress` pushes beyond that to find the breaking point. Both need `LOADTEST_*` (see below).
+`ledger-depth` measures p95 latency for the first page and an archive page of the inventory ledger, each with and without filters (threshold p95 < 500ms each); it needs `LOADTEST_*` and an API pointed at the `AdventureWorks_Load` database.
 Every `smoke-*` profile targets one domain, threshold p95 < 300ms unless noted, and includes at
 least one negative-path check (404/400/401) alongside the happy path — read the profile source in
 `profiles/` for exact endpoints and assertions.
@@ -74,6 +76,7 @@ least one negative-path check (404/400/401) alongside the happy path — read th
 | `smoke-store`           | stores, search, addresses, contacts                                               | required                                  |
 | `smoke-work-order`      | work-orders + filters                                                             | required                                  |
 | `smoke-vendor`          | vendors + filters                                                                 | required                                  |
+| `ledger-depth`          | inventory ledger paging at depth                                                  | required                                  |
 
 "required" means `run-tests.sh` needs `LOADTEST_*` creds or a pre-set `K6_AUTH_TOKEN`/`AUTH_TOKEN` —
 no unauthenticated fallback. `smoke` (unqualified) is the exception: it runs anonymously by default

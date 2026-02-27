@@ -166,9 +166,11 @@ function buildTextSummary(profileName: string, data: SummaryData): string {
   const metrics = data.metrics || {};
   const interestingMetrics = ['checks', 'http_req_duration', 'http_req_failed', 'http_reqs', 'vus_max', 'iterations'];
 
+  // Tagged metrics, such as one scenario's duration, only appear when a threshold names them.
+  const taggedMetrics = Object.keys(metrics).filter((name) => name.includes('{') && metrics[name].thresholds);
   const lines = [`k6 summary (${profileName})`, ''];
 
-  for (const metricName of interestingMetrics) {
+  for (const metricName of [...interestingMetrics, ...taggedMetrics]) {
     const metric = metrics[metricName];
     if (!metric) {
       continue;

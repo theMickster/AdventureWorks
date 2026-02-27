@@ -1,15 +1,15 @@
 # AdventureWorks - The Big Plan
 
-Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-25. Re-query ADO before acting on it. Initiatives: [559 Web Application](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/559), [564 Microservices and Infrastructure](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/564), [1025 Seeder](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1025). The tech stack is in the root [`README.md`](../../README.md).
+Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-27. Re-query ADO before acting on it. Initiatives: [559 Web Application](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/559), [564 Microservices and Infrastructure](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/564), [1025 Seeder](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1025). The tech stack is in the root [`README.md`](../../README.md).
 
 ## Where Things Stand
 
-| Epic                                                                                                 | Initiative | State       | Features                            | Stories                           |
-| ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | ----------------------------------- | --------------------------------- |
-| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 2 of 20 Done, 1 In Progress, 17 New | 6 of 62 Done, 1 Committed, 55 New |
-| [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 12 New                              | none written                      |
-| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 2 In Progress, 5 New   | 25 open                           |
-| [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 3 New                  | 10 open                           |
+| Epic                                                                                                 | Initiative | State       | Features                            | Stories                            |
+| ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | ----------------------------------- | ---------------------------------- |
+| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 3 of 20 Done, 1 In Progress, 16 New | 10 of 62 Done, 1 Committed, 51 New |
+| [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 12 New                              | none written                       |
+| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 2 In Progress, 5 New   | 22 open                            |
+| [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New   | 10 open                            |
 
 ## What's Next
 
@@ -17,15 +17,14 @@ The API comes first.
 
 | Step | Work                                                                         | Why here                                        |
 | ---- | ---------------------------------------------------------------------------- | ----------------------------------------------- |
-| 1    | Close 1069 (run its Postman requests and k6 check)                           | Already started                                 |
-| 2    | API wave 1: 1063 → 1068 → 1074, and 1080                                     | 1080 is independent of the chain                |
-| 3    | Seeder 1027 → 1028                                                           | Story 1096 (wave 2) waits on 1028               |
-| 4    | API wave 2: 1062 first, then the rest                                        | Many stories wait on 1062                       |
-| 5    | Seeder 1030 and 1037, alongside wave 2                                       | Wave 3 stories 1085, 1089 and 1101 wait on them |
-| 6    | API wave 3, then wave 4; fill-ins when unblocked                             | The epic's build order                          |
-| 7    | Rest of the Seeder: 1029, 1031, 1034, 1032, 1038, 1033, 1035, 1036           | Dependency order                                |
-| 8    | Polyglot Functions, in the [recommended order](#polyglot-functions-epic-569) | After the API and Seeder                        |
-| 9    | [Real-Time Dashboard](#real-time-dashboard-epic-563): 774, 775, 776          | After the API and Seeder                        |
+| 1    | API wave 1: 1074 (Committed)                                                 | Last open wave 1 story                          |
+| 2    | Seeder 1027 → 1028                                                           | Story 1096 (wave 2) waits on 1028               |
+| 3    | API wave 2: 1062 first, then the rest                                        | Many stories wait on 1062                       |
+| 4    | Seeder 1030 and 1037, alongside wave 2                                       | Wave 3 stories 1085, 1089 and 1101 wait on them |
+| 5    | API wave 3, then wave 4; fill-ins when unblocked                             | The epic's build order                          |
+| 6    | Rest of the Seeder: 1029, 1031, 1034, 1032, 1038, 1033, 1035, 1036           | Dependency order                                |
+| 7    | Polyglot Functions, in the [recommended order](#polyglot-functions-epic-569) | After the API and Seeder                        |
+| 8    | [Real-Time Dashboard](#real-time-dashboard-epic-563): 774, 775, 776          | After the API and Seeder                        |
 
 ## API Round 3 (Epic 1040)
 
@@ -41,16 +40,16 @@ The epic adds the missing reads, role-based access, pricing, and the write workf
 - Every response carries the correlation ID.
 - Any new package version was published at least 7 days ago.
 
-Postman requests, k6 smoke checks and `EntityChangedNotification` were not checked for the six Done stories.
+Postman requests, k6 smoke checks and `EntityChangedNotification` were not checked for the stories Done as of 2026-12-25. Story 1080 was closed on 2026-12-27 without a k6 smoke check, on purpose.
 
 ### Wave 1
 
-| Feature                                                      | Stories, in order                                                                                            |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| 1043 Vendor sourcing and purchase order search (In Progress) | 1069 Products a vendor supplies (Committed); 1080 Search purchase orders across vendors                      |
-| 1044 Inventory ledger (New)                                  | 1063 Cursor paging of a product's transactions → 1068 Page the full ledger → 1074 k6: ledger paging at depth |
+| Feature                                               | Stories, in order                                                                                                        |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| 1043 Vendor sourcing and purchase order search (Done) | 1069 Products a vendor supplies; 1080 Search purchase orders across vendors                                              |
+| 1044 Inventory ledger (In Progress)                   | 1063 Cursor paging of a product's transactions → 1068 Page the full ledger → 1074 k6: ledger paging at depth (Committed) |
 
-Story 1069 is pushed in `8bde579`. Its unit and integration tests pass and its query was checked against SQL Server. Its Postman requests and k6 check have not been run against a running API. Closing 1069 and 1080 closes 1043. The other wave 1 features, 1041 and 1042, are Done.
+Of wave 1, only story 1074 is open. Closing it closes feature 1044 and the wave. Features 1041, 1042 and 1043 are Done.
 
 ### Wave 2
 
@@ -105,12 +104,11 @@ Feature 1055, material requirements planning: 1102 Start a planning run → 1107
 ### Notes
 
 - Story 931 keeps a title without the `API:` prefix and overlaps with 1067 and 1073. It was tagged into wave 2 on 2026-12-25.
-- Feature 1043 is a predecessor of 1054 and 1055 because feature links are derived from story links. The story links behind it, from 1101 and 1112 to 1065, are satisfied, so the open 1043 stories block neither.
 - Feature [774](#real-time-dashboard-epic-563) (activity log and dashboard API) is the other open API work and is not part of this epic.
 
 ## Seeder (Epic 1026)
 
-A Seeder library, CLI and API. All 12 features are New and have descriptions and acceptance criteria, but none has stories yet; the acceptance criteria should become the story tests. The only story-level item under the epic is Bug 1039 (Done), under 1037. Its closure rests on reading the code, not on a test run.
+A Seeder library, CLI and API. All 12 features are New and have descriptions and acceptance criteria, but none has stories yet; the acceptance criteria should become the story tests. No user stories are written yet. Three bugs sit under 1037: 1039 (Done; its closure rests on reading the code, not on a test run), 1126 Hire endpoint bypasses the 90-day rehire wait (New) and 1127 Duplicate hire on the same date returns a 500 (New).
 
 | Feature                                               | Waits on               | Scope                                                                                                                                             |
 | ----------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -136,15 +134,15 @@ A Seeder library, CLI and API. All 12 features are New and have descriptions and
 
 Feature 610 (Sales Order Saga) is Done. The order and reasons below are **a past session's inference**; the current state is from ADO on the snapshot date. Feature 609 (BOM Cost Explosion, Rust) was first in that order and is now Done, including 1024 (deploy and verify on Azure), so it has dropped out.
 
-| Order | Feature                                         | Why here                                                                | Current state and open stories                                                                                                                      |
-| ----- | ----------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | 608 Shared Azure Serverless Infrastructure      | Reconcile the board now, then add one slice per feature. It closes last | In Progress: 794 Compute Bicep, 795 Messaging and data Bicep, 797 Entra ID auth, 1000 Redis caching (post-capstone)                                 |
-| 2     | 613 Notification and Real-time Hub (TypeScript) | It is the sink for every other feature's events                         | In Progress: 826 Done; 828 SignalR push Done; New: 829 Dead letter handling and telemetry, 1122 Angular production hub settings (after 794 and 795) |
-| 3     | 614 Vendor Health (Go)                          | The safest way to land the Go scaffold                                  | New: 823 Scaffold, 824 Scoring, 825 Comparison endpoint and alerts                                                                                  |
-| 4     | 611 Inventory Event Processor (Go)              | It needs a redesign first                                               | New: 819 Scaffold, 820 OrderPlaced consumer, 821 Safety stock timer, 822 Availability endpoint and concurrency                                      |
-| 5     | 616 Reporting and Analytics (C# Durable)        |                                                                         | New: 815 Scaffold, 816 Daily sales Excel, 817 On-demand reports, 818 Real-time analytics (post-capstone)                                            |
-| 6     | 612 Product Image Pipeline (Rust)               |                                                                         | New: 802 Scaffold, 803 Validate and resize, 804 Palette and hash (post-capstone), 805 Publish and error handling                                    |
-| 7     | 615 Employee Lifecycle (C# Durable)             | Highest risk: needs Microsoft Graph permissions to create users         | New: 811 Scaffold, 812 Onboarding, 813 Offboarding (post-capstone), 814 Timers and escalation                                                       |
+| Order | Feature                                         | Why here                                                                | Current state and open stories                                                                                   |
+| ----- | ----------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 1     | 608 Shared Azure Serverless Infrastructure      | Reconcile the board now, then add one slice per feature. It closes last | In Progress: 794 and 795 Done; New: 797 Entra ID auth, 1000 Redis caching (post-capstone)                        |
+| 2     | 613 Notification and Real-time Hub (TypeScript) | It is the sink for every other feature's events                         | In Progress: 826, 828 and 829 Done; New: 1122 Angular production hub settings                                    |
+| 3     | 614 Vendor Health (Go)                          | The safest way to land the Go scaffold                                  | New: 823 Scaffold, 824 Scoring, 825 Comparison endpoint and alerts                                               |
+| 4     | 611 Inventory Event Processor (Go)              | It needs a redesign first                                               | New: 819 Scaffold, 820 OrderPlaced consumer, 821 Safety stock timer, 822 Availability endpoint and concurrency   |
+| 5     | 616 Reporting and Analytics (C# Durable)        |                                                                         | New: 815 Scaffold, 816 Daily sales Excel, 817 On-demand reports, 818 Real-time analytics (post-capstone)         |
+| 6     | 612 Product Image Pipeline (Rust)               |                                                                         | New: 802 Scaffold, 803 Validate and resize, 804 Palette and hash (post-capstone), 805 Publish and error handling |
+| 7     | 615 Employee Lifecycle (C# Durable)             | Highest risk: needs Microsoft Graph permissions to create users         | New: 811 Scaffold, 812 Onboarding, 813 Offboarding (post-capstone), 814 Timers and escalation                    |
 
 Stories 827 (email notifications) and 796 (APIM) are Removed.
 
@@ -153,9 +151,8 @@ Stories 827 (email notifications) and 796 (APIM) are Removed.
 - **611 would double-decrement stock.** Story 820 decrements `ProductInventory` on an `OrderPlaced` event, but the saga's `ReserveStockActivity` already does that, and `SagaContracts.cs` has no `OrderPlaced`. The past session suggested re-scoping 611 to stories 821 and 822. The case is now stronger: story 1083 removes the saga's `TransactionHistory` insert because a database trigger already writes that row, and 820 would add a duplicate again. With 820 dropped, the "optimistic concurrency on updates" half of 822 has no stock write to protect.
 - **613's event names don't match.** It expects `OrderStatusChanged`, but the saga emits `OrderApproved` and `OrderFailed`, and no open story publishes `OrderStatusChanged`. The saga also writes PascalCase payloads, which the hub rejects.
 - **The API does not publish `OrderCreated` today.** Story 1085 adds it through the saga outbox.
-- **The order is inferred.** Features 608 and 611 to 616 are all priority 2, with no stack rank or dependency links, and their 25 open stories have no story points.
-- **Neither the sales saga nor the notification hub is verified in Azure**, per [`apps/functions-dotnet/.claude/CLAUDE.md`](../../apps/functions-dotnet/.claude/CLAUDE.md) and [`apps/functions-node/.claude/CLAUDE.md`](../../apps/functions-node/.claude/CLAUDE.md).
-- **Check 794 and 795 against `infra/modules/`**, which already has `functionApp`, `functionAppRust` and `serviceBus` modules.
+- **The order is inferred.** Features 608 and 611 to 616 are all priority 2, with no stack rank or dependency links, and their 22 open stories have no story points.
+- **The sales saga is not verified in Azure**, per [`apps/functions-dotnet/.claude/CLAUDE.md`](../../apps/functions-dotnet/.claude/CLAUDE.md). The notification hub runs in dev, but a browser connection to it has not been tested, per [`apps/functions-node/.claude/CLAUDE.md`](../../apps/functions-node/.claude/CLAUDE.md).
 
 ## Real-Time Dashboard (Epic 563)
 
@@ -165,7 +162,7 @@ Stories 827 (email notifications) and 796 (APIM) are Removed.
 | 775 Unified real-time dashboard UI              | 785 KPI cards, 786 Charts, 787 Real-time KPI refresh                                             |
 | 776 Activity feed and notifications             | 788 Feed with REST load, 789 SignalR updates, 790 Connection status indicator                    |
 
-[Bug 1123](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1123) (New, no parent): the deployed Angular app cannot connect to the API dashboard hub, because `__SIGNALR_HUB_URL__` is never replaced. Found by reading the code.
+[Bug 1123](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1123) (New, no parent): the deployed Angular app cannot connect to the API dashboard hub, because `__SIGNALR_HUB_URL__` is never replaced. Found by reading the code. Commit `b6069fd` is tagged `AB#1123` and replaces the URL, but the deployed app has not been checked.
 
 ## Done
 
@@ -182,7 +179,7 @@ Stories 827 (email notifications) and 796 (APIM) are Removed.
 | [937](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/937) Purchasing and Vendor Management | [977](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/977), [978](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/978), [979](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/979), [980](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/980)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [565](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/565) Testing Foundation               | [669](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/669), [670](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/670), [671](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/671), [672](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/672), [923](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/923)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [570](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/570) IaC and CI/CD                    | [643](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/643), [644](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/644), [645](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/645), [646](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/646), [647](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/647)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| [1040](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040) API Round 3 (epic open)        | [1041](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1041), [1042](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1042)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| [1040](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040) API Round 3 (epic open)        | [1041](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1041), [1042](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1042), [1043](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1043)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | [569](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) Polyglot Functions (epic open)   | [609](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/609), [610](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/610)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [563](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563) Real-Time Dashboard (epic open)  | [773](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/773), [777](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/777)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
@@ -197,4 +194,4 @@ No open AdventureWorks story adds Angular screens for the Round 3 endpoints or f
 
 ---
 
-**Version** 4.0, last updated 2026-12-25.
+**Version** 4.1, last updated 2026-12-27.
