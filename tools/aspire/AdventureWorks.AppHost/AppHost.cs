@@ -18,6 +18,7 @@ const string NotificationSubscription = "notification-hub";
 // Must match MAX_DELIVERY_COUNT in apps/functions-node/src/notifications.ts.
 const int NotificationMaxDeliveryCount = 3;
 const int NotificationHubPort = 7072;
+const int InventoryMonitorPort = 7073;
 
 var builder = DistributedApplication.CreateBuilder(args);
 builder.Services.AddEventingSubscriber<ExternalContainerEventSubscriber>();
@@ -98,6 +99,20 @@ foreach (var (setting, topic) in notificationTopics)
         .WithProperties(subscription => subscription.MaxDeliveryCount = NotificationMaxDeliveryCount);
     notificationHub.WithEnvironment(setting, topic);
 }
+
+var inventoryHostStorage = storage.AddBlobs("inventory-monitor-storage");
+builder.AddExecutable("inventory-monitor", "func", "../../../apps/functions-go", "start", "--port", $"{InventoryMonitorPort}")
+    .WithHttpEndpoint(port: InventoryMonitorPort, name: "http", isProxied: false)
+    .WithEnvironment("FUNCTIONS_WORKER_RUNTIME", "native")
+    .WithEnvironment("AzureWebJobsStorage", inventoryHostStorage)
+    .WithReference(adventureWorksConnection)
+    .WithEnvironment("ServiceBusConnection", serviceBus)
+    .WithEnvironment("ServiceBusInventoryLowTopicName", notificationTopics["ServiceBusInventoryLowTopicName"])
+    // Every 30 seconds, so a local run shows up quickly. Azure runs every 5 minutes.
+    .WithEnvironment("InventoryMonitorSchedule", "*/30 * * * * *")
+    .WithExplicitStart()
+    .WaitFor(storage)
+    .WaitFor(serviceBus);
 
 builder.AddDotnetProject("dbup", "../../../database/dbup/AdventureWorks.DbUp/AdventureWorks.DbUp.csproj")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")

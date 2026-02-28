@@ -110,6 +110,16 @@ Verify rules with the data plane, which is what routes messages (replace the top
 az rest --method get --resource https://servicebus.azure.net --url "https://mick-adventureworks-events.servicebus.windows.net/sales-order-events/subscriptions/sales-order-saga/rules?api-version=2017-04"
 ```
 
+## Go inventory monitor (`apps/functions-go/`)
+
+The dev Function App `mick-adventureworks-go-dev` is deployed by `infra/functions-platform.bicep` when `deployGoFunction` is true, on its own Flex Consumption plan. The same deployment grants it Service Bus Data Sender on the topic `inventory-low-dev`. No prod app is provisioned.
+
+- [ ] A database user for the app's managed identity on `AdventureWorks`, run the same way as for the Rust app above: in `AdventureWorks`, as a member of `SQLAdmins`, after the Function App exists. Grant only what the app reads, which today is one table. The alerting work adds read access on `Production.Product` and read and write access on its own state table.
+
+```bash
+sqlcmd -S mletofsky.database.windows.net -d AdventureWorks --authentication-method ActiveDirectoryAzCli -Q "CREATE USER [mick-adventureworks-go-dev] FROM EXTERNAL PROVIDER; GRANT SELECT ON OBJECT::Production.ProductInventory TO [mick-adventureworks-go-dev];"
+```
+
 ## Unverified
 
 - That the rules listed under Filters and rules are still present after time has passed (checked once, right after creation).

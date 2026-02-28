@@ -129,7 +129,7 @@ The pipeline automatically configures:
 
 ## Function Platform (`functions-platform.bicep`)
 
-A separate entry point for the polyglot Function Apps. It creates the Notification Hub app, the SignalR service, the seven event topics, the `awdata<env>` storage account and the `vendor-scorecards` and `analytics-views` Cosmos containers. The Go app is written but off (`deployGoFunction`). It only references the resources `main.bicep` owns.
+A separate entry point for the polyglot Function Apps. It creates the Notification Hub app, the SignalR service, the seven event topics, the `awdata<env>` storage account and the `vendor-scorecards` and `analytics-views` Cosmos containers. When `deployGoFunction` is true, as it is in the dev parameters, it also creates the Go inventory monitor (`apps/functions-go`) on its own Flex Consumption plan. It only references the resources `main.bicep` owns.
 
 **Why it is separate:** deploying `main.bicep` replaces the API's app settings, which removes every setting that `pipelines/templates/deploy-stage.yml` adds. The API does not start until the next pipeline run sets them again. After any `main.bicep` deployment, run the pipeline.
 
@@ -171,7 +171,7 @@ for topic in order-status-changed inventory-low employee-hired employee-terminat
 done
 ```
 
-The template creates infrastructure only. The app code is not deployed by it or by the pipeline. To use the `-local` topics, a developer's own login needs Service Bus Data Sender and Data Receiver on them.
+The template creates infrastructure only. The pipeline deploys the Go app's code to dev (stage `DeployDevGoFunctions`), which fails until the Function App exists; it does not deploy the Notification Hub's code. The Go app also needs a database user, created by hand (`infra/AZURE_FUNCTIONS_SETUP.md`). To use the `-local` topics, a developer's own login needs Service Bus Data Sender and Data Receiver on them.
 
 ## Rollback
 

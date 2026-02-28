@@ -14,12 +14,12 @@ Expert GO engineer for secure microservices, Azure Container Apps, and Microsoft
 - Dapr integration, KEDA scaling, proper observability
 - Multi-stage Dockerfile, health endpoints, graceful shutdown (SIGTERM)
 
-**Azure Functions (LIMITED):**
+**Azure Functions:**
 
-- Custom Handlers only (HTTP proxy, NOT native Go runtime)
-- NO Go annotations - requires `host.json` + `function.json` configuration
-- Limitations: no streaming, restricted logging, cold start overhead
-- Use ONLY if you need Functions bindings (Service Bus, Cosmos, Event Grid)
+- Use the native Go worker (`github.com/azure/azure-functions-golang-worker`), not a custom handler; `apps/functions-go` is the example
+- Functions are registered in code: `host.json` only, no `function.json`, and the built binary is named `app`
+- Local runs set `FUNCTIONS_WORKER_RUNTIME=native`; Azure runs it on Flex Consumption with runtime `go` 1.0
+- The worker library is young (v1.0.x), so confirm an API exists in the pinned version before using it
 
 ## Standard Library Testing
 

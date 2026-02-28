@@ -9,11 +9,11 @@ param name string
 @description('Azure region')
 param location string
 
-@allowed(['node', 'custom'])
+@allowed(['node', 'go'])
 @description('Flex Consumption runtime name. This replaces the FUNCTIONS_WORKER_RUNTIME app setting, which Flex does not support.')
 param runtimeName string
 
-@description('Flex Consumption runtime version. Custom handlers use 1.0.')
+@description('Flex Consumption runtime version. Go uses 1.0.')
 param runtimeVersion string
 
 @description('Name of the existing storage account used as host storage and for the deployment package')

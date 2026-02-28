@@ -383,6 +383,9 @@ apps/functions-rust/target/
 apps/functions-rust/handler
 apps/functions-rust/local.settings.json
 
+# Go functions app: local host settings (func build output goes to bin/, ignored above)
+apps/functions-go/local.settings.json
+
 # Node functions app: TypeScript output and local host settings
 apps/functions-node/dist/
 apps/functions-node/local.settings.json

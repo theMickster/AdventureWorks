@@ -151,6 +151,38 @@ jobs:
       - name: Build release
         run: cargo build --locked --release
 
+  functions-go:
+    name: Inventory Monitor Functions
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/functions-go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: apps/functions-go/go.mod
+          cache-dependency-path: apps/functions-go/go.sum
+
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "::error::gofmt is needed on: $unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -race -cover ./...
+
+      - name: Build
+        run: go build ./...
+
   functions-node:
     name: Notification Hub Functions
     runs-on: ubuntu-latest

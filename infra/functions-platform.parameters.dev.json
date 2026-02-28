@@ -6,12 +6,10 @@
     "location": { "value": "westus3" },
     "projectName": { "value": "AdventureWorks" },
     "appInsightsName": { "value": "mick-adventureworks" },
-    "keyVaultName": { "value": "MickKeyVaultWestUS" },
-    "keyVaultResourceGroup": { "value": "Mick-West-US-DotNetDevTest" },
     "entraClientId": { "value": "26575822-ff7c-4cce-acf7-86212dfc3b3b" },
     "rustFunctionAppName": { "value": "mick-adventureworks-bomcost-dev" },
     "csharpFunctionAppName": { "value": "" },
-    "deployGoFunction": { "value": false },
+    "deployGoFunction": { "value": true },
     "provisionLocalMessaging": { "value": true }
   }
 }

@@ -1,0 +1,62 @@
+# Build and validate the Go Function App (native Go worker): format check, vet, tests, a static linux/amd64 build,
+# then package the binary and host.json into a zip artifact for deploy-functions-go.yml.
+# Called as a job template from the main pipeline. The Service Bus round-trip test skips itself here, because it
+# needs the emulator.
+
+parameters:
+  - name: workingDirectory
+    type: string
+    default: "apps/functions-go"
+  - name: goVersion
+    type: string
+    # Matches the toolchain line in apps/functions-go/go.mod.
+    default: "1.27.5"
+  - name: artifactName
+    type: string
+    default: "functions-go-artifact"
+
+steps:
+  - task: GoTool@0
+    displayName: "Install Go ${{ parameters.goVersion }}"
+    inputs:
+      version: "${{ parameters.goVersion }}"
+
+  - bash: |
+      set -euo pipefail
+      unformatted=$(gofmt -l .)
+      if [ -n "$unformatted" ]; then
+        echo "##[error]gofmt is needed on: $unformatted"
+        exit 1
+      fi
+    displayName: "Check formatting"
+    workingDirectory: ${{ parameters.workingDirectory }}
+
+  - script: go vet ./...
+    displayName: "Run vet"
+    workingDirectory: ${{ parameters.workingDirectory }}
+
+  - script: go test -race -cover ./...
+    displayName: "Run tests"
+    workingDirectory: ${{ parameters.workingDirectory }}
+
+  # The zip root is the Function App root: host.json and the worker binary, which the Go worker expects to be
+  # named app. CGO is off so the binary does not depend on the host image's glibc. Info-ZIP records the Unix
+  # mode, so the binary stays executable on the Linux host; the check fails the build if it does not.
+  - bash: |
+      set -euo pipefail
+      stage="$(Build.ArtifactStagingDirectory)/functions-go"
+      rm -rf "$stage" "$(Build.ArtifactStagingDirectory)/functions-go.zip"
+      mkdir -p "$stage"
+      CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$stage/app" .
+      cp host.json "$stage/"
+      (cd "$stage" && zip -qr ../functions-go.zip .)
+      unzip -Z "$(Build.ArtifactStagingDirectory)/functions-go.zip" app | grep -q '^-rwx' \
+        || { echo "app is not executable inside the zip"; exit 1; }
+      unzip -Z1 "$(Build.ArtifactStagingDirectory)/functions-go.zip"
+    displayName: "Package Function App zip"
+    workingDirectory: ${{ parameters.workingDirectory }}
+
+  - template: publish-artifact.yml
+    parameters:
+      artifactName: "${{ parameters.artifactName }}"
+      targetPath: "$(Build.ArtifactStagingDirectory)/functions-go.zip"

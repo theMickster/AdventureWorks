@@ -80,6 +80,20 @@ No Cosmos account key anywhere, and no Cosmos emulator: with `KeyVault__VaultUri
 | `EntraClientId`                         | `local.settings.json`              | App setting (the API app registration)                                          |
 | `EntraRequiredScope`                    | `local.settings.json`              | App setting (`access_via_group_assignments`)                                    |
 
+## Inventory Monitor Functions Configuration (`apps/functions-go`)
+
+`infra/functions-platform.bicep` defines the Azure resources and every setting in the Azure Runtime column, for dev only (`mick-adventureworks-go-dev`). There are no secrets to store in Azure: the app signs in to SQL Server and Service Bus with its managed identity, and SQL needs a database user (`infra/AZURE_FUNCTIONS_SETUP.md`). Locally, Aspire injects every value.
+
+| Config Key                                      | Local Dev                                                | Azure Runtime                                                       |
+| ----------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------- |
+| `AzureWebJobsStorage`                           | Aspire (Azurite)                                         | `AzureWebJobsStorage__accountName` + `__credential=managedidentity` |
+| `ConnectionStrings__AdventureWorks` (SQL)       | AppHost user secret (`ConnectionStrings:AdventureWorks`) | App setting with `Authentication=Active Directory Managed Identity` |
+| `ServiceBusConnection`                          | Aspire (Service Bus emulator)                            | Unset                                                               |
+| `ServiceBusConnection__fullyQualifiedNamespace` | Unset                                                    | App setting (identity-based, no connection string)                  |
+| `ServiceBusInventoryLowTopicName`               | Aspire (`inventory-low`)                                 | App setting (`inventory-low-dev`)                                   |
+| `InventoryMonitorSchedule`                      | Aspire (`*/30 * * * * *`)                                | App setting (`0 */5 * * * *`)                                       |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING`         | Unset (logs go to the host log)                          | App setting                                                         |
+
 ## Angular Configuration (Frontend)
 
 These values are baked into the Angular build as `__PLACEHOLDER__` tokens and replaced at deploy time by `infra/scripts/replace-tokens.sh`.

@@ -9,7 +9,7 @@ AdventureWorks is a sample application built around Microsoft's AdventureWorks S
 | Area                    | Technology                                         |
 | ----------------------- | -------------------------------------------------- |
 | **Backend**             | .NET 10                                            |
-| **Functions**           | .NET 10, TypeScript, and a Rust custom handler     |
+| **Functions**           | .NET 10, TypeScript, Go, and a Rust custom handler |
 | **Frontend**            | Angular 22 and Nx 24                               |
 | **Design system**       | Tailwind CSS 4 and DaisyUI 5                       |
 | **Database**            | SQL Server, Entity Framework Core, DbUp, Cosmos DB |
@@ -57,6 +57,8 @@ AdventureWorks/
 │   ├── functions-dotnet/ # Azure Functions workspace
 │   │   ├── src/ # Functions source projects
 │   │   └── tests/ # Functions test projects
+│   ├── functions-go/ # Go Azure Functions (inventory low-stock monitor)
+│   │   └── internal/ # Config, inventory, monitor, and messaging packages with their tests
 │   ├── functions-node/ # TypeScript Azure Functions (Notification Hub)
 │   │   ├── src/ # Triggers, SignalR output, telemetry
 │   │   └── test/ # Unit tests

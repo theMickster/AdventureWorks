@@ -17,6 +17,13 @@ updates:
     cooldown:
       default-days: 7
 
+  - package-ecosystem: gomod
+    directory: /apps/functions-go
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
   - package-ecosystem: npm
     directories:
       - /apps/angular-web

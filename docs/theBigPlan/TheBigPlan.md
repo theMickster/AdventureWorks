@@ -8,7 +8,7 @@ Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-27. Re-query ADO befo
 | ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | --------------------------------- | --------------------- |
 | [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 4 of 20 Done, 16 New              | 11 of 62 Done, 51 New |
 | [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 12 New                            | none written          |
-| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 2 In Progress, 5 New | 22 open               |
+| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 2 In Progress, 5 New | 20 open               |
 | [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New | 10 open               |
 
 ## What's Next
@@ -137,8 +137,8 @@ Feature 610 (Sales Order Saga) is Done. The order and reasons below are **a past
 | ----- | ----------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | 1     | 608 Shared Azure Serverless Infrastructure      | Reconcile the board now, then add one slice per feature. It closes last | In Progress: 794 and 795 Done; New: 797 Entra ID auth, 1000 Redis caching (post-capstone)                        |
 | 2     | 613 Notification and Real-time Hub (TypeScript) | It is the sink for every other feature's events                         | In Progress: 826, 828 and 829 Done; New: 1122 Angular production hub settings                                    |
-| 3     | 614 Vendor Health (Go)                          | The safest way to land the Go scaffold                                  | New: 823 Scaffold, 824 Scoring, 825 Comparison endpoint and alerts                                               |
-| 4     | 611 Inventory Event Processor (Go)              | It needs a redesign first                                               | New: 819 Scaffold, 820 OrderPlaced consumer, 821 Safety stock timer, 822 Availability endpoint and concurrency   |
+| 3     | 611 Inventory Low-Stock Monitor (Go)            | Lands the Go scaffold and only reads stock                              | New: 819 Scaffold, 821 Low-stock alert                                                                           |
+| 4     | 614 Vendor Health (Go)                          | On hold: needs Cosmos DB                                                | New, on hold: 823 Scaffold, 824 Scoring, 825 Comparison endpoint and alerts                                      |
 | 5     | 616 Reporting and Analytics (C# Durable)        |                                                                         | New: 815 Scaffold, 816 Daily sales Excel, 817 On-demand reports, 818 Real-time analytics (post-capstone)         |
 | 6     | 612 Product Image Pipeline (Rust)               |                                                                         | New: 802 Scaffold, 803 Validate and resize, 804 Palette and hash (post-capstone), 805 Publish and error handling |
 | 7     | 615 Employee Lifecycle (C# Durable)             | Highest risk: needs Microsoft Graph permissions to create users         | New: 811 Scaffold, 812 Onboarding, 813 Offboarding (post-capstone), 814 Timers and escalation                    |
@@ -147,10 +147,10 @@ Stories 827 (email notifications) and 796 (APIM) are Removed.
 
 ### Flags
 
-- **611 would double-decrement stock.** Story 820 decrements `ProductInventory` on an `OrderPlaced` event, but the saga's `ReserveStockActivity` already does that, and `SagaContracts.cs` has no `OrderPlaced`. The past session suggested re-scoping 611 to stories 821 and 822. The case is now stronger: story 1083 removes the saga's `TransactionHistory` insert because a database trigger already writes that row, and 820 would add a duplicate again. With 820 dropped, the "optimistic concurrency on updates" half of 822 has no stock write to protect.
+- **611 was re-scoped to a read-only low-stock monitor** (2026-12-27): 820 and 822 are Removed because the saga already decrements stock and the API already returns it by location.
 - **613's event names don't match.** It expects `OrderStatusChanged`, but the saga emits `OrderApproved` and `OrderFailed`, and no open story publishes `OrderStatusChanged`. The saga also writes PascalCase payloads, which the hub rejects.
 - **The API does not publish `OrderCreated` today.** Story 1085 adds it through the saga outbox.
-- **The order is inferred.** Features 608 and 611 to 616 are all priority 2, with no stack rank or dependency links, and their 22 open stories have no story points.
+- **The order is inferred.** Features 608 and 611 to 616 are all priority 2, with no stack rank or dependency links, and their 20 open stories have no story points.
 - **The sales saga is not verified in Azure**, per [`apps/functions-dotnet/.claude/CLAUDE.md`](../../apps/functions-dotnet/.claude/CLAUDE.md). The notification hub runs in dev, but a browser connection to it has not been tested, per [`apps/functions-node/.claude/CLAUDE.md`](../../apps/functions-node/.claude/CLAUDE.md).
 
 ## Real-Time Dashboard (Epic 563)

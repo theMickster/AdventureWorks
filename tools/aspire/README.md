@@ -6,6 +6,7 @@ Aspire is the canonical local experience. One AppHost starts the API, Angular ap
 
 - .NET SDK 10, Node.js/pnpm, and a Docker-compatible container runtime
 - Azure Functions Core Tools 4 (`func`) on your `PATH`, for the Functions apps
+- Go 1.21 or later for `inventory-monitor`; it downloads the toolchain pinned in `apps/functions-go/go.mod`
 - An AdventureWorks SQL Server with the latest DbUp scripts, including the saga allocation and outbox tables
 - The AppHost database secret:
 
@@ -33,6 +34,7 @@ Open the dashboard URL printed in the terminal. No emulator ports or connection 
 | `servicebus`            | Session-scoped emulator; its internal SQL is isolated from AdventureWorks   |
 | `sales-order-functions` | Durable saga, topic triggers, status endpoint, and outbox timer             |
 | `notification-hub`      | TypeScript Functions app: 7 event topics to SignalR, negotiate (port 7072)  |
+| `inventory-monitor`     | Go Functions app: timer that reads AdventureWorks inventory (port 7073)     |
 | `signalr`               | Session-scoped Azure SignalR emulator (serverless mode)                     |
 | `saga-test-harness`     | Payment simulator, fixture controller, evidence reader, and smoke scenarios |
 | `api` / `angular-web`   | Existing application workflow                                               |

@@ -75,6 +75,15 @@ stages:
         steps:
           - template: pipelines/templates/build-functions-rust.yml
 
+  - stage: BuildGoFunctions
+    displayName: 'Build Go Functions'
+    dependsOn: []
+    jobs:
+      - job: BuildInventoryMonitorFunctions
+        displayName: 'Build Inventory Monitor Functions (Go)'
+        steps:
+          - template: pipelines/templates/build-functions-go.yml
+
   - stage: BuildNodeFunctions
     displayName: 'Build Node Functions'
     dependsOn: []
@@ -125,6 +134,18 @@ stages:
       environmentName: 'AdventureWorks-Dev'
       azureSubscription: $(azureSubscription)
       functionAppName: 'mick-adventureworks-bomcost-dev'
+
+  # --- Deploy Go Function App to Dev (no prod app is provisioned yet, so there is no prod stage) ---
+
+  - template: pipelines/templates/deploy-functions-go.yml
+    parameters:
+      stageName: DeployDevGoFunctions
+      displayName: 'Deploy Go Functions to Development'
+      dependsOn:
+        - BuildGoFunctions
+      environmentName: 'AdventureWorks-Dev'
+      azureSubscription: $(azureSubscription)
+      functionAppName: 'mick-adventureworks-go-dev'
 
   # --- Deploy Prod (requires approval gate) ---
 

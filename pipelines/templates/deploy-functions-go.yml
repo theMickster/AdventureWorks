@@ -1,0 +1,53 @@
+# Deploy stage: the Go Function App zip built by build-functions-go.yml, onto its Flex Consumption app.
+# Called as a stage template from the main pipeline. Separate from deploy-stage.yml so a failed Go build cannot
+# block the API and Angular deploys, and so a stage exists only for environments that have the app.
+#
+# The app has only a timer trigger, so there is no health route to probe. Confirm a run in Application Insights.
+
+parameters:
+  - name: stageName
+    type: string
+  - name: displayName
+    type: string
+  - name: dependsOn
+    type: object
+  - name: condition
+    type: string
+    default: 'succeeded()'
+  - name: environmentName
+    type: string
+  - name: azureSubscription
+    type: string
+  - name: functionAppName
+    type: string
+  - name: artifactName
+    type: string
+    default: 'functions-go-artifact'
+
+stages:
+  - stage: ${{ parameters.stageName }}
+    displayName: '${{ parameters.displayName }}'
+    dependsOn: ${{ parameters.dependsOn }}
+    condition: ${{ parameters.condition }}
+    jobs:
+      - deployment: Deploy
+        displayName: 'Deploy Go Function App to ${{ parameters.environmentName }}'
+        environment: '${{ parameters.environmentName }}'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadPipelineArtifact@2
+                  displayName: 'Download Go Functions artifact'
+                  inputs:
+                    artifact: '${{ parameters.artifactName }}'
+                    path: '$(System.ArtifactsDirectory)/${{ parameters.artifactName }}'
+
+                - task: AzureFunctionApp@2
+                  displayName: 'Deploy Go Function App'
+                  inputs:
+                    azureSubscription: '${{ parameters.azureSubscription }}'
+                    appType: functionAppLinux
+                    isFlexConsumption: true
+                    appName: '${{ parameters.functionAppName }}'
+                    package: '$(System.ArtifactsDirectory)/${{ parameters.artifactName }}/functions-go.zip'

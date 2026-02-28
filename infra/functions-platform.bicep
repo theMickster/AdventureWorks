@@ -1,7 +1,7 @@
 // Compute, messaging and data infrastructure for the polyglot Function Apps (Feature 608, stories 794 and
 // 795). Deployed separately from main.bicep, because deploying main.bicep replaces the API's app settings
 // and drops the ones the pipeline adds.
-// The Service Bus namespace, Cosmos account, Key Vault, App Insights and web app already exist and are only
+// The Service Bus namespace, Cosmos account, SQL server, App Insights and web app already exist and are only
 // referenced. The C# saga app (functionApp.bicep) and the Rust app (functionAppRust.bicep, on the shared B1
 // plan) are deployed by main.bicep; this file only grants them access to the new data resources.
 targetScope = 'resourceGroup'
@@ -18,12 +18,6 @@ param projectName string
 
 @description('Name of the existing Application Insights resource (same RG)')
 param appInsightsName string
-
-@description('Name of the existing Key Vault')
-param keyVaultName string
-
-@description('Resource group containing the existing Key Vault')
-param keyVaultResourceGroup string
 
 @description('Base name prefix for the resources')
 param namingPrefix string = 'mick-adventureworks'
@@ -43,7 +37,13 @@ param rustFunctionAppName string = ''
 @description('Name of the existing C# Function App to grant access to the reports container and analytics-views. Empty skips the grants.')
 param csharpFunctionAppName string = ''
 
-@description('Whether to deploy the Go Function App. Off until there is Go code to run.')
+@description('Name of the existing Azure SQL server the Go Function App reads from')
+param sqlServerName string = 'mletofsky'
+
+@description('Name of the existing AdventureWorks database')
+param sqlDatabaseName string = 'AdventureWorks'
+
+@description('Whether to deploy the Go Function App (apps/functions-go).')
 param deployGoFunction bool = false
 
 @description('Whether to also create the -local event topics, for running the apps on a developer machine against real Service Bus.')
@@ -247,41 +247,37 @@ module goFunctionApp 'modules/functionAppFlex.bicep' = if (deployGoFunction) {
   params: {
     name: goFunctionAppName
     location: location
-    runtimeName: 'custom'
+    runtimeName: 'go'
     runtimeVersion: '1.0'
     storageAccountName: goStorage!.outputs.name
     deploymentContainerName: goStorage!.outputs.deploymentContainerName
     appSettings: [
       { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: appInsights.properties.ConnectionString }
-      // Same setting names as the Rust app, which reads the Cosmos endpoint from Key Vault.
-      { name: 'KeyVault__VaultUri', value: 'https://${keyVaultName}${az.environment().suffixes.keyvaultDns}/' }
-      { name: 'Cosmos__Database', value: cosmosDatabaseName }
-      { name: 'Cosmos__Container', value: vendorScorecardsContainerName }
+      // No secret: the app signs in to SQL with its managed identity, which needs a database user created by
+      // hand (see infra/AZURE_FUNCTIONS_SETUP.md).
+      {
+        name: 'ConnectionStrings__AdventureWorks'
+        value: 'Server=tcp:${sqlServerName}${az.environment().suffixes.sqlServerHostname},1433;Database=${sqlDatabaseName};Encrypt=True;Authentication=Active Directory Managed Identity'
+      }
+      {
+        name: 'ServiceBusConnection__fullyQualifiedNamespace'
+        value: '${serviceBusNamespaceName}.servicebus.windows.net'
+      }
+      { name: 'ServiceBusInventoryLowTopicName', value: 'inventory-low${envSuffix}' }
+      { name: 'InventoryMonitorSchedule', value: '0 */5 * * * *' }
     ]
     tags: tags
   }
 }
 
-module goKeyVaultAccess 'modules/keyVaultAccessPolicy.bicep' = if (deployGoFunction) {
-  name: 'goKeyVaultAccess-${environment}'
-  scope: resourceGroup(keyVaultResourceGroup)
+module goInventoryLowSender 'modules/serviceBusSenderRole.bicep' = if (deployGoFunction) {
+  name: 'goInventoryLowSender-${environment}'
   params: {
-    keyVaultName: keyVaultName
-    principalIds: [
-      goFunctionApp!.outputs.principalId
-    ]
-  }
-}
-
-module goCosmosAccess 'modules/cosmosRoleAssignment.bicep' = if (deployGoFunction) {
-  name: 'goCosmosAccess-${environment}'
-  scope: resourceGroup(cosmosResourceGroup)
-  params: {
-    accountName: cosmosAccountName
-    databaseName: cosmosDatabaseName
-    containerName: vendorScorecardsContainer.outputs.name
+    namespaceName: serviceBusNamespaceName
+    topicName: 'inventory-low${envSuffix}'
     principalId: goFunctionApp!.outputs.principalId
   }
+  dependsOn: [eventTopicsForEnvironment]
 }
 
 // --- Outputs ---
