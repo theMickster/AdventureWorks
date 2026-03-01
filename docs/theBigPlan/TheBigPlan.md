@@ -8,7 +8,7 @@ Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-27. Re-query ADO befo
 | ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | --------------------------------- | --------------------- |
 | [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 4 of 20 Done, 16 New              | 11 of 62 Done, 51 New |
 | [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 12 New                            | none written          |
-| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 2 In Progress, 5 New | 20 open               |
+| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 2 In Progress, 5 New | 19 open               |
 | [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New | 10 open               |
 
 ## What's Next
@@ -137,7 +137,7 @@ Feature 610 (Sales Order Saga) is Done. The order and reasons below are **a past
 | ----- | ----------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | 1     | 608 Shared Azure Serverless Infrastructure      | Reconcile the board now, then add one slice per feature. It closes last | In Progress: 794 and 795 Done; New: 797 Entra ID auth, 1000 Redis caching (post-capstone)                        |
 | 2     | 613 Notification and Real-time Hub (TypeScript) | It is the sink for every other feature's events                         | In Progress: 826, 828 and 829 Done; New: 1122 Angular production hub settings                                    |
-| 3     | 611 Inventory Low-Stock Monitor (Go)            | Lands the Go scaffold and only reads stock                              | New: 819 Scaffold, 821 Low-stock alert                                                                           |
+| 3     | 611 Inventory Low-Stock Monitor (Go)            | Lands the Go scaffold and only reads stock                              | New: 819 Scaffold is Done; New: 821 Low-stock alert                                                              |
 | 4     | 614 Vendor Health (Go)                          | On hold: needs Cosmos DB                                                | New, on hold: 823 Scaffold, 824 Scoring, 825 Comparison endpoint and alerts                                      |
 | 5     | 616 Reporting and Analytics (C# Durable)        |                                                                         | New: 815 Scaffold, 816 Daily sales Excel, 817 On-demand reports, 818 Real-time analytics (post-capstone)         |
 | 6     | 612 Product Image Pipeline (Rust)               |                                                                         | New: 802 Scaffold, 803 Validate and resize, 804 Palette and hash (post-capstone), 805 Publish and error handling |
@@ -150,7 +150,7 @@ Stories 827 (email notifications) and 796 (APIM) are Removed.
 - **611 was re-scoped to a read-only low-stock monitor** (2026-12-27): 820 and 822 are Removed because the saga already decrements stock and the API already returns it by location.
 - **613's event names don't match.** It expects `OrderStatusChanged`, but the saga emits `OrderApproved` and `OrderFailed`, and no open story publishes `OrderStatusChanged`. The saga also writes PascalCase payloads, which the hub rejects.
 - **The API does not publish `OrderCreated` today.** Story 1085 adds it through the saga outbox.
-- **The order is inferred.** Features 608 and 611 to 616 are all priority 2, with no stack rank or dependency links, and their 20 open stories have no story points.
+- **The order is inferred.** Features 608 and 611 to 616 are all priority 2, with no stack rank or dependency links, and their 19 open stories have no story points.
 - **The sales saga is not verified in Azure**, per [`apps/functions-dotnet/.claude/CLAUDE.md`](../../apps/functions-dotnet/.claude/CLAUDE.md). The notification hub runs in dev, but a browser connection to it has not been tested, per [`apps/functions-node/.claude/CLAUDE.md`](../../apps/functions-node/.claude/CLAUDE.md).
 
 ## Real-Time Dashboard (Epic 563)
@@ -193,4 +193,4 @@ No open AdventureWorks story adds Angular screens for the Round 3 endpoints or f
 
 ---
 
-**Version** 4.2, last updated 2026-12-27.
+**Version** 4.3, last updated 2026-12-28.
