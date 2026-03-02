@@ -12,16 +12,24 @@ namespace AdventureWorks.Common.Filtering;
 /// </remarks>
 public sealed class StoreCustomerParameter : QueryStringParamsBase
 {
-    /// <summary>Canonical sort column: customer lifetime spend (default).</summary>
+    /// <summary>
+    /// Canonical sort column: customer lifetime spend (default).
+    /// </summary>
     public const string LifetimeSpend = "LifetimeSpend";
 
-    /// <summary>Canonical sort column: contact person full name.</summary>
+    /// <summary>
+    /// Canonical sort column: contact person full name.
+    /// </summary>
     public const string PersonName = "PersonName";
 
-    /// <summary>Canonical sort column: total order count for the customer.</summary>
+    /// <summary>
+    /// Canonical sort column: total order count for the customer.
+    /// </summary>
     public const string OrderCount = "OrderCount";
 
-    /// <summary>Canonical sort column: date of the customer's most recent order.</summary>
+    /// <summary>
+    /// Canonical sort column: date of the customer's most recent order.
+    /// </summary>
     public const string LastOrderDate = "LastOrderDate";
 
     private const string LifetimeSpendField = "lifetimespend";

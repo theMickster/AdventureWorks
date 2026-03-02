@@ -19,6 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Shared with the DatabaseSafety tests, which own the file. -->
+    <Compile Include="..\..\..\libs\dotnet\AdventureWorks.DatabaseSafety.Tests\SqlExceptionFactory.cs" Link="Verbs\Handlers\SqlExceptionFactory.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AdventureWorks.DbReset.Console\AdventureWorks.DbReset.Console.csproj" />
   </ItemGroup>
 </Project>

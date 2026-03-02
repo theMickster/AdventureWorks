@@ -6,10 +6,14 @@ namespace AdventureWorks.Models.Features.Sales;
 /// </summary>
 public sealed class StorePerformanceModel
 {
-    /// <summary>The store's BusinessEntityId.</summary>
+    /// <summary>
+    /// The store's BusinessEntityId.
+    /// </summary>
     public int StoreId { get; set; }
 
-    /// <summary>The store's display name.</summary>
+    /// <summary>
+    /// The store's display name.
+    /// </summary>
     public string StoreName { get; set; } = string.Empty;
 
     /// <summary>
@@ -19,7 +23,9 @@ public sealed class StorePerformanceModel
     /// </summary>
     public decimal RevenueYtd { get; set; }
 
-    /// <summary>Number of <c>SalesOrderHeader</c> rows that contributed to <see cref="RevenueYtd"/>.</summary>
+    /// <summary>
+    /// Number of <c>SalesOrderHeader</c> rows that contributed to <see cref="RevenueYtd"/>.
+    /// </summary>
     public int OrderCount { get; set; }
 
     /// <summary>
@@ -28,9 +34,13 @@ public sealed class StorePerformanceModel
     /// </summary>
     public decimal AverageOrderValue { get; set; }
 
-    /// <summary>Distinct customer count for the store, independent of order activity.</summary>
+    /// <summary>
+    /// Distinct customer count for the store, independent of order activity.
+    /// </summary>
     public int CustomerCount { get; set; }
 
-    /// <summary>Calendar year the aggregates cover.</summary>
+    /// <summary>
+    /// Calendar year the aggregates cover.
+    /// </summary>
     public int Year { get; set; }
 }

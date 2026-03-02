@@ -1,8 +1,8 @@
 using System.Reflection;
+using AdventureWorks.DatabaseSafety;
 using AdventureWorks.DbReset.Console.Configuration;
 using AdventureWorks.DbReset.Console.Libs;
 using AdventureWorks.DbReset.Console.Resolution;
-using AdventureWorks.DbReset.Console.Safety;
 using AdventureWorks.DbReset.Console.Verbs;
 using AdventureWorks.DbReset.Console.Verbs.Handlers;
 using Autofac;
@@ -102,7 +102,8 @@ internal static class Program
         if (verb is not SnapshotVerb)
         {
             var safetyValidator = container.Resolve<DualRoleSafetyValidator>();
-            var outcome = safetyValidator.Validate(options, effectiveTarget, connectionStrings);
+            var safetyOptions = container.Resolve<DatabaseSafetyOptions>();
+            var outcome = safetyValidator.Validate(safetyOptions, effectiveTarget, connectionStrings);
             if (!outcome.Ok)
             {
                 System.Console.Error.WriteLine($"{outcome.FailedRule}: {outcome.Reason}");

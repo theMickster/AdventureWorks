@@ -1,3 +1,4 @@
+using AdventureWorks.DatabaseSafety;
 using AdventureWorks.DbReset.Console.Configuration;
 using FluentAssertions;
 using Xunit;

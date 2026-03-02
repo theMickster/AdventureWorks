@@ -1,7 +1,7 @@
+using AdventureWorks.DatabaseSafety;
 using AdventureWorks.DbReset.Console.Configuration;
 using AdventureWorks.DbReset.Console.Migration;
 using AdventureWorks.DbReset.Console.Resolution;
-using AdventureWorks.DbReset.Console.Safety;
 using AdventureWorks.DbReset.Console.Verbs.Handlers;
 using Autofac;
 using Autofac.Core;
@@ -28,6 +28,16 @@ internal static class AutofacBootstrapper
 
         builder.RegisterInstance(configuration).As<IConfiguration>().SingleInstance();
         builder.RegisterInstance(options).AsSelf().SingleInstance();
+
+        // Built from the bound DbResetOptions so the safety rules and the snapshot code
+        // cannot read different values.
+        var safetyOptions = new DatabaseSafetyOptions
+        {
+            SnapshotSource = options.SnapshotSource,
+            TargetNamePattern = options.TargetNamePattern,
+            SourceMarker = options.SourceMarker,
+        };
+        builder.RegisterInstance(safetyOptions).AsSelf().SingleInstance();
 
         // Logging: NLog factory + open-generic Logger<T> for ILogger<T>.
         builder.RegisterType<NLogLoggerFactory>()

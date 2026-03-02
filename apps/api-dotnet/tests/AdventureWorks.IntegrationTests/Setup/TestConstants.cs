@@ -11,13 +11,19 @@ namespace AdventureWorks.IntegrationTests.Setup;
 [ExcludeFromCodeCoverage]
 internal static class TestConstants
 {
-    /// <summary>Object ID (<c>oid</c>) claim placed in the test principal by <see cref="TestAuthHandler"/>.</summary>
+    /// <summary>
+    /// Object ID (<c>oid</c>) claim placed in the test principal by <see cref="TestAuthHandler"/>.
+    /// </summary>
     internal const string DefaultObjectId = "b3362804-959e-4fcf-ba0a-854804543415";
 
-    /// <summary>UPN (<c>preferred_username</c>) claim placed in the test principal.</summary>
+    /// <summary>
+    /// UPN (<c>preferred_username</c>) claim placed in the test principal.
+    /// </summary>
     internal const string DefaultUpn = "testuser@adventureworks-test.local";
 
-    /// <summary>Display name (<c>name</c>) claim placed in the test principal.</summary>
+    /// <summary>
+    /// Display name (<c>name</c>) claim placed in the test principal.
+    /// </summary>
     internal const string DefaultDisplayName = "Integration Test User";
 
     /// <summary>

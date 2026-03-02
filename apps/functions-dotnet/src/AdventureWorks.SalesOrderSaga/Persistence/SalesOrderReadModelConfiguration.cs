@@ -6,7 +6,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AdventureWorks.SalesOrderSaga.Persistence;
 
-/// <summary>Maps only the sales-order and shipping columns required to confirm an approved saga.</summary>
+/// <summary>
+/// Maps only the sales-order and shipping columns required to confirm an approved saga.
+/// </summary>
 public sealed class SalesOrderHeaderSagaConfiguration : IEntityTypeConfiguration<SalesOrderHeader>
 {
     public void Configure(EntityTypeBuilder<SalesOrderHeader> builder)

@@ -1,15 +1,23 @@
 namespace AdventureWorks.Models.Features.Sales;
 
-/// <summary>Aggregated analytics for a filtered slice of sales orders.</summary>
+/// <summary>
+/// Aggregated analytics for a filtered slice of sales orders.
+/// </summary>
 public sealed class SalesOrderAnalyticsModel
 {
-    /// <summary>Sum of TotalDue for all matching orders.</summary>
+    /// <summary>
+    /// Sum of TotalDue for all matching orders.
+    /// </summary>
     public decimal TotalRevenue { get; set; }
 
-    /// <summary>Number of matching orders.</summary>
+    /// <summary>
+    /// Number of matching orders.
+    /// </summary>
     public int OrderCount { get; set; }
 
-    /// <summary>Filtered revenue as a percentage (0–100) of the all-time unfiltered revenue.</summary>
+    /// <summary>
+    /// Filtered revenue as a percentage (0–100) of the all-time unfiltered revenue.
+    /// </summary>
     public decimal PercentageOfTotal { get; set; }
 
     /// <summary>

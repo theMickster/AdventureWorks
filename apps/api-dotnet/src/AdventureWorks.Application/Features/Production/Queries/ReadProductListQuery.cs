@@ -9,6 +9,8 @@ namespace AdventureWorks.Application.Features.Production.Queries;
 /// </summary>
 public sealed class ReadProductListQuery : IRequest<ProductSearchResultModel>
 {
-    /// <summary>Paging and sort parameters (page number, page size, order by, sort direction).</summary>
+    /// <summary>
+    /// Paging and sort parameters (page number, page size, order by, sort direction).
+    /// </summary>
     public required ProductParameter Parameters { get; set; }
 }

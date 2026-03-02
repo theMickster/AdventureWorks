@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AdventureWorks.SalesOrderSaga.Persistence;
 
-/// <summary>Maps the durable, saga-owned allocation ledger used for exact compensation.</summary>
+/// <summary>
+/// Maps the durable, saga-owned allocation ledger used for exact compensation.
+/// </summary>
 public sealed class SalesOrderSagaInventoryAllocationConfiguration : IEntityTypeConfiguration<SalesOrderSagaInventoryAllocation>
 {
     public void Configure(EntityTypeBuilder<SalesOrderSagaInventoryAllocation> builder)

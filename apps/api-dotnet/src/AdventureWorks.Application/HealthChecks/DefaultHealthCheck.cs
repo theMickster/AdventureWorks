@@ -23,7 +23,9 @@ public class DefaultHealthCheck : IHealthCheck
         _statusFunc = statusFunc ?? throw new ArgumentNullException(nameof(statusFunc));
     }
 
-    /// <summary>Default Implementation</summary>
+    /// <summary>
+    /// Default Implementation
+    /// </summary>
     /// <param name="context">HealthCheckContext</param>
     /// <param name="cancellationToken">CancellationToken</param>
     /// <returns>HealthCheckResult</returns>

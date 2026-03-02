@@ -7,7 +7,9 @@ using Moq;
 
 namespace AdventureWorks.SalesOrderSaga.UnitTests.Activities;
 
-/// <summary>Coverage for the single outbound payment-authorization request.</summary>
+/// <summary>
+/// Coverage for the single outbound payment-authorization request.
+/// </summary>
 public sealed class PaymentAuthorizationActivityTests
 {
     private static readonly PaymentAuthorizationRequest Request = new(

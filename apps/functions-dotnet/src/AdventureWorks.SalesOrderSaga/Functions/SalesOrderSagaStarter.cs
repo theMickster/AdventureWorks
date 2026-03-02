@@ -32,7 +32,9 @@ public sealed class SalesOrderSagaStarter
     /// </summary>
     public static string BuildInstanceId(int salesOrderId) => SagaIds.InstanceIdFor(salesOrderId);
 
-    /// <summary>Ignores non-OrderCreated topic messages before starting a durable instance.</summary>
+    /// <summary>
+    /// Ignores non-OrderCreated topic messages before starting a durable instance.
+    /// </summary>
     [Function(nameof(SalesOrderSagaStarter))]
     public Task RunMessageAsync(
         [ServiceBusTrigger("%ServiceBusSalesOrderEventsTopicName%", "%ServiceBusSalesOrderSagaSubscriptionName%", Connection = "ServiceBusConnection")] ServiceBusReceivedMessage message,
@@ -45,7 +47,9 @@ public sealed class SalesOrderSagaStarter
             : Task.CompletedTask;
     }
 
-    /// <summary>Deserializes an OrderCreated payload and starts its saga; exposed for unit tests.</summary>
+    /// <summary>
+    /// Deserializes an OrderCreated payload and starts its saga; exposed for unit tests.
+    /// </summary>
     public async Task RunAsync(
         string message,
         DurableTaskClient durableTaskClient,

@@ -7,7 +7,9 @@ using Moq;
 
 namespace AdventureWorks.SalesOrderSaga.UnitTests.Activities;
 
-/// <summary>Coverage for durable, idempotent outbox enqueueing.</summary>
+/// <summary>
+/// Coverage for durable, idempotent outbox enqueueing.
+/// </summary>
 public sealed class EnqueueSagaEventActivityTests
 {
     private static readonly SagaEventPublication Publication = new("PaymentTimedOut", "PaymentTimedOut:sales-order-saga-1", "{\"SalesOrderId\":1}");

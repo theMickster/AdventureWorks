@@ -5,7 +5,9 @@ using MediatR;
 
 namespace AdventureWorks.Application.Features.HumanResources.Queries;
 
-/// <summary>Handles <see cref="ReadEmployeeDepartmentHistoryQuery"/> by returning an employee's complete department assignment history.</summary>
+/// <summary>
+/// Handles <see cref="ReadEmployeeDepartmentHistoryQuery"/> by returning an employee's complete department assignment history.
+/// </summary>
 public sealed class ReadEmployeeDepartmentHistoryQueryHandler(
     IMapper mapper,
     IEmployeeRepository employeeRepository)

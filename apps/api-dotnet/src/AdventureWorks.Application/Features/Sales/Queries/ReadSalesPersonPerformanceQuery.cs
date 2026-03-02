@@ -8,6 +8,8 @@ namespace AdventureWorks.Application.Features.Sales.Queries;
 /// </summary>
 public sealed class ReadSalesPersonPerformanceQuery : IRequest<SalesPersonPerformanceModel?>
 {
-    /// <summary>Gets or sets the sales person's <c>BusinessEntityId</c>.</summary>
+    /// <summary>
+    /// Gets or sets the sales person's <c>BusinessEntityId</c>.
+    /// </summary>
     public required int Id { get; set; } = int.MinValue;
 }

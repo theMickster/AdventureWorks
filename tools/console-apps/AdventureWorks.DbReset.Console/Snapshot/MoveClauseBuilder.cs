@@ -3,10 +3,14 @@ using System.Text;
 
 namespace AdventureWorks.DbReset.Console.Snapshot;
 
-/// <summary>One <c>(name, value)</c> pair for a <c>RESTORE … MOVE</c> clause parameter.</summary>
+/// <summary>
+/// One <c>(name, value)</c> pair for a <c>RESTORE … MOVE</c> clause parameter.
+/// </summary>
 internal readonly record struct MoveClauseParameter(string Name, string Value);
 
-/// <summary>SQL fragment plus the <see cref="SqlParameter"/> bindings produced by <see cref="MoveClauseBuilder.Build"/>.</summary>
+/// <summary>
+/// SQL fragment plus the <see cref="SqlParameter"/> bindings produced by <see cref="MoveClauseBuilder.Build"/>.
+/// </summary>
 internal readonly record struct MoveClauseResult(string SqlFragment, IReadOnlyList<MoveClauseParameter> Parameters);
 
 /// <summary>

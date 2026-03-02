@@ -2,7 +2,9 @@ using MediatR;
 
 namespace AdventureWorks.Application.Features.Dashboard.Notifications;
 
-/// <summary>Published by command handlers after a successful entity mutation; consumed by SignalRBroadcastHandler and ActivityLogNotificationHandler.</summary>
+/// <summary>
+/// Published by command handlers after a successful entity mutation; consumed by SignalRBroadcastHandler and ActivityLogNotificationHandler.
+/// </summary>
 public sealed class EntityChangedNotification : INotification
 {
     public required string EntityType { get; init; }

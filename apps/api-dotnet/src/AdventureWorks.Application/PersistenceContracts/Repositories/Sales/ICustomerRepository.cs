@@ -11,34 +11,54 @@ namespace AdventureWorks.Application.PersistenceContracts.Repositories.Sales;
 /// </summary>
 public sealed record CustomerLtvProjection
 {
-    /// <summary>The customer's unique identifier.</summary>
+    /// <summary>
+    /// The customer's unique identifier.
+    /// </summary>
     public required int CustomerId { get; init; }
 
-    /// <summary>The customer's store id, or <c>null</c> for an individual customer.</summary>
+    /// <summary>
+    /// The customer's store id, or <c>null</c> for an individual customer.
+    /// </summary>
     public int? StoreId { get; init; }
 
-    /// <summary>Store name (store customers) or contact person's full name (individual customers).</summary>
+    /// <summary>
+    /// Store name (store customers) or contact person's full name (individual customers).
+    /// </summary>
     public required string DisplayName { get; init; }
 
-    /// <summary>Either <c>"Store"</c> or <c>"Individual"</c>.</summary>
+    /// <summary>
+    /// Either <c>"Store"</c> or <c>"Individual"</c>.
+    /// </summary>
     public required string CustomerType { get; init; }
 
-    /// <summary>The customer's store name, or <c>null</c> for an individual customer.</summary>
+    /// <summary>
+    /// The customer's store name, or <c>null</c> for an individual customer.
+    /// </summary>
     public string? StoreName { get; init; }
 
-    /// <summary>The customer's first name, or <c>null</c> for a store customer.</summary>
+    /// <summary>
+    /// The customer's first name, or <c>null</c> for a store customer.
+    /// </summary>
     public string? FirstName { get; init; }
 
-    /// <summary>The customer's last name, or <c>null</c> for a store customer.</summary>
+    /// <summary>
+    /// The customer's last name, or <c>null</c> for a store customer.
+    /// </summary>
     public string? LastName { get; init; }
 
-    /// <summary>Sum of <c>SalesOrderHeader.TotalDue</c> across every order placed by this customer.</summary>
+    /// <summary>
+    /// Sum of <c>SalesOrderHeader.TotalDue</c> across every order placed by this customer.
+    /// </summary>
     public required decimal TotalSpend { get; init; }
 
-    /// <summary>Total number of orders placed by this customer.</summary>
+    /// <summary>
+    /// Total number of orders placed by this customer.
+    /// </summary>
     public required int OrderCount { get; init; }
 
-    /// <summary>Date of the customer's most recent order, or <c>null</c> when the customer has no orders.</summary>
+    /// <summary>
+    /// Date of the customer's most recent order, or <c>null</c> when the customer has no orders.
+    /// </summary>
     public DateTime? LastOrderDate { get; init; }
 
     /// <summary>

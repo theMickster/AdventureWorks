@@ -30,7 +30,9 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
     private readonly string _databaseName = $"AdventureWorks_{Guid.NewGuid():N}";
 
-    /// <summary>The domain events the API has published.</summary>
+    /// <summary>
+    /// The domain events the API has published.
+    /// </summary>
     public RecordingDomainEventPublisher DomainEvents { get; } = new();
 
     /// <summary>

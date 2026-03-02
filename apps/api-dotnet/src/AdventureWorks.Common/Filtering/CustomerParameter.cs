@@ -12,6 +12,8 @@ namespace AdventureWorks.Common.Filtering;
 /// </remarks>
 public sealed class CustomerParameter : QueryStringParamsBase
 {
-    /// <summary>Optional case-insensitive filter applied to the customer's display name.</summary>
+    /// <summary>
+    /// Optional case-insensitive filter applied to the customer's display name.
+    /// </summary>
     public string? Search { get; init; }
 }

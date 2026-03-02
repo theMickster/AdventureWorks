@@ -6,10 +6,14 @@ namespace AdventureWorks.Models.Features.Sales;
 /// </summary>
 public sealed class StoreCustomerModel
 {
-    /// <summary>The customer's unique identifier.</summary>
+    /// <summary>
+    /// The customer's unique identifier.
+    /// </summary>
     public int CustomerId { get; set; }
 
-    /// <summary>The customer's account number.</summary>
+    /// <summary>
+    /// The customer's account number.
+    /// </summary>
     public string AccountNumber { get; set; } = string.Empty;
 
     /// <summary>
@@ -24,7 +28,9 @@ public sealed class StoreCustomerModel
     /// </summary>
     public decimal LifetimeSpend { get; set; }
 
-    /// <summary>Total number of orders placed by this customer.</summary>
+    /// <summary>
+    /// Total number of orders placed by this customer.
+    /// </summary>
     public int OrderCount { get; set; }
 
     /// <summary>

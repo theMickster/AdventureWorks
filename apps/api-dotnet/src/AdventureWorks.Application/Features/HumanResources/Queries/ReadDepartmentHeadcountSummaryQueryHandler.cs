@@ -4,7 +4,9 @@ using MediatR;
 
 namespace AdventureWorks.Application.Features.HumanResources.Queries;
 
-/// <summary>Handles <see cref="ReadDepartmentHeadcountSummaryQuery"/> by returning all departments with their active employee counts, ordered by count descending.</summary>
+/// <summary>
+/// Handles <see cref="ReadDepartmentHeadcountSummaryQuery"/> by returning all departments with their active employee counts, ordered by count descending.
+/// </summary>
 public sealed class ReadDepartmentHeadcountSummaryQueryHandler(
     IDepartmentRepository departmentRepository)
         : IRequestHandler<ReadDepartmentHeadcountSummaryQuery, IReadOnlyList<DepartmentHeadcountSummaryModel>>

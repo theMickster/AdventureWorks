@@ -1,3 +1,5 @@
+using AdventureWorks.DatabaseSafety;
+
 namespace AdventureWorks.DbReset.Console.Configuration;
 
 /// <summary>
@@ -39,7 +41,7 @@ public sealed class DbResetOptions
     /// <summary>
     /// Name of the <c>ConnectionStrings</c> entry used as the destination when no <c>--target</c>
     /// override is supplied on the command line. Must differ from <see cref="SnapshotSource"/>;
-    /// see Rule #1 in <see cref="Safety.DualRoleSafetyValidator"/>.
+    /// see Rule #1 in <see cref="DualRoleSafetyValidator"/>.
     /// </summary>
     public string DefaultTarget { get; set; } = string.Empty;
 

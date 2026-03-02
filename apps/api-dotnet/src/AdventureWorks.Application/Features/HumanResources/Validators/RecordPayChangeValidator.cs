@@ -4,7 +4,9 @@ using FluentValidation;
 
 namespace AdventureWorks.Application.Features.HumanResources.Validators;
 
-/// <summary>Validates <see cref="EmployeePayChangeCreateModel"/> for pay change requests.</summary>
+/// <summary>
+/// Validates <see cref="EmployeePayChangeCreateModel"/> for pay change requests.
+/// </summary>
 public sealed class RecordPayChangeValidator : AbstractValidator<EmployeePayChangeCreateModel>
 {
     private static readonly HashSet<byte> ValidPayFrequencies = new()

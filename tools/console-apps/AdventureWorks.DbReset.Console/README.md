@@ -114,7 +114,8 @@ AdventureWorks.DbReset.Console/
 ├── Snapshot/           # LocalSqlServerSnapshotProvider, BACKUP/RESTORE SQL
 ├── Migration/          # DbUpProcessRunner
 ├── Configuration/      # DbResetOptions, ConfigurationValidator, DbResetDefaults
-├── Safety/             # DualRoleSafetyValidator (Rules #1–#5), SqlSourceMarkerProbe
 ├── Resolution/         # RepoRootResolver, TargetResolver
 └── Libs/               # Autofac bootstrapper
 ```
+
+The safety rules (`DualRoleSafetyValidator`, Rules #1–#5) and `SqlSourceMarkerProbe` live in [`libs/dotnet/AdventureWorks.DatabaseSafety`](../../../libs/dotnet/AdventureWorks.DatabaseSafety).

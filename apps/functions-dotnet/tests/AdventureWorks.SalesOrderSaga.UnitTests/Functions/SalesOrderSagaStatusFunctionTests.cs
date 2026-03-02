@@ -12,7 +12,9 @@ using Moq;
 
 namespace AdventureWorks.SalesOrderSaga.UnitTests.Functions;
 
-/// <summary>Coverage for the saga status HTTP read, using minimal fake HTTP data types.</summary>
+/// <summary>
+/// Coverage for the saga status HTTP read, using minimal fake HTTP data types.
+/// </summary>
 public sealed class SalesOrderSagaStatusFunctionTests
 {
     private const int SalesOrderId = 71774;

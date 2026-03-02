@@ -7,7 +7,9 @@ using Moq;
 
 namespace AdventureWorks.SalesOrderSaga.UnitTests.Functions;
 
-/// <summary>Coverage for correlating payment-result messages to their saga instance.</summary>
+/// <summary>
+/// Coverage for correlating payment-result messages to their saga instance.
+/// </summary>
 public sealed class PaymentResultReceiverTests
 {
     private const int SalesOrderId = 71774;

@@ -5,7 +5,9 @@ using MediatR;
 
 namespace AdventureWorks.Application.Features.HumanResources.Queries;
 
-/// <summary>Handles <see cref="ReadEmployeesByDepartmentQuery"/> by returning a paginated list of active employees in a department.</summary>
+/// <summary>
+/// Handles <see cref="ReadEmployeesByDepartmentQuery"/> by returning a paginated list of active employees in a department.
+/// </summary>
 public sealed class ReadEmployeesByDepartmentQueryHandler(
     IMapper mapper,
     IDepartmentRepository departmentRepository)

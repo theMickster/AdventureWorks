@@ -1,8 +1,7 @@
-using AdventureWorks.DbReset.Console.Safety;
 using FluentAssertions;
 using Xunit;
 
-namespace AdventureWorks.DbReset.Console.Tests.Safety;
+namespace AdventureWorks.DatabaseSafety.Tests;
 
 public sealed class SafetyOutcomeTests
 {

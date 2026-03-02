@@ -6,10 +6,14 @@ namespace AdventureWorks.Models.Features.Sales;
 /// </summary>
 public sealed class CustomerDetailModel
 {
-    /// <summary>The customer's unique identifier.</summary>
+    /// <summary>
+    /// The customer's unique identifier.
+    /// </summary>
     public int CustomerId { get; set; }
 
-    /// <summary>Store name (store customers) or contact person's full name (individual customers).</summary>
+    /// <summary>
+    /// Store name (store customers) or contact person's full name (individual customers).
+    /// </summary>
     public string DisplayName { get; set; } = string.Empty;
 
     /// <summary>
@@ -19,13 +23,19 @@ public sealed class CustomerDetailModel
     /// </summary>
     public int LtvRank { get; set; }
 
-    /// <summary>Total number of customers ranked — the denominator for <see cref="LtvRank"/>.</summary>
+    /// <summary>
+    /// Total number of customers ranked — the denominator for <see cref="LtvRank"/>.
+    /// </summary>
     public int TotalCustomerCount { get; set; }
 
-    /// <summary>Sum of every order the customer has placed. Zero when the customer has no orders.</summary>
+    /// <summary>
+    /// Sum of every order the customer has placed. Zero when the customer has no orders.
+    /// </summary>
     public decimal TotalSpend { get; set; }
 
-    /// <summary>Total number of orders placed by this customer.</summary>
+    /// <summary>
+    /// Total number of orders placed by this customer.
+    /// </summary>
     public int OrderCount { get; set; }
 
     /// <summary>
@@ -45,18 +55,28 @@ public sealed class CustomerDetailModel
     /// </summary>
     public bool IsInactive { get; set; }
 
-    /// <summary>Either <c>"Store"</c> or <c>"Individual"</c>.</summary>
+    /// <summary>
+    /// Either <c>"Store"</c> or <c>"Individual"</c>.
+    /// </summary>
     public string CustomerType { get; set; } = string.Empty;
 
-    /// <summary>The customer's store id, or <c>null</c> for an individual customer.</summary>
+    /// <summary>
+    /// The customer's store id, or <c>null</c> for an individual customer.
+    /// </summary>
     public int? StoreId { get; set; }
 
-    /// <summary>The customer's store name, or <c>null</c> for an individual customer.</summary>
+    /// <summary>
+    /// The customer's store name, or <c>null</c> for an individual customer.
+    /// </summary>
     public string? StoreName { get; set; }
 
-    /// <summary>The customer's first name, or <c>null</c> for a store customer.</summary>
+    /// <summary>
+    /// The customer's first name, or <c>null</c> for a store customer.
+    /// </summary>
     public string? FirstName { get; set; }
 
-    /// <summary>The customer's last name, or <c>null</c> for a store customer.</summary>
+    /// <summary>
+    /// The customer's last name, or <c>null</c> for a store customer.
+    /// </summary>
     public string? LastName { get; set; }
 }

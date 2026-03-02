@@ -5,17 +5,25 @@ using Microsoft.Extensions.Configuration;
 
 namespace AdventureWorks.SalesOrderSaga.Infrastructure;
 
-/// <summary>Publishes terminal saga events to the configured sales-order topic.</summary>
+/// <summary>
+/// Publishes terminal saga events to the configured sales-order topic.
+/// </summary>
 public interface ISalesOrderSagaEventPublisher
 {
-    /// <summary>Publishes a typed message with its event name in Service Bus Subject.</summary>
+    /// <summary>
+    /// Publishes a typed message with its event name in Service Bus Subject.
+    /// </summary>
     Task PublishAsync<T>(string eventName, string messageId, T payload, CancellationToken cancellationToken);
 
-    /// <summary>Publishes an outbox payload that is already serialized as JSON.</summary>
+    /// <summary>
+    /// Publishes an outbox payload that is already serialized as JSON.
+    /// </summary>
     Task PublishSerializedAsync(string eventName, string messageId, string payload, CancellationToken cancellationToken);
 }
 
-/// <summary>Service Bus implementation of <see cref="ISalesOrderSagaEventPublisher"/>.</summary>
+/// <summary>
+/// Service Bus implementation of <see cref="ISalesOrderSagaEventPublisher"/>.
+/// </summary>
 public sealed class SalesOrderSagaEventPublisher(ServiceBusClient client, IConfiguration configuration) : ISalesOrderSagaEventPublisher
 {
     public async Task PublishAsync<T>(string eventName, string messageId, T payload, CancellationToken cancellationToken)

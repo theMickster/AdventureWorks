@@ -1,8 +1,7 @@
-using AdventureWorks.DbReset.Console.Configuration;
 using FluentAssertions;
 using Xunit;
 
-namespace AdventureWorks.DbReset.Console.Tests.Configuration;
+namespace AdventureWorks.DatabaseSafety.Tests;
 
 public sealed class SourceMarkerOptionsTests
 {

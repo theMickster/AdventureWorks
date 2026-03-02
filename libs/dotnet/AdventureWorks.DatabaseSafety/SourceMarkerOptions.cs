@@ -1,13 +1,13 @@
-namespace AdventureWorks.DbReset.Console.Configuration;
+namespace AdventureWorks.DatabaseSafety;
 
 /// <summary>
 /// Identifies the SQL extended property that brands a database as a read-only source (snapshot
-/// origin). When the tool inspects a candidate target and finds this property set to the configured
+/// origin). When a tool inspects a candidate target and finds this property set to the configured
 /// <see cref="Value"/>, it refuses to write — Rule #5 of the dual-role safety check in
-/// <see cref="Safety.DualRoleSafetyValidator"/>.
+/// <see cref="DualRoleSafetyValidator"/>.
 /// </summary>
 /// <remarks>
-/// Defaults match the <c>appsettings.json</c> shipped with the tool (<c>dbreset.role</c> /
+/// Defaults match the <c>appsettings.json</c> shipped with DbReset (<c>dbreset.role</c> /
 /// <c>source</c>). Operators brand a source database by adding the extended property out-of-band:
 /// <code>EXEC sp_addextendedproperty @name = N'dbreset.role', @value = N'source';</code>
 /// </remarks>

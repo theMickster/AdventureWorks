@@ -33,7 +33,9 @@ internal sealed class TestAuthHandler(
     UrlEncoder encoder)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
-    /// <summary>The authentication scheme name registered in the test host's DI container.</summary>
+    /// <summary>
+    /// The authentication scheme name registered in the test host's DI container.
+    /// </summary>
     internal const string SchemeName = "Test";
 
     /// <summary>

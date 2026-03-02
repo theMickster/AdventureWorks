@@ -13,7 +13,9 @@ internal static class RegisterDomainEvents
     // Requests wait for the send, and the client's own retries can take minutes during an outage.
     private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(5);
 
-    /// <summary>Registers the domain event publisher, or a disabled one when no Service Bus is configured.</summary>
+    /// <summary>
+    /// Registers the domain event publisher, or a disabled one when no Service Bus is configured.
+    /// </summary>
     internal static WebApplicationBuilder AddDomainEventPublisher(this WebApplicationBuilder builder)
     {
         var client = CreateServiceBusClient(builder.Configuration);

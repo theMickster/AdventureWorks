@@ -9,6 +9,8 @@ namespace AdventureWorks.Application.Features.Production.Queries;
 /// </summary>
 public sealed class ReadProductQuery : IRequest<ProductDetailModel?>
 {
-    /// <summary>The unique product identifier.</summary>
+    /// <summary>
+    /// The unique product identifier.
+    /// </summary>
     public required int Id { get; set; }
 }

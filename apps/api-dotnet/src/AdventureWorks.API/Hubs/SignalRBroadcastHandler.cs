@@ -16,7 +16,9 @@ public sealed class SignalRBroadcastHandler(
     private readonly IHubContext<DashboardHub> _hubContext = hubContext ?? throw new ArgumentNullException(nameof(hubContext));
     private readonly ILogger<SignalRBroadcastHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
-    /// <summary>Broadcasts the notification to all Dashboard group subscribers; logs and swallows errors so a failed push never blocks the command pipeline.</summary>
+    /// <summary>
+    /// Broadcasts the notification to all Dashboard group subscribers; logs and swallows errors so a failed push never blocks the command pipeline.
+    /// </summary>
     public async Task Handle(EntityChangedNotification notification, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(notification);

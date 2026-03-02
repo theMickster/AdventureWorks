@@ -4,7 +4,9 @@ using FluentValidation;
 
 namespace AdventureWorks.Application.Features.HumanResources.Validators;
 
-/// <summary>Validates <see cref="EmployeeTransferModel"/> for department transfer requests.</summary>
+/// <summary>
+/// Validates <see cref="EmployeeTransferModel"/> for department transfer requests.
+/// </summary>
 public sealed class TransferEmployeeValidator : AbstractValidator<EmployeeTransferModel>
 {
     public static readonly string DepartmentIdInvalidMessage = "DepartmentId must be greater than 0.";

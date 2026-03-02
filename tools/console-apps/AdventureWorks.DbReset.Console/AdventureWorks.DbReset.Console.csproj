@@ -32,7 +32,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\libs\dotnet\AdventureWorks.Connections\AdventureWorks.Connections.csproj" />
+    <ProjectReference Include="..\..\..\libs\dotnet\AdventureWorks.DatabaseSafety\AdventureWorks.DatabaseSafety.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -10,7 +10,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AdventureWorks.SalesOrderSaga.Activities;
 
-/// <summary>Restores the exact inventory allocations made by a failed sales-order saga.</summary>
+/// <summary>
+/// Restores the exact inventory allocations made by a failed sales-order saga.
+/// </summary>
 public sealed class ReleaseStockActivityCore(SalesOrderSagaDbContext dbContext) : TaskActivity<ReleaseStockRequest, ReleaseStockResult>
 {
     public override async Task<ReleaseStockResult> RunAsync(TaskActivityContext context, ReleaseStockRequest? input)
@@ -76,7 +78,9 @@ public sealed class ReleaseStockActivityCore(SalesOrderSagaDbContext dbContext) 
     }
 }
 
-/// <summary>Functions adapter for <see cref="ReleaseStockActivityCore"/>.</summary>
+/// <summary>
+/// Functions adapter for <see cref="ReleaseStockActivityCore"/>.
+/// </summary>
 public sealed class ReleaseStockActivity(SalesOrderSagaDbContext dbContext)
 {
     [Function(nameof(ReleaseStockActivity))]

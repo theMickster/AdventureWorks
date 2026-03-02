@@ -4,7 +4,9 @@ using MediatR;
 
 namespace AdventureWorks.Application.Features.HumanResources.Queries;
 
-/// <summary>Handles <see cref="ReadDepartmentHeadcountQuery"/> by returning the active employee count for a single department.</summary>
+/// <summary>
+/// Handles <see cref="ReadDepartmentHeadcountQuery"/> by returning the active employee count for a single department.
+/// </summary>
 public sealed class ReadDepartmentHeadcountQueryHandler(
     IDepartmentRepository departmentRepository)
         : IRequestHandler<ReadDepartmentHeadcountQuery, DepartmentHeadcountModel>

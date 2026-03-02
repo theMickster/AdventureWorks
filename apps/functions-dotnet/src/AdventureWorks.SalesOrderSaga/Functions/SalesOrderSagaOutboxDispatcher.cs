@@ -6,7 +6,9 @@ using Microsoft.Extensions.Logging;
 
 namespace AdventureWorks.SalesOrderSaga.Functions;
 
-/// <summary>Retries delivery of terminal saga notifications without re-running a completed saga.</summary>
+/// <summary>
+/// Retries delivery of terminal saga notifications without re-running a completed saga.
+/// </summary>
 public sealed class SalesOrderSagaOutboxDispatcher(
     SalesOrderSagaDbContext dbContext,
     ISalesOrderSagaEventPublisher publisher,

@@ -1,28 +1,22 @@
-using AdventureWorks.DbReset.Console.Configuration;
-using AdventureWorks.DbReset.Console.Safety;
 using FluentAssertions;
 using Moq;
 using Xunit;
 
-namespace AdventureWorks.DbReset.Console.Tests.Safety;
+namespace AdventureWorks.DatabaseSafety.Tests;
 
 public sealed class DualRoleSafetyValidatorTests
 {
     private const string PermissivePattern = ".*";
     private const string TestTargetPattern = "^AdventureWorks_(E2E|Test)$";
 
-    private static DbResetOptions BuildOptions(
+    private static DatabaseSafetyOptions BuildOptions(
         string snapshotSource = "AdventureWorks",
-        string defaultTarget = "AdventureWorksE2E",
         string targetNamePattern = PermissivePattern)
     {
-        return new DbResetOptions
+        return new DatabaseSafetyOptions
         {
             SnapshotSource = snapshotSource,
-            DefaultTarget = defaultTarget,
-            BaselinePath = "baselines/AdventureWorks_baseline.bak",
             TargetNamePattern = targetNamePattern,
-            DbUpProjectPath = "database/dbup/AdventureWorks.DbUp",
             SourceMarker = new SourceMarkerOptions
             {
                 Property = "dbreset.role",
@@ -31,7 +25,7 @@ public sealed class DualRoleSafetyValidatorTests
         };
     }
 
-    private static DualRoleSafetyValidator BuildValidator(DbResetOptions options, bool markerReturns = false)
+    private static DualRoleSafetyValidator BuildValidator(DatabaseSafetyOptions options, bool markerReturns = false)
     {
         var probe = new Mock<ISourceMarkerProbe>();
         probe.Setup(p => p.HasMarker(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
@@ -42,7 +36,7 @@ public sealed class DualRoleSafetyValidatorTests
     [Fact]
     public void Validate_WhenSourceAndTargetUseSameKey_ReturnsRule1Failure()
     {
-        var options = BuildOptions(snapshotSource: "X", defaultTarget: "X");
+        var options = BuildOptions(snapshotSource: "X");
         var connectionStrings = new Dictionary<string, string?>
         {
             ["X"] = "Server=localhost;Database=AdventureWorks_E2E;Trusted_Connection=True;TrustServerCertificate=True;",
@@ -57,7 +51,7 @@ public sealed class DualRoleSafetyValidatorTests
     [Fact]
     public void Validate_WhenSourceAndTargetResolveToSameServerAndDatabase_ReturnsRule2Failure()
     {
-        var options = BuildOptions(snapshotSource: "A", defaultTarget: "B");
+        var options = BuildOptions(snapshotSource: "A");
         var connectionStrings = new Dictionary<string, string?>
         {
             ["A"] = "Server=localhost;Database=AW;Trusted_Connection=True;TrustServerCertificate=True;",
@@ -73,7 +67,7 @@ public sealed class DualRoleSafetyValidatorTests
     [Fact]
     public void Validate_WhenTargetKeyMissingFromConnectionStrings_ReturnsRule3Failure()
     {
-        var options = BuildOptions(snapshotSource: "AdventureWorks", defaultTarget: "NotInDict");
+        var options = BuildOptions(snapshotSource: "AdventureWorks");
         var connectionStrings = new Dictionary<string, string?>
         {
             ["AdventureWorks"] = "Server=localhost;Database=AdventureWorks;Trusted_Connection=True;TrustServerCertificate=True;",
@@ -89,7 +83,7 @@ public sealed class DualRoleSafetyValidatorTests
     public void Validate_WhenSourceKeyMissingFromConnectionStrings_ReturnsRule3SourceFailure()
     {
         // Target is present, source key is not. Must surface the distinct source-missing rule label.
-        var options = BuildOptions(snapshotSource: "MissingSource", defaultTarget: "AdventureWorksE2E");
+        var options = BuildOptions(snapshotSource: "MissingSource");
         var connectionStrings = new Dictionary<string, string?>
         {
             ["AdventureWorksE2E"] = "Server=otherhost;Database=AdventureWorks_E2E;Trusted_Connection=True;TrustServerCertificate=True;",
@@ -107,7 +101,6 @@ public sealed class DualRoleSafetyValidatorTests
     {
         var options = BuildOptions(
             snapshotSource: "AdventureWorks",
-            defaultTarget: "AdventureWorksProd",
             targetNamePattern: TestTargetPattern);
         var connectionStrings = new Dictionary<string, string?>
         {
@@ -126,7 +119,6 @@ public sealed class DualRoleSafetyValidatorTests
     {
         var options = BuildOptions(
             snapshotSource: "AdventureWorks",
-            defaultTarget: "AdventureWorksE2E",
             targetNamePattern: TestTargetPattern);
         var connectionStrings = new Dictionary<string, string?>
         {
@@ -146,7 +138,6 @@ public sealed class DualRoleSafetyValidatorTests
     {
         var options = BuildOptions(
             snapshotSource: "AdventureWorks",
-            defaultTarget: "AdventureWorksE2E",
             targetNamePattern: TestTargetPattern);
         var connectionStrings = new Dictionary<string, string?>
         {

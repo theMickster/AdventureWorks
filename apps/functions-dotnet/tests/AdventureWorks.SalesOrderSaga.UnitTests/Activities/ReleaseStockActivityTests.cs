@@ -10,7 +10,9 @@ using Moq;
 
 namespace AdventureWorks.SalesOrderSaga.UnitTests.Activities;
 
-/// <summary>Regression coverage for exact, replay-safe inventory compensation.</summary>
+/// <summary>
+/// Regression coverage for exact, replay-safe inventory compensation.
+/// </summary>
 public sealed class ReleaseStockActivityTests
 {
     [Fact]

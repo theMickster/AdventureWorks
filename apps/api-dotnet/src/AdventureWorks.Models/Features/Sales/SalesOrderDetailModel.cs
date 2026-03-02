@@ -5,19 +5,29 @@ namespace AdventureWorks.Models.Features.Sales;
 /// </summary>
 public sealed class SalesOrderDetailModel
 {
-    /// <summary>The unique identifier for the sales order.</summary>
+    /// <summary>
+    /// The unique identifier for the sales order.
+    /// </summary>
     public int SalesOrderId { get; set; }
 
-    /// <summary>The sales order number (e.g., "SO43659").</summary>
+    /// <summary>
+    /// The sales order number (e.g., "SO43659").
+    /// </summary>
     public required string SalesOrderNumber { get; set; }
 
-    /// <summary>The order date.</summary>
+    /// <summary>
+    /// The order date.
+    /// </summary>
     public DateTime OrderDate { get; set; }
 
-    /// <summary>The order due date.</summary>
+    /// <summary>
+    /// The order due date.
+    /// </summary>
     public DateTime DueDate { get; set; }
 
-    /// <summary>The shipment date, if the order has shipped.</summary>
+    /// <summary>
+    /// The shipment date, if the order has shipped.
+    /// </summary>
     public DateTime? ShipDate { get; set; }
 
     /// <summary>
@@ -25,28 +35,44 @@ public sealed class SalesOrderDetailModel
     /// </summary>
     public byte Status { get; set; }
 
-    /// <summary>The human-readable status description.</summary>
+    /// <summary>
+    /// The human-readable status description.
+    /// </summary>
     public string StatusDescription { get; set; } = string.Empty;
 
-    /// <summary>The order subtotal before tax and freight.</summary>
+    /// <summary>
+    /// The order subtotal before tax and freight.
+    /// </summary>
     public decimal SubTotal { get; set; }
 
-    /// <summary>The tax amount.</summary>
+    /// <summary>
+    /// The tax amount.
+    /// </summary>
     public decimal TaxAmt { get; set; }
 
-    /// <summary>The freight amount.</summary>
+    /// <summary>
+    /// The freight amount.
+    /// </summary>
     public decimal Freight { get; set; }
 
-    /// <summary>The total amount due (SubTotal + TaxAmt + Freight).</summary>
+    /// <summary>
+    /// The total amount due (SubTotal + TaxAmt + Freight).
+    /// </summary>
     public decimal TotalDue { get; set; }
 
-    /// <summary>The purchase order number provided by the customer, if any.</summary>
+    /// <summary>
+    /// The purchase order number provided by the customer, if any.
+    /// </summary>
     public string? PurchaseOrderNumber { get; set; }
 
-    /// <summary>The sales person identifier, or null if unassigned.</summary>
+    /// <summary>
+    /// The sales person identifier, or null if unassigned.
+    /// </summary>
     public int? SalesPersonId { get; set; }
 
-    /// <summary>The sales person full name (FirstName LastName), or null if unassigned.</summary>
+    /// <summary>
+    /// The sales person full name (FirstName LastName), or null if unassigned.
+    /// </summary>
     public string? SalesPersonName { get; set; }
 
     /// <summary>
@@ -55,18 +81,28 @@ public sealed class SalesOrderDetailModel
     /// </summary>
     public string CustomerName { get; set; } = string.Empty;
 
-    /// <summary>The customer identifier, or zero when the customer is unavailable.</summary>
+    /// <summary>
+    /// The customer identifier, or zero when the customer is unavailable.
+    /// </summary>
     public int CustomerId { get; set; }
 
-    /// <summary>The name of the sales territory, or null if unassigned.</summary>
+    /// <summary>
+    /// The name of the sales territory, or null if unassigned.
+    /// </summary>
     public string? TerritoryName { get; set; }
 
-    /// <summary>The bill-to address.</summary>
+    /// <summary>
+    /// The bill-to address.
+    /// </summary>
     public required SalesOrderAddressModel BillToAddress { get; set; }
 
-    /// <summary>The ship-to address.</summary>
+    /// <summary>
+    /// The ship-to address.
+    /// </summary>
     public required SalesOrderAddressModel ShipToAddress { get; set; }
 
-    /// <summary>The individual line items on this order.</summary>
+    /// <summary>
+    /// The individual line items on this order.
+    /// </summary>
     public List<SalesOrderLineItemModel> LineItems { get; set; } = [];
 }

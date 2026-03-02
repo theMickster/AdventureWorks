@@ -1,7 +1,6 @@
-using AdventureWorks.DbReset.Console.Snapshot.Internal;
 using Microsoft.Data.SqlClient;
 
-namespace AdventureWorks.DbReset.Console.Safety;
+namespace AdventureWorks.DatabaseSafety;
 
 /// <summary>
 /// Real (non-stub) implementation of <see cref="ISourceMarkerProbe"/>. Reads
@@ -12,7 +11,7 @@ namespace AdventureWorks.DbReset.Console.Safety;
 /// <para>
 /// <b>Sync-over-async:</b> the surrounding <see cref="DualRoleSafetyValidator.Validate"/> is
 /// synchronous, so this method bridges via <c>.GetAwaiter().GetResult()</c>. This is the only
-/// approved sync-over-async crossing in the project; deadlock risk is nil because (a) the
+/// approved sync-over-async crossing in the library; deadlock risk is nil because (a) the
 /// validator runs once at process startup, before any verb work, and (b) the console host has
 /// no <see cref="SynchronizationContext"/>. A future refactor will flip
 /// <see cref="ISourceMarkerProbe.HasMarker"/> async and remove this bridge.
@@ -26,15 +25,20 @@ namespace AdventureWorks.DbReset.Console.Safety;
 /// failures (network, permissions, timeouts).
 /// </para>
 /// </remarks>
-internal sealed class SqlSourceMarkerProbe : ISourceMarkerProbe
+public sealed class SqlSourceMarkerProbe : ISourceMarkerProbe
 {
     private const int CommandTimeoutSeconds = 30;
-    private readonly ISqlScriptExecutor _executor;
+    private readonly ISqlScalarReader _reader;
 
-    public SqlSourceMarkerProbe(ISqlScriptExecutor executor)
+    public SqlSourceMarkerProbe()
+        : this(new SqlScalarReader())
     {
-        ArgumentNullException.ThrowIfNull(executor);
-        _executor = executor;
+    }
+
+    internal SqlSourceMarkerProbe(ISqlScalarReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        _reader = reader;
     }
 
     public bool HasMarker(string connectionString, string property, string value)
@@ -60,7 +64,7 @@ internal sealed class SqlSourceMarkerProbe : ISourceMarkerProbe
         object? scalar;
         try
         {
-            scalar = _executor
+            scalar = _reader
                 .ScalarAsync(connectionString, sql, parameters, CommandTimeoutSeconds, CancellationToken.None)
                 .GetAwaiter()
                 .GetResult();

@@ -3,7 +3,9 @@ using System.Text.Json;
 
 namespace AdventureWorks.API.Messaging;
 
-/// <summary>Service Bus implementation of <see cref="IDomainEventPublisher"/>.</summary>
+/// <summary>
+/// Service Bus implementation of <see cref="IDomainEventPublisher"/>.
+/// </summary>
 /// <param name="client">The shared Service Bus client.</param>
 /// <param name="topicsByEventType">The topic name for each event type.</param>
 /// <param name="sendTimeout">How long a caller waits for a send.</param>

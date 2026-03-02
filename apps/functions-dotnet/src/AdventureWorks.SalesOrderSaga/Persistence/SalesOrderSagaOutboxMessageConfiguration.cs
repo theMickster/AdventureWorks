@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AdventureWorks.SalesOrderSaga.Persistence;
 
-/// <summary>Maps the transactional outbox used for terminal saga event delivery.</summary>
+/// <summary>
+/// Maps the transactional outbox used for terminal saga event delivery.
+/// </summary>
 public sealed class SalesOrderSagaOutboxMessageConfiguration : IEntityTypeConfiguration<SalesOrderSagaOutboxMessage>
 {
     public void Configure(EntityTypeBuilder<SalesOrderSagaOutboxMessage> builder)

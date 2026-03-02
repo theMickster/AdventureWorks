@@ -1,3 +1,4 @@
+using AdventureWorks.DatabaseSafety;
 using AdventureWorks.DbReset.Console.Configuration;
 using AdventureWorks.DbReset.Console.Snapshot;
 using AdventureWorks.DbReset.Console.Verbs.Handlers;

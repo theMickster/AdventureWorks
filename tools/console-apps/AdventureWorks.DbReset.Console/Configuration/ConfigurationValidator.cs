@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AdventureWorks.DatabaseSafety;
 
 namespace AdventureWorks.DbReset.Console.Configuration;
 
@@ -9,16 +10,24 @@ namespace AdventureWorks.DbReset.Console.Configuration;
 /// </summary>
 internal sealed class ConfigurationValidationResult
 {
-    /// <summary><c>true</c> when configuration is well-formed; <c>false</c> on the first detected problem.</summary>
+    /// <summary>
+    /// <c>true</c> when configuration is well-formed; <c>false</c> on the first detected problem.
+    /// </summary>
     public bool Ok { get; init; }
 
-    /// <summary>Operator-facing description of the first failure. Null on success.</summary>
+    /// <summary>
+    /// Operator-facing description of the first failure. Null on success.
+    /// </summary>
     public string? Reason { get; init; }
 
-    /// <summary>Convenience factory for the success case.</summary>
+    /// <summary>
+    /// Convenience factory for the success case.
+    /// </summary>
     public static ConfigurationValidationResult Success() => new() { Ok = true };
 
-    /// <summary>Convenience factory for a failure with <paramref name="reason"/>.</summary>
+    /// <summary>
+    /// Convenience factory for a failure with <paramref name="reason"/>.
+    /// </summary>
     public static ConfigurationValidationResult Fail(string reason) => new() { Ok = false, Reason = reason };
 }
 
@@ -29,7 +38,7 @@ internal sealed class ConfigurationValidationResult
 /// compiles as a regex.
 /// </summary>
 /// <remarks>
-/// Distinct from <see cref="Safety.DualRoleSafetyValidator"/>: this validator is concerned with
+/// Distinct from <see cref="DualRoleSafetyValidator"/>: this validator is concerned with
 /// "is the config usable at all", while the safety validator is concerned with "is it safe to
 /// write to the resolved target". Failures here map to <see cref="DbResetDefaults.ExitConfigInvalid"/>.
 /// </remarks>

@@ -60,6 +60,7 @@ All commands run from `tools/console-apps/`:
 
 ```bash
 dotnet test AdventureWorks.DbReset.Console.Tests
+dotnet test ../../libs/dotnet/AdventureWorks.DatabaseSafety.Tests
 ```
 
 ---

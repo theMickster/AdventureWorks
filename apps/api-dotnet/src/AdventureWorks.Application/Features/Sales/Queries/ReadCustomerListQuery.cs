@@ -9,6 +9,8 @@ namespace AdventureWorks.Application.Features.Sales.Queries;
 /// </summary>
 public sealed class ReadCustomerListQuery : IRequest<CustomerSearchResultModel>
 {
-    /// <summary>Paging and search parameters.</summary>
+    /// <summary>
+    /// Paging and search parameters.
+    /// </summary>
     public required CustomerParameter Parameters { get; init; }
 }

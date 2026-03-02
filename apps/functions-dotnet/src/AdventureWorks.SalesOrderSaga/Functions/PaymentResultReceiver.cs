@@ -7,7 +7,9 @@ using Microsoft.DurableTask.Client;
 
 namespace AdventureWorks.SalesOrderSaga.Functions;
 
-/// <summary>Correlates payment-result topic messages with the deterministic durable saga instance.</summary>
+/// <summary>
+/// Correlates payment-result topic messages with the deterministic durable saga instance.
+/// </summary>
 public static class PaymentResultReceiver
 {
     [Function(nameof(PaymentResultReceiver))]

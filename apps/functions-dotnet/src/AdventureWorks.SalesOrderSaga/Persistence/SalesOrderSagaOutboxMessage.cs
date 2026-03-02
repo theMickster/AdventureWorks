@@ -1,6 +1,8 @@
 namespace AdventureWorks.SalesOrderSaga.Persistence;
 
-/// <summary>A durable terminal-event record awaiting independent Service Bus delivery.</summary>
+/// <summary>
+/// A durable terminal-event record awaiting independent Service Bus delivery.
+/// </summary>
 public sealed class SalesOrderSagaOutboxMessage
 {
     public string MessageId { get; set; } = string.Empty;

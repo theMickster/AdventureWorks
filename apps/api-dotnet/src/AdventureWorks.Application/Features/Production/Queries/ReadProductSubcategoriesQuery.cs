@@ -8,6 +8,8 @@ namespace AdventureWorks.Application.Features.Production.Queries;
 /// </summary>
 public sealed class ReadProductSubcategoriesQuery : IRequest<List<ProductSubcategoryModel>>
 {
-    /// <summary>When provided, limits results to subcategories belonging to this category ID.</summary>
+    /// <summary>
+    /// When provided, limits results to subcategories belonging to this category ID.
+    /// </summary>
     public int? CategoryId { get; set; }
 }

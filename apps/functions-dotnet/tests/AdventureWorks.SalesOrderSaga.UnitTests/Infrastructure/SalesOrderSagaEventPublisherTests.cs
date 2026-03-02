@@ -5,7 +5,9 @@ using Moq;
 
 namespace AdventureWorks.SalesOrderSaga.UnitTests.Infrastructure;
 
-/// <summary>Coverage for topic selection and Service Bus message shape.</summary>
+/// <summary>
+/// Coverage for topic selection and Service Bus message shape.
+/// </summary>
 public sealed class SalesOrderSagaEventPublisherTests
 {
     private const string Topic = "sales-order-events";

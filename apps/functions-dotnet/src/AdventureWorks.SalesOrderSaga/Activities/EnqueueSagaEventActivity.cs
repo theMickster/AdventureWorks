@@ -5,7 +5,9 @@ using Microsoft.DurableTask;
 
 namespace AdventureWorks.SalesOrderSaga.Activities;
 
-/// <summary>Durably records a typed saga event for independent outbox delivery.</summary>
+/// <summary>
+/// Durably records a typed saga event for independent outbox delivery.
+/// </summary>
 public sealed class EnqueueSagaEventActivityCore(SalesOrderSagaDbContext dbContext) : TaskActivity<SagaEventPublication, bool>
 {
     public override async Task<bool> RunAsync(TaskActivityContext context, SagaEventPublication? input)
@@ -29,7 +31,9 @@ public sealed class EnqueueSagaEventActivityCore(SalesOrderSagaDbContext dbConte
     }
 }
 
-/// <summary>Functions adapter for <see cref="EnqueueSagaEventActivityCore"/>.</summary>
+/// <summary>
+/// Functions adapter for <see cref="EnqueueSagaEventActivityCore"/>.
+/// </summary>
 public sealed class EnqueueSagaEventActivity(SalesOrderSagaDbContext dbContext)
 {
     [Function(nameof(EnqueueSagaEventActivity))]

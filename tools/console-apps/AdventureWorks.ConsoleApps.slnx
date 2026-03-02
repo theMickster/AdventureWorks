@@ -12,4 +12,6 @@
     <Project Path="../../apps/api-dotnet/src/AdventureWorks.Infrastructure.Persistence/AdventureWorks.Infrastructure.Persistence.csproj" />
   </Folder>
   <Project Path="../../libs/dotnet/AdventureWorks.Connections/AdventureWorks.Connections.csproj" />
+  <Project Path="../../libs/dotnet/AdventureWorks.DatabaseSafety/AdventureWorks.DatabaseSafety.csproj" />
+  <Project Path="../../libs/dotnet/AdventureWorks.DatabaseSafety.Tests/AdventureWorks.DatabaseSafety.Tests.csproj" />
 </Solution>

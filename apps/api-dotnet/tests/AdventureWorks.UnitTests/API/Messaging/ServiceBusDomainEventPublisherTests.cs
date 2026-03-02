@@ -3,7 +3,9 @@ using Azure.Messaging.ServiceBus;
 
 namespace AdventureWorks.UnitTests.API.Messaging;
 
-/// <summary>The expected JSON is the contract in <c>libs/typescript/event-contracts/index.d.ts</c>.</summary>
+/// <summary>
+/// The expected JSON is the contract in <c>libs/typescript/event-contracts/index.d.ts</c>.
+/// </summary>
 public sealed class ServiceBusDomainEventPublisherTests
 {
     private const string HiredTopic = "employee-hired";

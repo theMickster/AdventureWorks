@@ -20,7 +20,9 @@ namespace AdventureWorks.IntegrationTests.Setup;
 [ExcludeFromCodeCoverage]
 public abstract class IntegrationTestBase
 {
-    /// <summary>The shared test host factory for the current collection run.</summary>
+    /// <summary>
+    /// The shared test host factory for the current collection run.
+    /// </summary>
     protected readonly CustomWebApplicationFactory Factory;
 
     /// <summary>

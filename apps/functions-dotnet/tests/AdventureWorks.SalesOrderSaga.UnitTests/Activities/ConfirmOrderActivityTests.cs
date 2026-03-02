@@ -13,7 +13,9 @@ using Moq;
 
 namespace AdventureWorks.SalesOrderSaga.UnitTests.Activities;
 
-/// <summary>Coverage for order approval and its transactional outbox record.</summary>
+/// <summary>
+/// Coverage for order approval and its transactional outbox record.
+/// </summary>
 public sealed class ConfirmOrderActivityTests
 {
     private const int SalesOrderId = 71774;

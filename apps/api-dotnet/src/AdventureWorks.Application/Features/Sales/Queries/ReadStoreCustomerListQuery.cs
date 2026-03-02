@@ -11,9 +11,13 @@ namespace AdventureWorks.Application.Features.Sales.Queries;
 /// </summary>
 public sealed class ReadStoreCustomerListQuery : IRequest<StoreCustomerSearchResultModel?>
 {
-    /// <summary>The store's business entity identifier.</summary>
+    /// <summary>
+    /// The store's business entity identifier.
+    /// </summary>
     public required int StoreId { get; init; }
 
-    /// <summary>Paging, sort column, and sort order parameters.</summary>
+    /// <summary>
+    /// Paging, sort column, and sort order parameters.
+    /// </summary>
     public required StoreCustomerParameter Parameters { get; init; }
 }

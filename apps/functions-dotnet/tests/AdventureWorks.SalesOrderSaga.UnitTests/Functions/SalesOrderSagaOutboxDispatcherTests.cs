@@ -8,7 +8,9 @@ using Moq;
 
 namespace AdventureWorks.SalesOrderSaga.UnitTests.Functions;
 
-/// <summary>Coverage for outbox delivery, retry bookkeeping and failure isolation.</summary>
+/// <summary>
+/// Coverage for outbox delivery, retry bookkeeping and failure isolation.
+/// </summary>
 public sealed class SalesOrderSagaOutboxDispatcherTests
 {
     [Fact]

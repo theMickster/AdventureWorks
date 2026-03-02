@@ -9,7 +9,9 @@ using Microsoft.Extensions.Logging;
 
 namespace AdventureWorks.Application.Features.HumanResources.Commands;
 
-/// <summary>Handles <see cref="RecordEmployeePayChangeCommand"/> by inserting a new pay history record.</summary>
+/// <summary>
+/// Handles <see cref="RecordEmployeePayChangeCommand"/> by inserting a new pay history record.
+/// </summary>
 public sealed class RecordEmployeePayChangeCommandHandler(
     IEmployeeRepository employeeRepository,
     IValidator<EmployeePayChangeCreateModel> validator,

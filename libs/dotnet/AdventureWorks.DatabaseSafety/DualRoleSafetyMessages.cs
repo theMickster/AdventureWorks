@@ -1,4 +1,4 @@
-namespace AdventureWorks.DbReset.Console.Safety;
+namespace AdventureWorks.DatabaseSafety;
 
 /// <summary>
 /// Stable rule keys and reason-format strings used by <see cref="DualRoleSafetyValidator"/>.

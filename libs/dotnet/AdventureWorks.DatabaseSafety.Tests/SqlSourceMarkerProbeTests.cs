@@ -1,23 +1,20 @@
-using AdventureWorks.DbReset.Console.Safety;
-using AdventureWorks.DbReset.Console.Snapshot.Internal;
-using AdventureWorks.DbReset.Console.Tests.Verbs.Handlers;
 using FluentAssertions;
 using Microsoft.Data.SqlClient;
 using Moq;
 using Xunit;
 
-namespace AdventureWorks.DbReset.Console.Tests.Safety;
+namespace AdventureWorks.DatabaseSafety.Tests;
 
 public sealed class SqlSourceMarkerProbeTests
 {
     private const string TargetCs = "Server=localhost;Database=AdventureWorks_E2E;Trusted_Connection=True;TrustServerCertificate=True;";
 
-    private static SqlSourceMarkerProbe BuildProbe(Mock<ISqlScriptExecutor> executor) => new(executor.Object);
+    private static SqlSourceMarkerProbe BuildProbe(Mock<ISqlScalarReader> executor) => new(executor.Object);
 
     [Fact]
     public void HasMarker_ScalarReturnsOne_ReturnsTrue()
     {
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
+        var executor = new Mock<ISqlScalarReader>(MockBehavior.Strict);
         executor
             .Setup(e => e.ScalarAsync(
                 TargetCs,
@@ -37,7 +34,7 @@ public sealed class SqlSourceMarkerProbeTests
     [Fact]
     public void HasMarker_ScalarReturnsNull_ReturnsFalse()
     {
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
+        var executor = new Mock<ISqlScalarReader>(MockBehavior.Strict);
         executor
             .Setup(e => e.ScalarAsync(
                 It.IsAny<string>(),
@@ -55,7 +52,7 @@ public sealed class SqlSourceMarkerProbeTests
     [Fact]
     public void HasMarker_ScalarReturnsDBNull_ReturnsFalse()
     {
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
+        var executor = new Mock<ISqlScalarReader>(MockBehavior.Strict);
         executor
             .Setup(e => e.ScalarAsync(
                 It.IsAny<string>(),
@@ -76,7 +73,7 @@ public sealed class SqlSourceMarkerProbeTests
         // Note: SqlException has no public constructor. The fail-closed semantics — never swallow,
         // always propagate — are verified here with a sentinel exception. End-to-end SqlException
         // coverage lands in the integration tests under #927/#928.
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
+        var executor = new Mock<ISqlScalarReader>(MockBehavior.Strict);
         executor
             .Setup(e => e.ScalarAsync(
                 It.IsAny<string>(),
@@ -97,7 +94,7 @@ public sealed class SqlSourceMarkerProbeTests
     public void HasMarker_IssuedSqlContainsParameterizedLookups()
     {
         string? capturedSql = null;
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
+        var executor = new Mock<ISqlScalarReader>(MockBehavior.Strict);
         executor
             .Setup(e => e.ScalarAsync(
                 It.IsAny<string>(),
@@ -122,7 +119,7 @@ public sealed class SqlSourceMarkerProbeTests
     public void HasMarker_PassesPropertyAndValueAsParameters()
     {
         IReadOnlyList<SqlParameter>? capturedParams = null;
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
+        var executor = new Mock<ISqlScalarReader>(MockBehavior.Strict);
         executor
             .Setup(e => e.ScalarAsync(
                 It.IsAny<string>(),
@@ -156,7 +153,7 @@ public sealed class SqlSourceMarkerProbeTests
     [InlineData("cs", "p", "   ")]
     public void HasMarker_NullOrWhiteSpaceArguments_Throw(string? cs, string? property, string? value)
     {
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
+        var executor = new Mock<ISqlScalarReader>(MockBehavior.Strict);
         var probe = BuildProbe(executor);
 
         Action act = () => probe.HasMarker(cs!, property!, value!);
@@ -173,7 +170,7 @@ public sealed class SqlSourceMarkerProbeTests
         // Without this clause the probe could match a column-level or schema-level extended
         // property with the same name — defeating Rule #5.
         string? capturedSql = null;
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
+        var executor = new Mock<ISqlScalarReader>(MockBehavior.Strict);
         executor
             .Setup(e => e.ScalarAsync(
                 It.IsAny<string>(),
@@ -200,7 +197,7 @@ public sealed class SqlSourceMarkerProbeTests
     {
         // Defensive: the catch (if any) must NOT swallow a non-SqlException. Fail-closed semantics
         // mean the validator gets the error, not a silent "no marker" answer.
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
+        var executor = new Mock<ISqlScalarReader>(MockBehavior.Strict);
         executor
             .Setup(e => e.ScalarAsync(
                 It.IsAny<string>(),
@@ -223,7 +220,7 @@ public sealed class SqlSourceMarkerProbeTests
         // SQL error 4060 = "Cannot open database requested by the login." This is the first-run
         // scenario: the target DB has never been created on this instance. A non-existent DB
         // cannot carry the source marker, so HasMarker returns false and lets restore proceed.
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
+        var executor = new Mock<ISqlScalarReader>(MockBehavior.Strict);
         executor
             .Setup(e => e.ScalarAsync(
                 It.IsAny<string>(),
@@ -248,7 +245,7 @@ public sealed class SqlSourceMarkerProbeTests
     {
         // Non-4060 SqlExceptions must still propagate — fail-closed semantics. We must not
         // silently return false for auth failures or network errors.
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
+        var executor = new Mock<ISqlScalarReader>(MockBehavior.Strict);
         executor
             .Setup(e => e.ScalarAsync(
                 It.IsAny<string>(),

@@ -8,14 +8,15 @@ For the current project description, tech stack, and project structure, read the
 
 Each application has its own CLAUDE.md with technology-specific instructions. Read it before working in that directory.
 
-| Working on                     | Triggers                                                                                                                                                                        | Load                                      |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| **.NET REST API**              | Adding an endpoint, writing a controller, MediatR command/query handler, FluentValidation validator, AutoMapper profile, EF Core repository, anything Clean Architecture / CQRS | `apps/api-dotnet/.claude/CLAUDE.md`       |
-| **Angular Web**                | Building a component, generating an Nx library, wiring an NgRx SignalStore, MSAL / Entra auth, Tailwind / DaisyUI / Alpine Circuit styling, anything signals-based              | `apps/angular-web/.claude/CLAUDE.md`      |
-| **Database Migrations**        | Schema change, new migration, creating or updating a stored procedure, making DDL/DML idempotent, ordering DbUp scripts                                                         | `database/dbup/.claude/CLAUDE.md`         |
-| **Sales Order Saga Functions** | Service Bus trigger, Durable Functions orchestrator/activity, the local NuGet feed for Domain/Application, Azurite/Service Bus emulator local dev                               | `apps/functions-dotnet/.claude/CLAUDE.md` |
-| **BOM Cost Functions (Rust)**  | Rust custom handler, tiberius/bb8 SQL access, BOM cost explosion, Redis result cache, Cosmos DB writer, `bom-batch-requests` Service Bus trigger, cargo fmt/clippy/test         | `apps/functions-rust/.claude/CLAUDE.md`   |
-| **Notification Hub (TS)**      | TypeScript Functions, Service Bus topic triggers, Azure SignalR output, `@adventureworks/event-contracts` payload types, Application Insights telemetry                         | `apps/functions-node/.claude/CLAUDE.md`   |
+| Working on                     | Triggers                                                                                                                                                                        | Load                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **.NET REST API**              | Adding an endpoint, writing a controller, MediatR command/query handler, FluentValidation validator, AutoMapper profile, EF Core repository, anything Clean Architecture / CQRS | `apps/api-dotnet/.claude/CLAUDE.md`                           |
+| **Angular Web**                | Building a component, generating an Nx library, wiring an NgRx SignalStore, MSAL / Entra auth, Tailwind / DaisyUI / Alpine Circuit styling, anything signals-based              | `apps/angular-web/.claude/CLAUDE.md`                          |
+| **Database Migrations**        | Schema change, new migration, creating or updating a stored procedure, making DDL/DML idempotent, ordering DbUp scripts                                                         | `database/dbup/.claude/CLAUDE.md`                             |
+| **Database Safety Library**    | Target safety rules, rule keys, `DualRoleSafetyValidator`, source marker probe, anything that decides whether a tool may write to a database                                    | `libs/dotnet/AdventureWorks.DatabaseSafety/.claude/CLAUDE.md` |
+| **Sales Order Saga Functions** | Service Bus trigger, Durable Functions orchestrator/activity, the local NuGet feed for Domain/Application, Azurite/Service Bus emulator local dev                               | `apps/functions-dotnet/.claude/CLAUDE.md`                     |
+| **BOM Cost Functions (Rust)**  | Rust custom handler, tiberius/bb8 SQL access, BOM cost explosion, Redis result cache, Cosmos DB writer, `bom-batch-requests` Service Bus trigger, cargo fmt/clippy/test         | `apps/functions-rust/.claude/CLAUDE.md`                       |
+| **Notification Hub (TS)**      | TypeScript Functions, Service Bus topic triggers, Azure SignalR output, `@adventureworks/event-contracts` payload types, Application Insights telemetry                         | `apps/functions-node/.claude/CLAUDE.md`                       |
 
 Path-scoped rules live in `.claude/rules/`. Each file declares `paths:` globs in its frontmatter and loads automatically when a matching file is read or edited. `libs/dotnet/AdventureWorks.Connections` is a shared .NET library consumed by the API, the Functions app, DbUp, and the console tools. `libs/typescript/event-contracts` holds the event payload types shared by `apps/functions-node` and Angular.
 
@@ -75,6 +76,7 @@ Path-scoped rules live in `.claude/rules/`. Each file declares `paths:` globs in
 - ❌ Empty catch blocks that swallow exceptions
 - ❌ Magic numbers/strings without explanation
 - ❌ Circular dependencies between projects
+- ❌ Single-line XML summary comments (`/// <summary>Text.</summary>`). The opening tag, the text and the closing tag each go on their own `///` line, with no exceptions
 - ❌ Braceless `if` statements — every `if`/`else` body must use `{ }`, even single-liners
 
 ### Security Rules

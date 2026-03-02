@@ -17,6 +17,9 @@ parameters:
   - name: connectionsTestProject
     type: string
     default: "libs/dotnet/AdventureWorks.Connections.Tests/AdventureWorks.Connections.Tests.csproj"
+  - name: databaseSafetyTestProject
+    type: string
+    default: "libs/dotnet/AdventureWorks.DatabaseSafety.Tests/AdventureWorks.DatabaseSafety.Tests.csproj"
   - name: buildConfiguration
     type: string
     default: "Release"
@@ -34,7 +37,7 @@ steps:
   - task: Cache@2
     displayName: "Cache NuGet packages"
     inputs:
-      key: 'nuget | "$(Agent.OS)" | tools/console-apps/**/*.csproj | tools/aspire/**/*.csproj | apps/api-dotnet/**/*.csproj | apps/functions-dotnet/**/*.csproj, !**/obj/** | database/dbup/**/*.csproj'
+      key: 'nuget | "$(Agent.OS)" | tools/console-apps/**/*.csproj | tools/aspire/**/*.csproj | apps/api-dotnet/**/*.csproj | apps/functions-dotnet/**/*.csproj, !**/obj/** | database/dbup/**/*.csproj | libs/dotnet/**/*.csproj'
       restoreKeys: 'nuget | "$(Agent.OS)"'
       path: "$(HOME)/.nuget/packages"
 
@@ -76,6 +79,14 @@ steps:
       testRunTitle: "AdventureWorks.Connections"
       resultsDirectory: "connections"
       buildConfiguration: "${{ parameters.buildConfiguration }}"
+
+  - template: run-dotnet-test.yml
+    parameters:
+      testProject: "${{ parameters.databaseSafetyTestProject }}"
+      testRunTitle: "AdventureWorks.DatabaseSafety"
+      resultsDirectory: "database-safety"
+      buildConfiguration: "${{ parameters.buildConfiguration }}"
+      testOptions: "--no-build"
 
   - template: run-dotnet-test.yml
     parameters:

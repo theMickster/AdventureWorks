@@ -95,7 +95,9 @@ public sealed class SalesOrderSagaOrchestratorCore : TaskOrchestrator<SalesOrder
         return await CompensateAsync(context, receipt, SalesOrderSagaStatus.PaymentTimedOut, timeoutReason);
     }
 
-    /// <summary>Releases a successful reservation once, publishes failure, and preserves the terminal reason.</summary>
+    /// <summary>
+    /// Releases a successful reservation once, publishes failure, and preserves the terminal reason.
+    /// </summary>
     private static async Task<SalesOrderSagaResult> CompensateAsync(
         TaskOrchestrationContext context,
         ReservationReceipt receipt,
@@ -122,7 +124,9 @@ public sealed class SalesOrderSagaOrchestratorCore : TaskOrchestrator<SalesOrder
     }
 }
 
-/// <summary>Functions adapter for <see cref="SalesOrderSagaOrchestratorCore"/>.</summary>
+/// <summary>
+/// Functions adapter for <see cref="SalesOrderSagaOrchestratorCore"/>.
+/// </summary>
 public static class SalesOrderSagaOrchestrator
 {
     [Function(nameof(SalesOrderSagaOrchestrator))]

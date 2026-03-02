@@ -9,9 +9,13 @@ namespace AdventureWorks.DbReset.Console.Snapshot;
 /// </summary>
 public sealed record BaselineStatus(bool Exists, long? SizeBytes, string Path)
 {
-    /// <summary>Constructs a <c>Missing</c> status — the baseline file could not be read.</summary>
+    /// <summary>
+    /// Constructs a <c>Missing</c> status — the baseline file could not be read.
+    /// </summary>
     public static BaselineStatus Missing(string path) => new(false, null, path);
 
-    /// <summary>Constructs a <c>Present</c> status with the summed FILELISTONLY size.</summary>
+    /// <summary>
+    /// Constructs a <c>Present</c> status with the summed FILELISTONLY size.
+    /// </summary>
     public static BaselineStatus Present(string path, long sizeBytes) => new(true, sizeBytes, path);
 }

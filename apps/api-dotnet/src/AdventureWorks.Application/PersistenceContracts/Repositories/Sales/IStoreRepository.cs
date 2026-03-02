@@ -12,13 +12,19 @@ namespace AdventureWorks.Application.PersistenceContracts.Repositories.Sales;
 /// </summary>
 public sealed record StoreDemographicsProjection
 {
-    /// <summary>The store's BusinessEntityId.</summary>
+    /// <summary>
+    /// The store's BusinessEntityId.
+    /// </summary>
     public required int BusinessEntityId { get; init; }
 
-    /// <summary>The store's display name.</summary>
+    /// <summary>
+    /// The store's display name.
+    /// </summary>
     public required string Name { get; init; }
 
-    /// <summary>Raw <c>Sales.Store.Demographics</c> XML payload, or <c>null</c>.</summary>
+    /// <summary>
+    /// Raw <c>Sales.Store.Demographics</c> XML payload, or <c>null</c>.
+    /// </summary>
     public string? Demographics { get; init; }
 }
 
@@ -29,22 +35,34 @@ public sealed record StoreDemographicsProjection
 /// </summary>
 public sealed record StorePerformanceProjection
 {
-    /// <summary>The store's BusinessEntityId.</summary>
+    /// <summary>
+    /// The store's BusinessEntityId.
+    /// </summary>
     public required int BusinessEntityId { get; init; }
 
-    /// <summary>The store's display name.</summary>
+    /// <summary>
+    /// The store's display name.
+    /// </summary>
     public required string Name { get; init; }
 
-    /// <summary>Sum of <c>SalesOrderHeader.TotalDue</c> across the store's customers for the year.</summary>
+    /// <summary>
+    /// Sum of <c>SalesOrderHeader.TotalDue</c> across the store's customers for the year.
+    /// </summary>
     public required decimal RevenueYtd { get; init; }
 
-    /// <summary>Number of <c>SalesOrderHeader</c> rows that contributed to <see cref="RevenueYtd"/>.</summary>
+    /// <summary>
+    /// Number of <c>SalesOrderHeader</c> rows that contributed to <see cref="RevenueYtd"/>.
+    /// </summary>
     public required int OrderCount { get; init; }
 
-    /// <summary>Distinct customer count for the store, independent of order activity.</summary>
+    /// <summary>
+    /// Distinct customer count for the store, independent of order activity.
+    /// </summary>
     public required int CustomerCount { get; init; }
 
-    /// <summary>Calendar year the aggregates cover (supplied by the caller).</summary>
+    /// <summary>
+    /// Calendar year the aggregates cover (supplied by the caller).
+    /// </summary>
     public required int Year { get; init; }
 }
 
@@ -55,22 +73,34 @@ public sealed record StorePerformanceProjection
 /// </summary>
 public sealed record StoreCustomerProjection
 {
-    /// <summary>The customer's unique identifier.</summary>
+    /// <summary>
+    /// The customer's unique identifier.
+    /// </summary>
     public required int CustomerId { get; init; }
 
-    /// <summary>The customer's account number.</summary>
+    /// <summary>
+    /// The customer's account number.
+    /// </summary>
     public required string AccountNumber { get; init; }
 
-    /// <summary>Full name of the customer's contact person, or empty when the customer has no person record.</summary>
+    /// <summary>
+    /// Full name of the customer's contact person, or empty when the customer has no person record.
+    /// </summary>
     public required string PersonName { get; init; }
 
-    /// <summary>Sum of <c>SalesOrderHeader.TotalDue</c> across every order placed by this customer.</summary>
+    /// <summary>
+    /// Sum of <c>SalesOrderHeader.TotalDue</c> across every order placed by this customer.
+    /// </summary>
     public required decimal LifetimeSpend { get; init; }
 
-    /// <summary>Total number of orders placed by this customer.</summary>
+    /// <summary>
+    /// Total number of orders placed by this customer.
+    /// </summary>
     public required int OrderCount { get; init; }
 
-    /// <summary>Date of the customer's most recent order, or <c>null</c> when the customer has no orders.</summary>
+    /// <summary>
+    /// Date of the customer's most recent order, or <c>null</c> when the customer has no orders.
+    /// </summary>
     public DateTime? LastOrderDate { get; init; }
 }
 

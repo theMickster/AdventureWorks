@@ -9,7 +9,9 @@ using Microsoft.Extensions.Logging;
 
 namespace AdventureWorks.Application.Features.HumanResources.Commands;
 
-/// <summary>Handles <see cref="TransferEmployeeDepartmentCommand"/> by closing the active department assignment and opening a new one.</summary>
+/// <summary>
+/// Handles <see cref="TransferEmployeeDepartmentCommand"/> by closing the active department assignment and opening a new one.
+/// </summary>
 public sealed class TransferEmployeeDepartmentCommandHandler(
     IEmployeeRepository employeeRepository,
     IDepartmentRepository departmentRepository,

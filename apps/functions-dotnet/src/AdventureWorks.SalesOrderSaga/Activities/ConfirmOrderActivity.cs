@@ -8,7 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AdventureWorks.SalesOrderSaga.Activities;
 
-/// <summary>Marks an authorized AdventureWorks order approved and builds its approval event.</summary>
+/// <summary>
+/// Marks an authorized AdventureWorks order approved and builds its approval event.
+/// </summary>
 public sealed class ConfirmOrderActivityCore(SalesOrderSagaDbContext dbContext) : TaskActivity<ConfirmOrderRequest, OrderApprovedEvent>
 {
     public override async Task<OrderApprovedEvent> RunAsync(TaskActivityContext context, ConfirmOrderRequest? input)
@@ -62,7 +64,9 @@ public sealed class ConfirmOrderActivityCore(SalesOrderSagaDbContext dbContext) 
     }
 }
 
-/// <summary>Functions adapter for <see cref="ConfirmOrderActivityCore"/>.</summary>
+/// <summary>
+/// Functions adapter for <see cref="ConfirmOrderActivityCore"/>.
+/// </summary>
 public sealed class ConfirmOrderActivity(SalesOrderSagaDbContext dbContext)
 {
     [Function(nameof(ConfirmOrderActivity))]

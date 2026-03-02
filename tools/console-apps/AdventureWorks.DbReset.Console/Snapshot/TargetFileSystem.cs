@@ -18,10 +18,14 @@ internal sealed record TargetFileSystem(string DataDir, string LogDir, char Sepa
         return samplePath.Contains('\\') ? '\\' : '/';
     }
 
-    /// <summary>Combines <see cref="DataDir"/> with <paramref name="filename"/> using <see cref="Separator"/>.</summary>
+    /// <summary>
+    /// Combines <see cref="DataDir"/> with <paramref name="filename"/> using <see cref="Separator"/>.
+    /// </summary>
     public string CombineData(string filename) => Combine(DataDir, filename);
 
-    /// <summary>Combines <see cref="LogDir"/> with <paramref name="filename"/> using <see cref="Separator"/>.</summary>
+    /// <summary>
+    /// Combines <see cref="LogDir"/> with <paramref name="filename"/> using <see cref="Separator"/>.
+    /// </summary>
     public string CombineLog(string filename) => Combine(LogDir, filename);
 
     private string Combine(string dir, string filename)

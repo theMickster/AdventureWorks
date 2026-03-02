@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Microsoft.Data.SqlClient;
 
-namespace AdventureWorks.DbReset.Console.Tests.Verbs.Handlers;
+namespace AdventureWorks.DatabaseSafety.Tests;
 
 /// <summary>
 /// Test-only factory for fabricating <see cref="SqlException"/> instances. Required because

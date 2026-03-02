@@ -1,10 +1,8 @@
-using AdventureWorks.DbReset.Console.Configuration;
-using AdventureWorks.DbReset.Console.Safety;
 using FluentAssertions;
 using Moq;
 using Xunit;
 
-namespace AdventureWorks.DbReset.Console.Tests.Safety;
+namespace AdventureWorks.DatabaseSafety.Tests;
 
 /// <summary>
 /// Tests covering rule-ordering invariants, case-insensitive matching,
@@ -14,23 +12,19 @@ public sealed class DualRoleSafetyValidatorOrderingTests
 {
     private const string TestTargetPattern = "^AdventureWorks_(E2E|Test)$";
 
-    private static DbResetOptions BuildOptions(
+    private static DatabaseSafetyOptions BuildOptions(
         string snapshotSource = "AdventureWorks",
-        string defaultTarget = "AdventureWorksE2E",
         string targetNamePattern = TestTargetPattern)
     {
-        return new DbResetOptions
+        return new DatabaseSafetyOptions
         {
             SnapshotSource = snapshotSource,
-            DefaultTarget = defaultTarget,
-            BaselinePath = "baselines/baseline.bak",
             TargetNamePattern = targetNamePattern,
-            DbUpProjectPath = "database/dbup/AdventureWorks.DbUp",
             SourceMarker = new SourceMarkerOptions(),
         };
     }
 
-    private static DualRoleSafetyValidator BuildValidator(DbResetOptions options, bool markerReturns = false)
+    private static DualRoleSafetyValidator BuildValidator(DatabaseSafetyOptions options, bool markerReturns = false)
     {
         var probe = new Mock<ISourceMarkerProbe>();
         probe.Setup(p => p.HasMarker(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
@@ -43,7 +37,7 @@ public sealed class DualRoleSafetyValidatorOrderingTests
     {
         // Same key (Rule #1) AND target db name doesn't match pattern (Rule #4).
         // Rule #1 must win because it is evaluated first.
-        var options = BuildOptions(snapshotSource: "Same", defaultTarget: "Same");
+        var options = BuildOptions(snapshotSource: "Same");
         var connectionStrings = new Dictionary<string, string?>
         {
             ["Same"] = "Server=localhost;Database=ProductionDb;Trusted_Connection=True;TrustServerCertificate=True;",
@@ -60,7 +54,7 @@ public sealed class DualRoleSafetyValidatorOrderingTests
     {
         // Same key (Rule #1) AND marker probe would say true (Rule #5).
         // Rule #1 must win.
-        var options = BuildOptions(snapshotSource: "X", defaultTarget: "X");
+        var options = BuildOptions(snapshotSource: "X");
         var connectionStrings = new Dictionary<string, string?>
         {
             ["X"] = "Server=localhost;Database=AdventureWorks_E2E;Trusted_Connection=True;TrustServerCertificate=True;",
@@ -79,7 +73,6 @@ public sealed class DualRoleSafetyValidatorOrderingTests
         // The implementation can't even check Rule #4 without a CS to parse, so Rule #3 must win.
         var options = BuildOptions(
             snapshotSource: "AdventureWorks",
-            defaultTarget: "Missing",
             targetNamePattern: TestTargetPattern);
         var connectionStrings = new Dictionary<string, string?>
         {
@@ -99,7 +92,6 @@ public sealed class DualRoleSafetyValidatorOrderingTests
         // does not match the pattern (Rule #4). Rule #2 must win because it is evaluated first.
         var options = BuildOptions(
             snapshotSource: "Source",
-            defaultTarget: "Target",
             targetNamePattern: TestTargetPattern);
         var connectionStrings = new Dictionary<string, string?>
         {
@@ -120,7 +112,6 @@ public sealed class DualRoleSafetyValidatorOrderingTests
         // Rule #4 must win.
         var options = BuildOptions(
             snapshotSource: "Source",
-            defaultTarget: "Target",
             targetNamePattern: TestTargetPattern);
         var connectionStrings = new Dictionary<string, string?>
         {
@@ -141,7 +132,7 @@ public sealed class DualRoleSafetyValidatorOrderingTests
         // OrdinalIgnoreCase. When SnapshotSource is "AdventureWorks" and the resolved
         // target name is "adventureworks", they reference the same logical entry and
         // Rule #1 must fire.
-        var options = BuildOptions(snapshotSource: "AdventureWorks", defaultTarget: "adventureworks");
+        var options = BuildOptions(snapshotSource: "AdventureWorks");
         var connectionStrings = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
         {
             ["AdventureWorks"] = "Server=localhost;Database=AdventureWorks;Trusted_Connection=True;TrustServerCertificate=True;",
@@ -158,7 +149,7 @@ public sealed class DualRoleSafetyValidatorOrderingTests
     {
         // Two different keys, but the connection strings differ only in Server/Database casing.
         // Rule #2 uses OrdinalIgnoreCase on DataSource and InitialCatalog, so this must fail.
-        var options = BuildOptions(snapshotSource: "Source", defaultTarget: "Target");
+        var options = BuildOptions(snapshotSource: "Source");
         var connectionStrings = new Dictionary<string, string?>
         {
             ["Source"] = "Server=LocalHost;Database=adventureworks;Trusted_Connection=True;TrustServerCertificate=True;",
@@ -234,7 +225,6 @@ public sealed class DualRoleSafetyValidatorOrderingTests
         // evaluate against the database name (InitialCatalog), not the dictionary key.
         var options = BuildOptions(
             snapshotSource: "Source",
-            defaultTarget: "Production_E2E",
             targetNamePattern: TestTargetPattern);
         var connectionStrings = new Dictionary<string, string?>
         {
@@ -256,12 +246,14 @@ public sealed class DualRoleSafetyValidatorOrderingTests
         // SourceMarker.Property/Value from options — not the source CS or hardcoded values.
         var options = BuildOptions(
             snapshotSource: "AdventureWorks",
-            defaultTarget: "AdventureWorksE2E",
             targetNamePattern: TestTargetPattern);
-        options.SourceMarker = new SourceMarkerOptions
+        options = options with
         {
-            Property = "custom.prop",
-            Value = "custom.value",
+            SourceMarker = new SourceMarkerOptions
+            {
+                Property = "custom.prop",
+                Value = "custom.value",
+            },
         };
         const string targetCs = "Server=otherhost;Database=AdventureWorks_E2E;Trusted_Connection=True;TrustServerCertificate=True;";
         var connectionStrings = new Dictionary<string, string?>

@@ -1,16 +1,10 @@
-namespace AdventureWorks.DbReset.Console.Safety;
+namespace AdventureWorks.DatabaseSafety;
 
 /// <summary>
 /// Inspects a target database for the source-role extended property. Drives Rule #5 of
 /// <see cref="DualRoleSafetyValidator"/>: a target that has been branded as a source must never
 /// be written to.
 /// </summary>
-/// <remarks>
-/// Story #924 ships a conservative stub (<c>SqlSourceMarkerProbe</c>) that returns <c>false</c>
-/// for every input — Rule #5 cannot trip until the SQL implementation lands in Story #925, which
-/// will execute against <c>sys.extended_properties</c>. The interface is split out so tests can
-/// drive Rule #5 paths deterministically without a live database.
-/// </remarks>
 public interface ISourceMarkerProbe
 {
     /// <summary>

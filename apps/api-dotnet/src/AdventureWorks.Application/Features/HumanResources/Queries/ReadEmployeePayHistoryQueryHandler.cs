@@ -5,7 +5,9 @@ using MediatR;
 
 namespace AdventureWorks.Application.Features.HumanResources.Queries;
 
-/// <summary>Handles <see cref="ReadEmployeePayHistoryQuery"/> by returning an employee's complete pay history.</summary>
+/// <summary>
+/// Handles <see cref="ReadEmployeePayHistoryQuery"/> by returning an employee's complete pay history.
+/// </summary>
 public sealed class ReadEmployeePayHistoryQueryHandler(
     IMapper mapper,
     IEmployeeRepository employeeRepository)

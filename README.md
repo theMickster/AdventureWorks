@@ -70,7 +70,7 @@ AdventureWorks/
 ├── docs/ # Repository documentation
 ├── infra/ # Infrastructure as code
 ├── libs/ # Shared libraries
-│   ├── dotnet/ # AdventureWorks.Connections (connection catalog used by the API, Functions, DbUp, and console tools)
+│   ├── dotnet/ # AdventureWorks.Connections (connection catalog used by the API, Functions, DbUp, and console tools) and AdventureWorks.DatabaseSafety (database target safety rules used by DbReset)
 │   └── typescript/ # @adventureworks/event-contracts (event payload types used by functions-node and Angular)
 ├── pipelines/ # CI/CD definitions and templates
 └── tools/ # Local development and utility projects

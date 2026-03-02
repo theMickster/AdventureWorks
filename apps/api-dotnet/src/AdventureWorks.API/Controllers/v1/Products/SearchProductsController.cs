@@ -36,7 +36,9 @@ public sealed class SearchProductsController : ControllerBase
         _mediator = mediator;
     }
 
-    /// <summary>Searches products using the provided filter criteria.</summary>
+    /// <summary>
+    /// Searches products using the provided filter criteria.
+    /// </summary>
     /// <param name="parameters">product pagination query string</param>
     /// <param name="searchModel">the product search input model</param>
     /// <param name="cancellationToken">cancellation token</param>

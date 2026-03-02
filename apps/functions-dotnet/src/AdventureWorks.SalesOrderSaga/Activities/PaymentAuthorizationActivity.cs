@@ -6,7 +6,9 @@ using Microsoft.DurableTask;
 
 namespace AdventureWorks.SalesOrderSaga.Activities;
 
-/// <summary>Performs the one idempotent outbound authorization request for a reserved order.</summary>
+/// <summary>
+/// Performs the one idempotent outbound authorization request for a reserved order.
+/// </summary>
 public sealed class PaymentAuthorizationActivityCore(IHttpClientFactory httpClientFactory)
     : TaskActivity<PaymentAuthorizationRequest, PaymentAuthorizationAcknowledgement>
 {
@@ -30,7 +32,9 @@ public sealed class PaymentAuthorizationActivityCore(IHttpClientFactory httpClie
     }
 }
 
-/// <summary>Functions adapter for <see cref="PaymentAuthorizationActivityCore"/>.</summary>
+/// <summary>
+/// Functions adapter for <see cref="PaymentAuthorizationActivityCore"/>.
+/// </summary>
 public sealed class PaymentAuthorizationActivity(IHttpClientFactory httpClientFactory)
 {
     [Function(nameof(PaymentAuthorizationActivity))]

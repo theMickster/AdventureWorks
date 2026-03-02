@@ -5,16 +5,24 @@ namespace AdventureWorks.Models.Features.Sales;
 /// </summary>
 public sealed class CustomerListItemModel
 {
-    /// <summary>The customer's unique identifier.</summary>
+    /// <summary>
+    /// The customer's unique identifier.
+    /// </summary>
     public int CustomerId { get; set; }
 
-    /// <summary>Store name (store customers) or contact person's full name (individual customers).</summary>
+    /// <summary>
+    /// Store name (store customers) or contact person's full name (individual customers).
+    /// </summary>
     public string DisplayName { get; set; } = string.Empty;
 
-    /// <summary>Either <c>"Store"</c> or <c>"Individual"</c>.</summary>
+    /// <summary>
+    /// Either <c>"Store"</c> or <c>"Individual"</c>.
+    /// </summary>
     public string CustomerType { get; set; } = string.Empty;
 
-    /// <summary>The customer's store id, or <c>null</c> for an individual customer.</summary>
+    /// <summary>
+    /// The customer's store id, or <c>null</c> for an individual customer.
+    /// </summary>
     public int? StoreId { get; set; }
 
     /// <summary>
@@ -23,10 +31,14 @@ public sealed class CustomerListItemModel
     /// </summary>
     public int LtvRank { get; set; }
 
-    /// <summary>Sum of every order the customer has placed. Zero when the customer has no orders.</summary>
+    /// <summary>
+    /// Sum of every order the customer has placed. Zero when the customer has no orders.
+    /// </summary>
     public decimal TotalSpend { get; set; }
 
-    /// <summary>Total number of orders placed by this customer.</summary>
+    /// <summary>
+    /// Total number of orders placed by this customer.
+    /// </summary>
     public int OrderCount { get; set; }
 
     /// <summary>
