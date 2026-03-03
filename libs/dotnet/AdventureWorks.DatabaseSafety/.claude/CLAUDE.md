@@ -9,5 +9,5 @@ The rules that stop a tool from writing to a source database. DbReset (`tools/co
   - Rule 4: the target database name must match `TargetNamePattern`.
   - Rule 5: the target must not carry the source marker extended property.
 - **A rule key never changes.** Operators and logs match on the text of `FailedRule`. Reason messages may be reworded.
-- **Fail closed:** the marker query treats only SQL error 4060 (the database does not exist) as "no marker". Every other error reaches the caller.
+- **Fail closed:** the marker query treats only SQL error 4060 (the database does not exist) as "no marker". Every other error reaches the caller. Once the caller's token is cancelled, the query throws `OperationCanceledException` instead, never "no marker".
 - **Tests:** `dotnet test --project libs/dotnet/AdventureWorks.DatabaseSafety.Tests/AdventureWorks.DatabaseSafety.Tests.csproj`. `SqlExceptionFactory.cs` in that folder is also compiled into DbReset's tests.

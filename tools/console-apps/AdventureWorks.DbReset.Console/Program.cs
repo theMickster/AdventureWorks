@@ -57,9 +57,8 @@ internal static class Program
 
         using var container = AutofacBootstrapper.Build(configuration, options, repoRoot);
 
-        // CancellationTokenSource + CancelKeyPress are wired so Story #927's restore handler can
-        // thread the token through async SQL paths without refactoring scaffolding. #924 stubs do
-        // no async work, so cts.Token is intentionally unobserved at the dispatch boundary today.
+        // Ctrl+C cancels this token instead of killing the process, so the safety check and the
+        // handlers can stop cleanly and the run exits with ExitCancelled.
         using var cts = new CancellationTokenSource();
         System.Console.CancelKeyPress += (_, e) =>
         {
@@ -78,7 +77,7 @@ internal static class Program
                 _ => DbResetDefaults.ExitParseError);
     }
 
-    private static int Dispatch<TVerb>(
+    internal static int Dispatch<TVerb>(
         IContainer container,
         DbResetOptions options,
         IReadOnlyDictionary<string, string?> connectionStrings,
@@ -97,34 +96,35 @@ internal static class Program
         var targetResolver = container.Resolve<TargetResolver>();
         var effectiveTarget = targetResolver.Resolve(cliTarget, options.DefaultTarget);
 
-        // Snapshot reads only from SnapshotSource — there's no target to safety-check. Every
-        // other verb writes to the target and must clear the dual-role validator first.
-        if (verb is not SnapshotVerb)
+        return RunHandler(async () =>
         {
-            var safetyValidator = container.Resolve<DualRoleSafetyValidator>();
-            var safetyOptions = container.Resolve<DatabaseSafetyOptions>();
-            var outcome = safetyValidator.Validate(safetyOptions, effectiveTarget, connectionStrings);
-            if (!outcome.Ok)
+            // Snapshot reads only from SnapshotSource — there's no target to safety-check. Every
+            // other verb writes to the target and must clear the dual-role validator first.
+            if (verb is not SnapshotVerb)
             {
-                System.Console.Error.WriteLine($"{outcome.FailedRule}: {outcome.Reason}");
-                return DbResetDefaults.ExitSafetyRefused;
+                var safetyValidator = container.Resolve<DualRoleSafetyValidator>();
+                var safetyOptions = container.Resolve<DatabaseSafetyOptions>();
+                var outcome = await safetyValidator.ValidateAsync(safetyOptions, effectiveTarget, connectionStrings, ct);
+                if (!outcome.Ok)
+                {
+                    return VerbResult.Fail(DbResetDefaults.ExitSafetyRefused, $"{outcome.FailedRule}: {outcome.Reason}");
+                }
             }
-        }
 
-        return verb switch
-        {
-            VerifyBaselineVerb => RunHandler(
-                () => container.Resolve<IVerifyBaselineHandler>().RunAsync(effectiveTarget, ct)),
-            SnapshotVerb => RunHandler(
-                () => container.Resolve<ISnapshotHandler>().RunAsync(ct)),
-            RestoreVerb => RunHandler(
-                () => container.Resolve<IRestoreHandler>().RunAsync(effectiveTarget, ct)),
-            MigrateVerb => RunHandler(
-                () => container.Resolve<IMigrateHandler>().RunAsync(effectiveTarget, ct)),
-            ResetVerb => RunHandler(
-                () => container.Resolve<IResetHandler>().RunAsync(effectiveTarget, ct)),
-            _ => RunStub(verbName, effectiveTarget),
-        };
+            // A Ctrl+C the check did not observe must still stop the verb: DbUpProcessRunner
+            // starts its child process before it looks at the token.
+            ct.ThrowIfCancellationRequested();
+
+            return verb switch
+            {
+                VerifyBaselineVerb => await container.Resolve<IVerifyBaselineHandler>().RunAsync(effectiveTarget, ct),
+                SnapshotVerb => await container.Resolve<ISnapshotHandler>().RunAsync(ct),
+                RestoreVerb => await container.Resolve<IRestoreHandler>().RunAsync(effectiveTarget, ct),
+                MigrateVerb => await container.Resolve<IMigrateHandler>().RunAsync(effectiveTarget, ct),
+                ResetVerb => await container.Resolve<IResetHandler>().RunAsync(effectiveTarget, ct),
+                _ => VerbResult.Ok($"stub: {verbName} (target={effectiveTarget})"),
+            };
+        });
     }
 
     /// <summary>
@@ -152,11 +152,5 @@ internal static class Program
             System.Console.Error.WriteLine("Operation cancelled.");
             return DbResetDefaults.ExitCancelled;
         }
-    }
-
-    private static int RunStub(string verbName, string effectiveTarget)
-    {
-        System.Console.WriteLine($"stub: {verbName} (target={effectiveTarget})");
-        return DbResetDefaults.ExitOk;
     }
 }

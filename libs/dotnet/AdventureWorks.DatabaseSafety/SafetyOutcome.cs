@@ -1,7 +1,7 @@
 namespace AdventureWorks.DatabaseSafety;
 
 /// <summary>
-/// Result of a <see cref="DualRoleSafetyValidator.Validate"/> call. On failure, carries the
+/// Result of a <see cref="DualRoleSafetyValidator.ValidateAsync"/> call. On failure, carries the
 /// failing rule key (suitable for log aggregation / metrics) and an operator-facing reason.
 /// </summary>
 /// <remarks>

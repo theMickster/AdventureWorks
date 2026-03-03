@@ -27,13 +27,13 @@ public sealed class DualRoleSafetyValidatorOrderingTests
     private static DualRoleSafetyValidator BuildValidator(DatabaseSafetyOptions options, bool markerReturns = false)
     {
         var probe = new Mock<ISourceMarkerProbe>();
-        probe.Setup(p => p.HasMarker(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
-            .Returns(markerReturns);
+        probe.Setup(p => p.HasMarkerAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(markerReturns);
         return new DualRoleSafetyValidator(probe.Object, options);
     }
 
     [Fact]
-    public void Validate_WhenRule1AndRule4WouldBothFail_ReportsRule1()
+    public async Task Validate_WhenRule1AndRule4WouldBothFail_ReportsRule1()
     {
         // Same key (Rule #1) AND target db name doesn't match pattern (Rule #4).
         // Rule #1 must win because it is evaluated first.
@@ -43,14 +43,14 @@ public sealed class DualRoleSafetyValidatorOrderingTests
             ["Same"] = "Server=localhost;Database=ProductionDb;Trusted_Connection=True;TrustServerCertificate=True;",
         };
 
-        var outcome = BuildValidator(options).Validate(options, "Same", connectionStrings);
+        var outcome = await BuildValidator(options).ValidateAsync(options, "Same", connectionStrings, TestContext.Current.CancellationToken);
 
         outcome.Ok.Should().BeFalse();
         outcome.FailedRule.Should().Be(DualRoleSafetyMessages.Rule1_SameKey);
     }
 
     [Fact]
-    public void Validate_WhenRule1AndRule5WouldBothFail_ReportsRule1()
+    public async Task Validate_WhenRule1AndRule5WouldBothFail_ReportsRule1()
     {
         // Same key (Rule #1) AND marker probe would say true (Rule #5).
         // Rule #1 must win.
@@ -60,14 +60,14 @@ public sealed class DualRoleSafetyValidatorOrderingTests
             ["X"] = "Server=localhost;Database=AdventureWorks_E2E;Trusted_Connection=True;TrustServerCertificate=True;",
         };
 
-        var outcome = BuildValidator(options, markerReturns: true).Validate(options, "X", connectionStrings);
+        var outcome = await BuildValidator(options, markerReturns: true).ValidateAsync(options, "X", connectionStrings, TestContext.Current.CancellationToken);
 
         outcome.Ok.Should().BeFalse();
         outcome.FailedRule.Should().Be(DualRoleSafetyMessages.Rule1_SameKey);
     }
 
     [Fact]
-    public void Validate_WhenRule3AndRule4WouldBothFail_ReportsRule3()
+    public async Task Validate_WhenRule3AndRule4WouldBothFail_ReportsRule3()
     {
         // Target key missing (Rule #3) AND if it WERE present, name would not match pattern.
         // The implementation can't even check Rule #4 without a CS to parse, so Rule #3 must win.
@@ -79,14 +79,14 @@ public sealed class DualRoleSafetyValidatorOrderingTests
             ["AdventureWorks"] = "Server=localhost;Database=AdventureWorks;Trusted_Connection=True;TrustServerCertificate=True;",
         };
 
-        var outcome = BuildValidator(options).Validate(options, "Missing", connectionStrings);
+        var outcome = await BuildValidator(options).ValidateAsync(options, "Missing", connectionStrings, TestContext.Current.CancellationToken);
 
         outcome.Ok.Should().BeFalse();
         outcome.FailedRule.Should().Be(DualRoleSafetyMessages.Rule3_MissingTargetKey);
     }
 
     [Fact]
-    public void Validate_WhenRule2AndRule4WouldBothFail_ReportsRule2()
+    public async Task Validate_WhenRule2AndRule4WouldBothFail_ReportsRule2()
     {
         // Both keys parse to the same (Server, Database) pair (Rule #2) AND that database name
         // does not match the pattern (Rule #4). Rule #2 must win because it is evaluated first.
@@ -99,14 +99,14 @@ public sealed class DualRoleSafetyValidatorOrderingTests
             ["Target"] = "Server=localhost;Database=AdventureWorks;Trusted_Connection=True;TrustServerCertificate=True;",
         };
 
-        var outcome = BuildValidator(options).Validate(options, "Target", connectionStrings);
+        var outcome = await BuildValidator(options).ValidateAsync(options, "Target", connectionStrings, TestContext.Current.CancellationToken);
 
         outcome.Ok.Should().BeFalse();
         outcome.FailedRule.Should().Be(DualRoleSafetyMessages.Rule2_SameServerDatabase);
     }
 
     [Fact]
-    public void Validate_WhenRule4AndRule5WouldBothFail_ReportsRule4()
+    public async Task Validate_WhenRule4AndRule5WouldBothFail_ReportsRule4()
     {
         // Pattern violation (Rule #4) AND marker probe says true (Rule #5).
         // Rule #4 must win.
@@ -119,14 +119,14 @@ public sealed class DualRoleSafetyValidatorOrderingTests
             ["Target"] = "Server=otherhost;Database=NotMatching;Trusted_Connection=True;TrustServerCertificate=True;",
         };
 
-        var outcome = BuildValidator(options, markerReturns: true).Validate(options, "Target", connectionStrings);
+        var outcome = await BuildValidator(options, markerReturns: true).ValidateAsync(options, "Target", connectionStrings, TestContext.Current.CancellationToken);
 
         outcome.Ok.Should().BeFalse();
         outcome.FailedRule.Should().Be(DualRoleSafetyMessages.Rule4_TargetNamePatternViolation);
     }
 
     [Fact]
-    public void Validate_Rule1IsCaseInsensitive_FiresOnDifferentCasingOfSameKey()
+    public async Task Validate_Rule1IsCaseInsensitive_FiresOnDifferentCasingOfSameKey()
     {
         // The Program.cs builds the dictionary with OrdinalIgnoreCase. Rule #1 itself uses
         // OrdinalIgnoreCase. When SnapshotSource is "AdventureWorks" and the resolved
@@ -138,14 +138,14 @@ public sealed class DualRoleSafetyValidatorOrderingTests
             ["AdventureWorks"] = "Server=localhost;Database=AdventureWorks;Trusted_Connection=True;TrustServerCertificate=True;",
         };
 
-        var outcome = BuildValidator(options).Validate(options, "adventureworks", connectionStrings);
+        var outcome = await BuildValidator(options).ValidateAsync(options, "adventureworks", connectionStrings, TestContext.Current.CancellationToken);
 
         outcome.Ok.Should().BeFalse();
         outcome.FailedRule.Should().Be(DualRoleSafetyMessages.Rule1_SameKey);
     }
 
     [Fact]
-    public void Validate_Rule2IsCaseInsensitive_FiresOnDifferentCasingOfServerAndDatabase()
+    public async Task Validate_Rule2IsCaseInsensitive_FiresOnDifferentCasingOfServerAndDatabase()
     {
         // Two different keys, but the connection strings differ only in Server/Database casing.
         // Rule #2 uses OrdinalIgnoreCase on DataSource and InitialCatalog, so this must fail.
@@ -156,45 +156,48 @@ public sealed class DualRoleSafetyValidatorOrderingTests
             ["Target"] = "Server=localhost;Database=AdventureWorks;Trusted_Connection=True;TrustServerCertificate=True;",
         };
 
-        var outcome = BuildValidator(options).Validate(options, "Target", connectionStrings);
+        var outcome = await BuildValidator(options).ValidateAsync(options, "Target", connectionStrings, TestContext.Current.CancellationToken);
 
         outcome.Ok.Should().BeFalse();
         outcome.FailedRule.Should().Be(DualRoleSafetyMessages.Rule2_SameServerDatabase);
     }
 
     [Fact]
-    public void Validate_WhenOptionsIsNull_Throws()
+    public async Task Validate_WhenOptionsIsNull_Throws()
     {
-        var act = () => BuildValidator(BuildOptions()).Validate(
+        var act = () => BuildValidator(BuildOptions()).ValidateAsync(
             options: null!,
             effectiveTargetName: "AdventureWorksE2E",
-            connectionStrings: new Dictionary<string, string?>());
+            connectionStrings: new Dictionary<string, string?>(),
+            ct: TestContext.Current.CancellationToken);
 
-        act.Should().Throw<ArgumentNullException>()
+        (await act.Should().ThrowAsync<ArgumentNullException>())
             .Which.ParamName.Should().Be("options");
     }
 
     [Fact]
-    public void Validate_WhenEffectiveTargetNameIsNull_Throws()
+    public async Task Validate_WhenEffectiveTargetNameIsNull_Throws()
     {
-        var act = () => BuildValidator(BuildOptions()).Validate(
+        var act = () => BuildValidator(BuildOptions()).ValidateAsync(
             BuildOptions(),
             effectiveTargetName: null!,
-            connectionStrings: new Dictionary<string, string?>());
+            connectionStrings: new Dictionary<string, string?>(),
+            ct: TestContext.Current.CancellationToken);
 
-        act.Should().Throw<ArgumentNullException>()
+        (await act.Should().ThrowAsync<ArgumentNullException>())
             .Which.ParamName.Should().Be("effectiveTargetName");
     }
 
     [Fact]
-    public void Validate_WhenConnectionStringsIsNull_Throws()
+    public async Task Validate_WhenConnectionStringsIsNull_Throws()
     {
-        var act = () => BuildValidator(BuildOptions()).Validate(
+        var act = () => BuildValidator(BuildOptions()).ValidateAsync(
             BuildOptions(),
             effectiveTargetName: "AdventureWorksE2E",
-            connectionStrings: null!);
+            connectionStrings: null!,
+            ct: TestContext.Current.CancellationToken);
 
-        act.Should().Throw<ArgumentNullException>()
+        (await act.Should().ThrowAsync<ArgumentNullException>())
             .Which.ParamName.Should().Be("connectionStrings");
     }
 
@@ -218,7 +221,7 @@ public sealed class DualRoleSafetyValidatorOrderingTests
     }
 
     [Fact]
-    public void Validate_Rule4MatchesAgainstDatabaseNameNotKey()
+    public async Task Validate_Rule4MatchesAgainstDatabaseNameNotKey()
     {
         // The key is "Production_E2E" which would match the pattern, but the actual
         // Database= value is "Production_Live" which does NOT match. Rule #4 must
@@ -232,7 +235,7 @@ public sealed class DualRoleSafetyValidatorOrderingTests
             ["Production_E2E"] = "Server=otherhost;Database=Production_Live;Trusted_Connection=True;TrustServerCertificate=True;",
         };
 
-        var outcome = BuildValidator(options).Validate(options, "Production_E2E", connectionStrings);
+        var outcome = await BuildValidator(options).ValidateAsync(options, "Production_E2E", connectionStrings, TestContext.Current.CancellationToken);
 
         outcome.Ok.Should().BeFalse();
         outcome.FailedRule.Should().Be(DualRoleSafetyMessages.Rule4_TargetNamePatternViolation);
@@ -240,7 +243,7 @@ public sealed class DualRoleSafetyValidatorOrderingTests
     }
 
     [Fact]
-    public void Validate_Rule5_ProbeReceivesTargetConnectionStringAndConfiguredMarker()
+    public async Task Validate_Rule5_ProbeReceivesTargetConnectionStringAndConfiguredMarker()
     {
         // Verifies the probe is invoked with the target connection string and the
         // SourceMarker.Property/Value from options — not the source CS or hardcoded values.
@@ -263,13 +266,13 @@ public sealed class DualRoleSafetyValidatorOrderingTests
         };
 
         var probe = new Mock<ISourceMarkerProbe>();
-        probe.Setup(p => p.HasMarker(targetCs, "custom.prop", "custom.value")).Returns(true);
+        probe.Setup(p => p.HasMarkerAsync(targetCs, "custom.prop", "custom.value", It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var validator = new DualRoleSafetyValidator(probe.Object, options);
 
-        var outcome = validator.Validate(options, "AdventureWorksE2E", connectionStrings);
+        var outcome = await validator.ValidateAsync(options, "AdventureWorksE2E", connectionStrings, TestContext.Current.CancellationToken);
 
         outcome.Ok.Should().BeFalse();
         outcome.FailedRule.Should().Be(DualRoleSafetyMessages.Rule5_SourceMarkerPresent);
-        probe.Verify(p => p.HasMarker(targetCs, "custom.prop", "custom.value"), Times.Once);
+        probe.Verify(p => p.HasMarkerAsync(targetCs, "custom.prop", "custom.value", It.IsAny<CancellationToken>()), Times.Once);
     }
 }

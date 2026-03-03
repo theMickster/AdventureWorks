@@ -15,5 +15,7 @@ public interface ISourceMarkerProbe
     /// <param name="connectionString">Connection string for the target database.</param>
     /// <param name="property">Extended-property name (e.g. <c>dbreset.role</c>).</param>
     /// <param name="value">Extended-property value indicating source role (e.g. <c>source</c>).</param>
-    bool HasMarker(string connectionString, string property, string value);
+    /// <param name="ct">Cancels the query against the target database.</param>
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
+    Task<bool> HasMarkerAsync(string connectionString, string property, string value, CancellationToken ct);
 }

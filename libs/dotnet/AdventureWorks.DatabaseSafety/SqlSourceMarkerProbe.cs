@@ -9,20 +9,17 @@ namespace AdventureWorks.DatabaseSafety;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Sync-over-async:</b> the surrounding <see cref="DualRoleSafetyValidator.Validate"/> is
-/// synchronous, so this method bridges via <c>.GetAwaiter().GetResult()</c>. This is the only
-/// approved sync-over-async crossing in the library; deadlock risk is nil because (a) the
-/// validator runs once at process startup, before any verb work, and (b) the console host has
-/// no <see cref="SynchronizationContext"/>. A future refactor will flip
-/// <see cref="ISourceMarkerProbe.HasMarker"/> async and remove this bridge.
-/// </para>
-/// <para>
 /// <b>Fail-closed:</b> a <see cref="SqlException"/> propagates to the caller — except for SQL
 /// error 4060 ("cannot open database"), which means the target database does not yet exist on
 /// this instance. A non-existent database cannot carry the source marker, so the method returns
 /// <c>false</c> and lets the restore proceed to create it. All other <see cref="SqlException"/>
 /// values propagate so the validator never silently degrades to "no marker" for ambiguous
 /// failures (network, permissions, timeouts).
+/// </para>
+/// <para>
+/// <b>Cancellation:</b> once the caller's token is cancelled, a <see cref="SqlException"/> or
+/// <see cref="InvalidOperationException"/> from the query is rethrown as
+/// <see cref="OperationCanceledException"/> with the original as the inner exception.
 /// </para>
 /// </remarks>
 public sealed class SqlSourceMarkerProbe : ISourceMarkerProbe
@@ -41,7 +38,11 @@ public sealed class SqlSourceMarkerProbe : ISourceMarkerProbe
         _reader = reader;
     }
 
-    public bool HasMarker(string connectionString, string property, string value)
+    public async Task<bool> HasMarkerAsync(
+        string connectionString,
+        string property,
+        string value,
+        CancellationToken ct)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         ArgumentException.ThrowIfNullOrWhiteSpace(property);
@@ -64,10 +65,13 @@ public sealed class SqlSourceMarkerProbe : ISourceMarkerProbe
         object? scalar;
         try
         {
-            scalar = _reader
-                .ScalarAsync(connectionString, sql, parameters, CommandTimeoutSeconds, CancellationToken.None)
-                .GetAwaiter()
-                .GetResult();
+            scalar = await _reader.ScalarAsync(connectionString, sql, parameters, CommandTimeoutSeconds, ct);
+        }
+        // SqlClient can report a cancelled call as either type: https://github.com/dotnet/SqlClient/issues/26
+        // Must precede the 4060 filter so a cancelled check never answers "no marker".
+        catch (Exception ex) when (ct.IsCancellationRequested && ex is SqlException or InvalidOperationException)
+        {
+            throw new OperationCanceledException("The source marker query was cancelled.", ex, ct);
         }
         catch (SqlException ex) when (ex.Number == 4060)
         {

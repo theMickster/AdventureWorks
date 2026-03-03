@@ -31,14 +31,14 @@ public sealed class DualRoleSafetyValidator
     private readonly ISourceMarkerProbe _markerProbe;
 
     // Compiled once from the singleton DatabaseSafetyOptions injected at ctor time.
-    // Validate() also receives DatabaseSafetyOptions for back-compat with tests; in production
+    // ValidateAsync() also receives DatabaseSafetyOptions for back-compat with tests; in production
     // the runtime singleton's TargetNamePattern is identical to what's passed in.
     private readonly Lazy<Regex> _targetNameRegex;
 
     /// <summary>
     /// Initializes a validator bound to the runtime <see cref="DatabaseSafetyOptions"/> singleton.
     /// The configured <see cref="DatabaseSafetyOptions.TargetNamePattern"/> is compiled lazily on first
-    /// <see cref="Validate"/> call and reused for the lifetime of the instance.
+    /// <see cref="ValidateAsync"/> call and reused for the lifetime of the instance.
     /// </summary>
     /// <param name="markerProbe">Probe used to evaluate Rule #5 against the target database.</param>
     /// <param name="options">Safety settings; supplies the regex pattern.</param>
@@ -60,16 +60,19 @@ public sealed class DualRoleSafetyValidator
     /// <param name="options">Safety settings. Tests pass an instance directly; in production this is the same singleton supplied to the constructor.</param>
     /// <param name="effectiveTargetName">The target <c>ConnectionStrings</c> key to write to — such as a CLI <c>--target</c> override or a configured default.</param>
     /// <param name="connectionStrings">Snapshot of the <c>ConnectionStrings</c> section. Keys are case-sensitive matches against <c>SnapshotSource</c> / <paramref name="effectiveTargetName"/>.</param>
+    /// <param name="ct">Cancels the Rule #5 query.</param>
     /// <returns>
     /// <see cref="SafetyOutcome.Success"/> when every rule passes; otherwise
     /// <see cref="SafetyOutcome.Fail"/> populated with the first failed rule key and a human
     /// readable reason. Callers must not write to the target on failure.
     /// </returns>
     /// <exception cref="ArgumentNullException">Any argument is <c>null</c>.</exception>
-    public SafetyOutcome Validate(
+    /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled during the Rule #5 query.</exception>
+    public async Task<SafetyOutcome> ValidateAsync(
         DatabaseSafetyOptions options,
         string effectiveTargetName,
-        IReadOnlyDictionary<string, string?> connectionStrings)
+        IReadOnlyDictionary<string, string?> connectionStrings,
+        CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(effectiveTargetName);
@@ -128,7 +131,7 @@ public sealed class DualRoleSafetyValidator
         }
 
         // Rule #5 — target carries the source-role extended property.
-        if (_markerProbe.HasMarker(targetCs, options.SourceMarker.Property, options.SourceMarker.Value))
+        if (await _markerProbe.HasMarkerAsync(targetCs, options.SourceMarker.Property, options.SourceMarker.Value, ct))
         {
             return SafetyOutcome.Fail(
                 DualRoleSafetyMessages.Rule5_SourceMarkerPresent,
