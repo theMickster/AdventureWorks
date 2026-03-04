@@ -34,8 +34,9 @@ public interface IDatabaseSnapshotProvider
 
     /// <summary>
     /// Restores the baseline into the named target. Performs the
-    /// <c>SINGLE_USER → RESTORE → MULTI_USER → RECOVERY SIMPLE → drop-marker</c> sequence on a
-    /// single non-pooled connection. Cancellation triggers a best-effort
+    /// <c>SINGLE_USER → RESTORE → MULTI_USER → RECOVERY SIMPLE → drop-marker</c> sequence, all but
+    /// the last step on a single non-pooled connection. <c>SINGLE_USER</c> is skipped when the
+    /// target does not exist or is in <c>RESTORING</c>. Cancellation triggers a best-effort
     /// <c>SET MULTI_USER</c> recovery on a fresh, untrackable token before the original
     /// exception is rethrown.
     /// </summary>

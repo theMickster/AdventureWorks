@@ -104,7 +104,7 @@ Restore the `.bak` before continuing.
 
 ---
 
-### 🛑 TEST #4 — Ctrl+C Self-Heal
+### 🛑 TEST #4 — Ctrl+C During Restore
 
 Start a restore and press `Ctrl+C` mid-restore (within the first ~5 seconds):
 
@@ -113,9 +113,9 @@ dotnet run --project AdventureWorks.DbReset.Console -- restore
 # Ctrl+C immediately — before any completion output
 ```
 
-**Expected**: Exit non-zero. DB is not stuck in `SINGLE_USER` or `RESTORING` — confirm in SSMS/ADS.
+**Expected**: Stderr contains `Operation cancelled.` and the exit code is 130. A restore interrupted mid-copy leaves `AdventureWorks_E2E` in `RESTORING` `SINGLE_USER`; the log records `Cleanup MULTI_USER failed`, which does not change the exit code.
 
-Run restore again to confirm self-heal clears any stuck `RESTORING` state:
+Run restore again. It overwrites the `RESTORING` database with `WITH REPLACE`, so no manual SQL is needed:
 
 ```bash
 dotnet run --project AdventureWorks.DbReset.Console -- restore

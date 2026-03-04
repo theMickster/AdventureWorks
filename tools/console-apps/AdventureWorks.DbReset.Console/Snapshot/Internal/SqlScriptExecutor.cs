@@ -16,8 +16,13 @@ internal sealed class SqlScriptExecutor : ISqlScriptExecutor
         var connection = new SqlConnection(connectionString);
         try
         {
-            await connection.OpenAsync(ct);
-            return connection;
+            return await TranslateCancellationAsync(
+                async () =>
+                {
+                    await connection.OpenAsync(ct);
+                    return connection;
+                },
+                ct);
         }
         catch
         {
@@ -41,7 +46,7 @@ internal sealed class SqlScriptExecutor : ISqlScriptExecutor
         cmd.CommandText = sql;
         cmd.CommandTimeout = commandTimeoutSeconds;
         AddParameters(cmd, parameters);
-        await cmd.ExecuteNonQueryAsync(ct);
+        await TranslateCancellationAsync(() => cmd.ExecuteNonQueryAsync(ct), ct);
     }
 
     public async Task<TResult> ReadOnConnectionAsync<TResult>(
@@ -61,8 +66,13 @@ internal sealed class SqlScriptExecutor : ISqlScriptExecutor
         cmd.CommandText = sql;
         cmd.CommandTimeout = commandTimeoutSeconds;
         AddParameters(cmd, parameters);
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
-        return projector(reader);
+        return await TranslateCancellationAsync(
+            async () =>
+            {
+                await using var reader = await cmd.ExecuteReaderAsync(ct);
+                return projector(reader);
+            },
+            ct);
     }
 
     public async Task<object?> ScalarOnConnectionAsync(
@@ -80,7 +90,7 @@ internal sealed class SqlScriptExecutor : ISqlScriptExecutor
         cmd.CommandText = sql;
         cmd.CommandTimeout = commandTimeoutSeconds;
         AddParameters(cmd, parameters);
-        return await cmd.ExecuteScalarAsync(ct);
+        return await TranslateCancellationAsync(() => cmd.ExecuteScalarAsync(ct), ct);
     }
 
     public async Task ExecuteAsync(
@@ -115,6 +125,27 @@ internal sealed class SqlScriptExecutor : ISqlScriptExecutor
     {
         await using var connection = await OpenAsync(connectionString, ct);
         return await ScalarOnConnectionAsync(connection, sql, parameters, commandTimeoutSeconds, ct);
+    }
+
+    /// <summary>
+    /// Runs a SqlClient operation and reports a cancelled one as
+    /// <see cref="OperationCanceledException"/>. SqlClient throws <see cref="SqlException"/> or
+    /// <see cref="InvalidOperationException"/> instead (dotnet/SqlClient#26).
+    /// </summary>
+    internal static async Task<TResult> TranslateCancellationAsync<TResult>(
+        Func<Task<TResult>> operation,
+        CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(operation);
+
+        try
+        {
+            return await operation();
+        }
+        catch (Exception ex) when (ct.IsCancellationRequested && ex is SqlException or InvalidOperationException)
+        {
+            throw new OperationCanceledException("The SQL operation was cancelled.", ex, ct);
+        }
     }
 
     private static void AddParameters(SqlCommand cmd, IReadOnlyList<SqlParameter> parameters)

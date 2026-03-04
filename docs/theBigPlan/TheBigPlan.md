@@ -8,7 +8,7 @@ Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-27. Re-query ADO befo
 | ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | --------------------------------- | --------------------- |
 | [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 4 of 20 Done, 16 New              | 11 of 62 Done, 51 New |
 | [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 12 New                            | none written          |
-| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 2 In Progress, 5 New | 19 open               |
+| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 3 In Progress, 4 New | 19 open               |
 | [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New | 10 open               |
 
 ## What's Next
@@ -137,7 +137,7 @@ Feature 610 (Sales Order Saga) is Done. The order and reasons below are **a past
 | ----- | ----------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | 1     | 608 Shared Azure Serverless Infrastructure      | Reconcile the board now, then add one slice per feature. It closes last | In Progress: 794 and 795 Done; New: 797 Entra ID auth, 1000 Redis caching (post-capstone)                        |
 | 2     | 613 Notification and Real-time Hub (TypeScript) | It is the sink for every other feature's events                         | In Progress: 826, 828 and 829 Done; New: 1122 Angular production hub settings                                    |
-| 3     | 611 Inventory Low-Stock Monitor (Go)            | Lands the Go scaffold and only reads stock                              | New: 819 Scaffold is Done; New: 821 Low-stock alert                                                              |
+| 3     | 611 Inventory Low-Stock Monitor (Go)            | Lands the Go scaffold and only reads stock                              | In Progress: 819 Scaffold is Done; New: 821 Low-stock alert                                                      |
 | 4     | 614 Vendor Health (Go)                          | On hold: needs Cosmos DB                                                | New, on hold: 823 Scaffold, 824 Scoring, 825 Comparison endpoint and alerts                                      |
 | 5     | 616 Reporting and Analytics (C# Durable)        |                                                                         | New: 815 Scaffold, 816 Daily sales Excel, 817 On-demand reports, 818 Real-time analytics (post-capstone)         |
 | 6     | 612 Product Image Pipeline (Rust)               |                                                                         | New: 802 Scaffold, 803 Validate and resize, 804 Palette and hash (post-capstone), 805 Publish and error handling |
@@ -193,4 +193,4 @@ No open AdventureWorks story adds Angular screens for the Round 3 endpoints or f
 
 ---
 
-**Version** 4.3, last updated 2026-12-28.
+**Version** 4.4, last updated 2026-12-28.

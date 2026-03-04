@@ -231,7 +231,7 @@ public sealed class LocalSqlServerSnapshotProviderTests
     }
 
     [Fact]
-    public async Task RestoreSnapshotAsync_StateRestoring_TriggersRecoveryPreStepBeforeSingleUser()
+    public async Task RestoreSnapshotAsync_StateRestoring_RestoresOverTargetWithoutRecoveryOrSingleUser()
     {
         var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
         var order = StageRestoreHappyPath(executor, initialState: 1);
@@ -239,11 +239,8 @@ public sealed class LocalSqlServerSnapshotProviderTests
 
         await sut.RestoreSnapshotAsync(TargetName, CancellationToken.None);
 
-        var recoveryIdx = order.IndexOf("RestoreWithRecovery");
-        var singleUserIdx = order.IndexOf("SingleUser");
-        recoveryIdx.Should().BeGreaterThan(-1);
-        singleUserIdx.Should().BeGreaterThan(-1);
-        recoveryIdx.Should().BeLessThan(singleUserIdx);
+        order.Should().NotContain("RestoreWithRecovery").And.NotContain("SingleUser");
+        order.Should().ContainInOrder("RestoreFromDisk", "MultiUser");
     }
 
     [Fact]
@@ -634,38 +631,6 @@ public sealed class LocalSqlServerSnapshotProviderTests
 
         var sut = BuildProvider(executor, configuration);
         return (captured, sut, configuration);
-    }
-
-    [Fact]
-    public async Task RestoreSnapshotAsync_StateRestoring_FirstExecuteOnConnectionIsRecoveryWithRecovery()
-    {
-        var executor = new Mock<ISqlScriptExecutor>(MockBehavior.Strict);
-        StageRestoreHappyPath(executor, initialState: 1);
-
-        var executedSql = new List<string>();
-        executor
-            .Setup(e => e.ExecuteOnConnectionAsync(
-                It.IsAny<SqlConnection>(),
-                It.IsAny<string>(),
-                It.IsAny<IReadOnlyList<SqlParameter>>(),
-                It.IsAny<int>(),
-                It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask)
-            .Callback<SqlConnection, string, IReadOnlyList<SqlParameter>, int, CancellationToken>(
-                (_, sql, _, _, _) => executedSql.Add(sql));
-
-        var sut = BuildProvider(executor);
-
-        await sut.RestoreSnapshotAsync(TargetName, CancellationToken.None);
-
-        // The very first ExecuteOnConnection in state=1 must be the RECOVERY pre-step.
-        executedSql.Should().NotBeEmpty();
-        executedSql[0].Should().Contain("RESTORE DATABASE").And.Contain("WITH RECOVERY");
-
-        // It must precede any SET SINGLE_USER call.
-        var firstSingleUserIdx = executedSql.FindIndex(s => s.Contains("SET SINGLE_USER", StringComparison.Ordinal));
-        firstSingleUserIdx.Should().BeGreaterThan(0,
-            "the SINGLE_USER lock must come AFTER the RECOVERY pre-step");
     }
 
     [Fact]

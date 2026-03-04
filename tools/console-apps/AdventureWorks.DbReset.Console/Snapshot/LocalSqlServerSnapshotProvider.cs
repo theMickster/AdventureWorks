@@ -244,6 +244,12 @@ internal sealed class LocalSqlServerSnapshotProvider : IDatabaseSnapshotProvider
     /// the previous container path and fail with <c>5121</c>.
     /// </para>
     /// <para>
+    /// <b><c>RESTORING</c> target:</b> an interrupted restore leaves the database in
+    /// <c>RESTORING</c>, which <c>WITH RECOVERY</c> cannot finish. <c>RESTORE … WITH REPLACE</c>
+    /// overwrites it. No <c>SINGLE_USER</c> lock is taken: <c>ALTER DATABASE</c> is not allowed in
+    /// that state and no user can be connected.
+    /// </para>
+    /// <para>
     /// <b>Failure recovery:</b> any exception inside the <c>try</c> triggers
     /// <see cref="TryCleanupMultiUserAsync"/> on a fresh non-pooled connection with
     /// <see cref="CancellationToken.None"/>; the original exception is then rethrown.
@@ -268,10 +274,13 @@ internal sealed class LocalSqlServerSnapshotProvider : IDatabaseSnapshotProvider
 
             var fs = await ReadTargetFileSystemAsync(connection, ct);
             // dbState == -1 means the target DB does not exist yet (first restore on this instance).
-            // Skip SINGLE_USER — can't lock a non-existent database; RESTORE WITH REPLACE creates it.
-            var dbState = await HealRestoringStateAsync(connection, targetDbQuoted, targetDbName, ct);
-            if (dbState >= 0)
+            // Only an existing database outside RESTORING can be locked; RESTORE WITH REPLACE
+            // creates or overwrites the other two.
+            var dbState = await ReadDatabaseStateAsync(connection, targetDbName, ct);
+            if (dbState >= 0 && dbState != DbStateRestoring)
+            {
                 await LockSingleUserAsync(connection, targetDbQuoted, ct);
+            }
 
             var files = await ReadBaselineFileListAsync(connection, ct);
             fs = ApplyFilelistFallbackIfNeeded(fs, files);
@@ -297,20 +306,6 @@ internal sealed class LocalSqlServerSnapshotProvider : IDatabaseSnapshotProvider
         }
 
         return sw.Elapsed;
-    }
-
-    private async Task<int> HealRestoringStateAsync(
-        SqlConnection connection,
-        string targetDbQuoted,
-        string targetDbName,
-        CancellationToken ct)
-    {
-        var state = await ReadDatabaseStateAsync(connection, targetDbName, ct);
-        if (state == DbStateRestoring)
-        {
-            await ExecAlterAsync(connection, $"RESTORE DATABASE {targetDbQuoted} WITH RECOVERY", ct);
-        }
-        return state;
     }
 
     private Task LockSingleUserAsync(SqlConnection connection, string targetDbQuoted, CancellationToken ct)
