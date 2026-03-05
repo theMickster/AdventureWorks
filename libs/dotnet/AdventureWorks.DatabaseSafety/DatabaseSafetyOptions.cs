@@ -20,4 +20,10 @@ public sealed record DatabaseSafetyOptions
     /// Extended property that brands a database as a source. Drives Rule #5.
     /// </summary>
     public SourceMarkerOptions SourceMarker { get; init; } = new();
+
+    /// <summary>
+    /// One of the two values <see cref="DatabaseTargetGuard"/> needs before it accepts
+    /// <see cref="SnapshotSource"/> as a target. <see cref="DualRoleSafetyValidator"/> ignores it.
+    /// </summary>
+    public bool AllowDevDatabase { get; init; }
 }

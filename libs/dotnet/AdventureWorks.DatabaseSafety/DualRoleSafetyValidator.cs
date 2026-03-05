@@ -150,7 +150,7 @@ public sealed class DualRoleSafetyValidator
     /// so Rule #3's existence/non-empty check runs through the shared connection-catalog library
     /// instead of a hand-rolled dictionary lookup.
     /// </summary>
-    private static IConnectionCatalog BuildCatalog(IReadOnlyDictionary<string, string?> connectionStrings)
+    internal static IConnectionCatalog BuildCatalog(IReadOnlyDictionary<string, string?> connectionStrings)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(connectionStrings.Select(
@@ -171,7 +171,7 @@ public sealed class DualRoleSafetyValidator
     /// non-empty using <see cref="ConnectionValidation.EnsureNonEmpty"/>. Returns <c>false</c>
     /// when the entry is missing or empty; <paramref name="value"/> is populated only on success.
     /// </summary>
-    private static bool TryGetNonEmptyConnection(
+    internal static bool TryGetNonEmptyConnection(
         IConnectionCatalog catalog,
         string name,
         out string value)

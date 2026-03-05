@@ -13,6 +13,7 @@ public sealed class DualRoleSafetyRuleKeyTests
     [InlineData(DualRoleSafetyMessages.Rule2_SameServerDatabase, "Rule2_SameServerDatabasePair")]
     [InlineData(DualRoleSafetyMessages.Rule3_MissingTargetKey, "Rule3_TargetKeyMissing")]
     [InlineData(DualRoleSafetyMessages.Rule3_MissingSourceKey, "Rule3_SourceKeyMissing")]
+    [InlineData(DualRoleSafetyMessages.Rule3_MissingTargetDatabase, "Rule3_TargetDatabaseMissing")]
     [InlineData(DualRoleSafetyMessages.Rule4_TargetNamePatternViolation, "Rule4_TargetNamePatternViolation")]
     [InlineData(DualRoleSafetyMessages.Rule5_SourceMarkerPresent, "Rule5_SourceMarkerOnTarget")]
     public void RuleKey_KeepsItsPublishedText(string key, string expected)
