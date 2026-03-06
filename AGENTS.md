@@ -13,6 +13,7 @@
 | Rust Functions | [Rust Copilot instructions](.github/instructions/functions-rust.instructions.md) and [Rust Claude guidance](apps/functions-rust/.claude/CLAUDE.md) |
 | Notification Hub Functions | [Notification Hub Claude guidance](apps/functions-node/.claude/CLAUDE.md) |
 | Database safety rules | [Database Safety Claude guidance](libs/dotnet/AdventureWorks.DatabaseSafety/.claude/CLAUDE.md) |
+| Seeder | [Seeder Claude guidance](tools/seeder/.claude/CLAUDE.md) |
 | DbUp migrations | [DbUp Claude guidance](database/dbup/.claude/CLAUDE.md) and [DbUp README](database/dbup/AdventureWorks.DbUp/README.md) |
 
 For CI, infrastructure, database projects other than DbUp, and tools, start with the nearest README and project configuration; consult the [root Claude guidance](.claude/CLAUDE.md) where relevant. Verify commands, paths, framework versions, and APIs against the current project. The [DbUp Copilot instructions](.github/instructions/dbup.instructions.md) contain an obsolete path and .NET version; use the current DbUp project and its guidance above.

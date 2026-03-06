@@ -41,6 +41,7 @@ updates:
       - /libs/dotnet/*
       - /tools/aspire
       - /tools/console-apps
+      - /tools/seeder
     schedule:
       interval: weekly
     cooldown:

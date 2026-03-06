@@ -1,4 +1,4 @@
-# Build console applications and Aspire: package local dependencies, restore, build, audit, and test.
+# Build console applications, Aspire and the seeder: package local dependencies, restore, build, audit, and test.
 # Called as a job template from the main pipeline.
 
 parameters:
@@ -8,12 +8,18 @@ parameters:
   - name: aspireSolution
     type: string
     default: "tools/aspire/AdventureWorks.Aspire.slnx"
+  - name: seederSolution
+    type: string
+    default: "tools/seeder/AdventureWorks.Seeder.slnx"
   - name: consoleTestProject
     type: string
     default: "tools/console-apps/AdventureWorks.DbReset.Console.Tests/AdventureWorks.DbReset.Console.Tests.csproj"
   - name: aspireTestProject
     type: string
     default: "apps/functions-dotnet/tests/AdventureWorks.SalesOrderSaga.TestHarness.Tests/AdventureWorks.SalesOrderSaga.TestHarness.Tests.csproj"
+  - name: seederTestProject
+    type: string
+    default: "tools/seeder/AdventureWorks.Seeder.Tests/AdventureWorks.Seeder.Tests.csproj"
   - name: connectionsTestProject
     type: string
     default: "libs/dotnet/AdventureWorks.Connections.Tests/AdventureWorks.Connections.Tests.csproj"
@@ -37,7 +43,7 @@ steps:
   - task: Cache@2
     displayName: "Cache NuGet packages"
     inputs:
-      key: 'nuget | "$(Agent.OS)" | tools/console-apps/**/*.csproj | tools/aspire/**/*.csproj | apps/api-dotnet/**/*.csproj | apps/functions-dotnet/**/*.csproj, !**/obj/** | database/dbup/**/*.csproj | libs/dotnet/**/*.csproj'
+      key: 'nuget | "$(Agent.OS)" | tools/console-apps/**/*.csproj | tools/aspire/**/*.csproj | tools/seeder/**/*.csproj | apps/api-dotnet/**/*.csproj | apps/functions-dotnet/**/*.csproj, !**/obj/** | database/dbup/**/*.csproj | libs/dotnet/**/*.csproj'
       restoreKeys: 'nuget | "$(Agent.OS)"'
       path: "$(HOME)/.nuget/packages"
 
@@ -50,6 +56,9 @@ steps:
 
   - script: dotnet restore "${{ parameters.aspireSolution }}" --verbosity $(dotnetVerbosity)
     displayName: "Restore Aspire NuGet packages"
+
+  - script: dotnet restore "${{ parameters.seederSolution }}" --verbosity $(dotnetVerbosity)
+    displayName: "Restore seeder NuGet packages"
 
   - task: DotNetCoreCLI@2
     displayName: "Build console-app solution"
@@ -65,12 +74,23 @@ steps:
       projects: "${{ parameters.aspireSolution }}"
       arguments: "--configuration ${{ parameters.buildConfiguration }} --no-restore --verbosity $(dotnetVerbosity)"
 
+  - task: DotNetCoreCLI@2
+    displayName: "Build seeder solution"
+    inputs:
+      command: build
+      projects: "${{ parameters.seederSolution }}"
+      arguments: "--configuration ${{ parameters.buildConfiguration }} --no-restore --verbosity $(dotnetVerbosity)"
+
   - script: dotnet list "${{ parameters.consoleSolution }}" package --vulnerable --include-transitive
     displayName: "Security scan (console-app vulnerable packages)"
     continueOnError: true
 
   - script: dotnet list "${{ parameters.aspireSolution }}" package --vulnerable --include-transitive
     displayName: "Security scan (Aspire vulnerable packages)"
+    continueOnError: true
+
+  - script: dotnet list "${{ parameters.seederSolution }}" package --vulnerable --include-transitive
+    displayName: "Security scan (seeder vulnerable packages)"
     continueOnError: true
 
   - template: run-dotnet-test.yml
@@ -101,5 +121,13 @@ steps:
       testProject: "${{ parameters.aspireTestProject }}"
       testRunTitle: "AdventureWorks.SagaTestHarness"
       resultsDirectory: "aspire-harness"
+      buildConfiguration: "${{ parameters.buildConfiguration }}"
+      testOptions: "--no-build"
+
+  - template: run-dotnet-test.yml
+    parameters:
+      testProject: "${{ parameters.seederTestProject }}"
+      testRunTitle: "AdventureWorks.Seeder"
+      resultsDirectory: "seeder"
       buildConfiguration: "${{ parameters.buildConfiguration }}"
       testOptions: "--no-build"

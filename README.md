@@ -75,7 +75,8 @@ AdventureWorks/
 ├── pipelines/ # CI/CD definitions and templates
 └── tools/ # Local development and utility projects
     ├── aspire/ # Aspire AppHost and its documentation
-    └── console-apps/ # Command-line utilities
+    ├── console-apps/ # Command-line utilities
+    └── seeder/ # Test data seeder library and its tests
 ```
 
 ## Documentation

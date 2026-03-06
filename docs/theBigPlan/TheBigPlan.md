@@ -1,13 +1,13 @@
 # AdventureWorks - The Big Plan
 
-Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-27. Re-query ADO before acting on it. Initiatives: [559 Web Application](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/559), [564 Microservices and Infrastructure](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/564), [1025 Seeder](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1025). The tech stack is in the root [`README.md`](../../README.md).
+Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-27; the Seeder rows are as of 2026-12-30. Re-query ADO before acting on it. Initiatives: [559 Web Application](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/559), [564 Microservices and Infrastructure](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/564), [1025 Seeder](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1025). The tech stack is in the root [`README.md`](../../README.md).
 
 ## Where Things Stand
 
 | Epic                                                                                                 | Initiative | State       | Features                          | Stories               |
 | ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | --------------------------------- | --------------------- |
 | [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 4 of 20 Done, 16 New              | 11 of 62 Done, 51 New |
-| [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 12 New                            | none written          |
+| [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 1 of 12 Done, 11 New              | 3 of 11 Done, 8 New   |
 | [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 3 In Progress, 4 New | 19 open               |
 | [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New | 10 open               |
 
@@ -17,7 +17,7 @@ The API comes first.
 
 | Step | Work                                                                         | Why here                                        |
 | ---- | ---------------------------------------------------------------------------- | ----------------------------------------------- |
-| 1    | Seeder 1027 → 1028                                                           | Story 1096 (wave 2) waits on 1028               |
+| 1    | Seeder 1027 (Done) → 1028                                                    | Story 1096 (wave 2) waits on 1028               |
 | 2    | API wave 2: 1062 first, then the rest                                        | Many stories wait on 1062                       |
 | 3    | Seeder 1030 and 1037, alongside wave 2                                       | Wave 3 stories 1085, 1089 and 1101 wait on them |
 | 4    | API wave 3, then wave 4; fill-ins when unblocked                             | The epic's build order                          |
@@ -107,12 +107,12 @@ Feature 1055, material requirements planning: 1102 Start a planning run → 1107
 
 ## Seeder (Epic 1026)
 
-A Seeder library, CLI and API. All 12 features are New and have descriptions and acceptance criteria, but none has stories yet; the acceptance criteria should become the story tests. No user stories are written yet. Three bugs sit under 1037: 1039 (Done; its closure rests on reading the code, not on a test run), 1126 Hire endpoint bypasses the 90-day rehire wait (New) and 1127 Duplicate hire on the same date returns a 500 (New).
+A Seeder library, CLI and API. Feature 1027 is Done and the other 11 are New. All 12 have descriptions and acceptance criteria. Only 1027 (1128 to 1130, all Done) and 1028 (1131 to 1138, all New) have user stories; for the rest, the acceptance criteria should become the story tests. Three bugs sit under 1037: 1039 (Done; its closure rests on reading the code, not on a test run), 1126 Hire endpoint bypasses the 90-day rehire wait (New) and 1127 Duplicate hire on the same date returns a 500 (New).
 
 | Feature                                               | Waits on               | Scope                                                                                                                                             |
 | ----------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1027 Database target safety guard                     | none                   | Move `DualRoleSafetyValidator` into `libs/dotnet/AdventureWorks.DatabaseSafety` and add the dev-database opt-in; DbReset behavior does not change |
-| 1028 Library foundation                               | 1027                   | `tools/seeder/`: recipe pipeline, data distributions, mangling, preset loader; the guard runs before any step                                     |
+| 1027 Database target safety guard (Done)              | none                   | Move `DualRoleSafetyValidator` into `libs/dotnet/AdventureWorks.DatabaseSafety` and add the dev-database opt-in; DbReset behavior does not change |
+| 1028 Library foundation                               | 1027 (Done)            | `tools/seeder/`: recipe pipeline, data distributions, mangling, preset loader; the guard runs before any step                                     |
 | 1029 Person and customer write repositories           | none                   | Person write path in one transaction, customer account number, credit cards                                                                       |
 | 1030 Sales order write path                           | none                   | Header, detail and sales reason mappings and aggregate insert; currency rate write                                                                |
 | 1031 Customer and store seeding                       | 1028, 1029             | Factories, recipes and scenes for individual customers and stores                                                                                 |
@@ -124,7 +124,7 @@ A Seeder library, CLI and API. All 12 features are New and have descriptions and
 | 1037 HR, Purchasing and Production write repositories | 1039 (Done)            | Department history, quota and territory history, product vendor, purchase order and work order writes                                             |
 | 1038 HR, Purchasing and Production seeding            | 1031, 1034, 1037       | Employee, vendor, purchase order and work order recipes, with cleanup                                                                             |
 
-- **Critical path:** 1027 → 1028 → 1031 → 1032 → 1033 → 1036.
+- **Critical path:** 1027 (Done) → 1028 → 1031 → 1032 → 1033 → 1036.
 - **1034** adds a DbUp script, so follow [`database/dbup/.claude/CLAUDE.md`](../../database/dbup/.claude/CLAUDE.md).
 - **1036** is gated: time a 30,000-order preset on the repository path and record the decision on the feature before writing any bulk code.
 - **New packages** (1028 may add Bogus) must have been published at least 7 days ago.

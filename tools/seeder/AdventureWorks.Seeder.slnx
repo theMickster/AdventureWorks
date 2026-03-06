@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Seeder/">
+    <Project Path="AdventureWorks.Seeder.Tests/AdventureWorks.Seeder.Tests.csproj" />
+    <Project Path="AdventureWorks.Seeder/AdventureWorks.Seeder.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="../../apps/api-dotnet/src/AdventureWorks.Application/AdventureWorks.Application.csproj" />
+    <Project Path="../../apps/api-dotnet/src/AdventureWorks.Common/AdventureWorks.Common.csproj" />
+    <Project Path="../../apps/api-dotnet/src/AdventureWorks.Domain/AdventureWorks.Domain.csproj" />
+    <Project Path="../../apps/api-dotnet/src/AdventureWorks.Infrastructure.Persistence/AdventureWorks.Infrastructure.Persistence.csproj" />
+  </Folder>
+  <Project Path="../../libs/dotnet/AdventureWorks.Connections/AdventureWorks.Connections.csproj" />
+</Solution>
