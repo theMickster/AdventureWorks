@@ -284,8 +284,8 @@ Integration tests live in `AdventureWorks.IntegrationTests` and verify the assem
 | Type | Purpose |
 |------|---------|
 | `CustomWebApplicationFactory` | Replaces SQL Server with EF Core InMemory; replaces JWT Bearer with `TestAuthHandler`. One instance shared per xUnit collection via `ICollectionFixture<T>`. |
-| `IntegrationTestBase` | Base class for all integration test classes. Provides `CreateAuthenticatedClient()`, `CreateAnonymousClient()`, `SeedAsync()`, and `DeserializeAsync<T>()`. |
-| `TestAuthHandler` | Returns `AuthenticateResult.Success` for normal requests. Returns `AuthenticateResult.NoResult` when the `X-Test-Anonymous` header is present, causing `[Authorize]` to emit 401. |
+| `IntegrationTestBase` | Base class for all integration test classes. Provides `CreateAuthenticatedClient()`, `CreateClientWithRoles()`, `CreateAnonymousClient()`, `SeedAsync()`, and `DeserializeAsync<T>()`. |
+| `TestAuthHandler` | Returns `AuthenticateResult.Success` for normal requests. The caller has the Admin role unless the `X-Test-Roles` header lists other roles (`CreateClientWithRoles()` sets it; no arguments means no role). Returns `AuthenticateResult.NoResult` when the `X-Test-Anonymous` header is present, causing `[Authorize]` to emit 401. |
 | `TestDataSeeder` | Seeds baseline entities into the InMemory DB at factory startup, including a store (ID 292) and a person (ID 1001). IDs are in `TestConstants`. |
 
 All integration tests share one database, so seed IDs that no other test uses.

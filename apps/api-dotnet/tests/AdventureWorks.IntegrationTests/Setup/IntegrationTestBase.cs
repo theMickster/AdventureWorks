@@ -47,6 +47,12 @@ public abstract class IntegrationTestBase
     protected HttpClient CreateAnonymousClient() => Factory.CreateAnonymousClient();
 
     /// <summary>
+    /// Returns an <see cref="HttpClient"/> for a signed-in user with exactly the given roles.
+    /// Use for testing endpoints protected by a role policy.
+    /// </summary>
+    protected HttpClient CreateClientWithRoles(params string[] roles) => Factory.CreateClientWithRoles(roles);
+
+    /// <summary>
     /// Seeds additional data into the collection-scoped InMemory database.
     /// </summary>
     /// <param name="seed">

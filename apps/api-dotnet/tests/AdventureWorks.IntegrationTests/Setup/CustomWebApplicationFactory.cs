@@ -1,12 +1,14 @@
 using AdventureWorks.API.Messaging;
 using AdventureWorks.Application.PersistenceContracts.DbContext;
 using AdventureWorks.Infrastructure.Persistence.DbContexts;
+using AdventureWorks.IntegrationTests.AuthGate;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -49,6 +51,15 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
 
+        // Placeholders so the API's real Bearer options resolve without user secrets or a tenant.
+        builder.ConfigureAppConfiguration((_, configuration) =>
+            configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["AzureAd:Instance"] = "https://login.microsoftonline.com/",
+                ["AzureAd:TenantId"] = "11111111-1111-1111-1111-111111111111",
+                ["AzureAd:ClientId"] = "22222222-2222-2222-2222-222222222222",
+            }));
+
         builder.ConfigureServices(services =>
         {
             var toRemove = services
@@ -78,7 +89,8 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
             .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(
                 TestAuthHandler.SchemeName, _ => { });
 
-            services.AddControllers();
+            services.AddControllers()
+                .AddApplicationPart(typeof(RolePolicyTestController).Assembly);
 
             services.AddSingleton<IDomainEventPublisher>(DomainEvents);
         });
@@ -113,6 +125,19 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
     {
         var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         client.DefaultRequestHeaders.Add(TestAuthHandler.AnonymousHeader, "true");
+        return client;
+    }
+
+    /// <summary>
+    /// Creates an <see cref="HttpClient"/> for a signed-in user with exactly the given roles.
+    /// Pass none for a user with no role.
+    /// </summary>
+    public HttpClient CreateClientWithRoles(params string[] roles)
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        // The trailing comma keeps the value non-empty when there are no roles. An empty header does
+        // not reach the server, and the handler would then give the caller the default Admin role.
+        client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, string.Join(',', roles) + ',');
         return client;
     }
 

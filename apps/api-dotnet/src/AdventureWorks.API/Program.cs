@@ -77,6 +77,17 @@ builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("DashboardAccess", policy =>
         policy.RequireAuthenticatedUser());
+
+    options.AddPolicy(AuthorizationConstants.HrPolicy, policy =>
+        policy.RequireRole(AuthorizationConstants.HrRole, AuthorizationConstants.AdminRole));
+    options.AddPolicy(AuthorizationConstants.SalesPolicy, policy =>
+        policy.RequireRole(AuthorizationConstants.SalesRole, AuthorizationConstants.AdminRole));
+    options.AddPolicy(AuthorizationConstants.BuyerPolicy, policy =>
+        policy.RequireRole(AuthorizationConstants.BuyerRole, AuthorizationConstants.AdminRole));
+    options.AddPolicy(AuthorizationConstants.ProductionPolicy, policy =>
+        policy.RequireRole(AuthorizationConstants.ProductionRole, AuthorizationConstants.AdminRole));
+    options.AddPolicy(AuthorizationConstants.AdminPolicy, policy =>
+        policy.RequireRole(AuthorizationConstants.AdminRole));
 });
 
 builder.Services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>

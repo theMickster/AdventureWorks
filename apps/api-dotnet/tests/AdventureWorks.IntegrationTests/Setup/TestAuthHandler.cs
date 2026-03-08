@@ -1,3 +1,4 @@
+using AdventureWorks.Common.Constants;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -25,6 +26,10 @@ namespace AdventureWorks.IntegrationTests.Setup;
 /// </para>
 /// Use <see cref="CustomWebApplicationFactory.CreateAnonymousClient"/> to obtain a client that
 /// sends this header automatically.
+/// <para>
+/// An authenticated request has the Admin role unless it sends <see cref="RolesHeader"/>. Use
+/// <see cref="CustomWebApplicationFactory.CreateClientWithRoles"/> to choose the roles.
+/// </para>
 /// </remarks>
 [ExcludeFromCodeCoverage]
 internal sealed class TestAuthHandler(
@@ -45,18 +50,30 @@ internal sealed class TestAuthHandler(
     /// </summary>
     internal const string AnonymousHeader = "X-Test-Anonymous";
 
+    /// <summary>
+    /// Request header that lists the caller's roles, separated by commas. A value with no role
+    /// names means a signed-in user with no role. Without the header the caller has the Admin role.
+    /// </summary>
+    internal const string RolesHeader = "X-Test-Roles";
+
     /// <inheritdoc/>
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
         if (Request.Headers.ContainsKey(AnonymousHeader))
             return Task.FromResult(AuthenticateResult.NoResult());
 
-        var claims = new[]
+        var roles = Request.Headers.TryGetValue(RolesHeader, out var requestedRoles)
+            ? requestedRoles.ToString().Split(',', StringSplitOptions.RemoveEmptyEntries)
+            : [AuthorizationConstants.AdminRole];
+
+        var claims = new List<Claim>
         {
-            new Claim("oid", TestConstants.DefaultObjectId),
-            new Claim("preferred_username", TestConstants.DefaultUpn),
-            new Claim(ClaimTypes.Name, TestConstants.DefaultDisplayName),
+            new("oid", TestConstants.DefaultObjectId),
+            new("preferred_username", TestConstants.DefaultUpn),
+            new(ClaimTypes.Name, TestConstants.DefaultDisplayName),
         };
+        claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
+
         var identity = new ClaimsIdentity(claims, SchemeName);
         var principal = new ClaimsPrincipal(identity);
         var ticket = new AuthenticationTicket(principal, SchemeName);
