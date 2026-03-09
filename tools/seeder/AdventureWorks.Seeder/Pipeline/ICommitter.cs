@@ -5,5 +5,6 @@ namespace AdventureWorks.Seeder.Pipeline;
 /// </summary>
 public interface ICommitter
 {
-    Task CommitAsync(SeederContext context, CancellationToken ct);
+    /// <returns>The number of rows saved per entity type.</returns>
+    Task<IReadOnlyDictionary<Type, int>> CommitAsync(SeederContext context, CancellationToken ct);
 }

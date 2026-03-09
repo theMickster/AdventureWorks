@@ -18,6 +18,7 @@ public sealed class RecipeExecutorTests
     private readonly List<IReadOnlyList<BaseEntity>> _commits = [];
     private readonly Mock<ISourceMarkerProbe> _probe = new();
     private readonly Mock<ICommitter> _committer = new();
+    private readonly Dictionary<Type, int> _savedCounts = new() { [typeof(AddressEntity)] = 1 };
 
     public RecipeExecutorTests()
     {
@@ -29,7 +30,7 @@ public sealed class RecipeExecutorTests
                 _log.Add("commit");
                 _commits.Add([.. context.PendingEntities]);
             })
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync(_savedCounts);
     }
 
     private void SetupMarker(bool present) =>
@@ -38,7 +39,7 @@ public sealed class RecipeExecutorTests
             .Callback(() => _log.Add("guard"))
             .ReturnsAsync(present);
 
-    private async Task RunAsync(
+    private async Task<IReadOnlyDictionary<Type, int>> RunAsync(
         Recipe recipe,
         string connectionStringName = SeederTestConfiguration.E2EKey,
         bool allowSetting = false,
@@ -54,7 +55,7 @@ public sealed class RecipeExecutorTests
         await using var provider = services.BuildServiceProvider();
         await using var scope = provider.CreateAsyncScope();
 
-        await scope.ServiceProvider.GetRequiredService<RecipeExecutor>()
+        return await scope.ServiceProvider.GetRequiredService<RecipeExecutor>()
             .RunAsync(recipe, ct ?? TestContext.Current.CancellationToken);
     }
 
@@ -73,6 +74,14 @@ public sealed class RecipeExecutorTests
         await RunAsync(ThreeSteps());
 
         _log.Should().Equal("guard", "first", "second", "third", "commit");
+    }
+
+    [Fact]
+    public async Task RunAsync_Succeeds_ReturnsTheCommittersCounts()
+    {
+        var counts = await RunAsync(ThreeSteps());
+
+        counts.Should().BeSameAs(_savedCounts);
     }
 
     [Fact]

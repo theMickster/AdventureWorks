@@ -27,10 +27,12 @@ public sealed class RecipeExecutor
     /// <summary>
     /// Runs <paramref name="recipe"/> against the registered target.
     /// </summary>
+    /// <returns>The number of rows saved per entity type.</returns>
     /// <exception cref="UnsafeTargetException">The safety guard refused the target.</exception>
     /// <exception cref="RecipeStepException">A step threw.</exception>
+    /// <exception cref="CommitException">A save failed, and the rows saved before it remain.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="ct"/> was cancelled.</exception>
-    public async Task RunAsync(Recipe recipe, CancellationToken ct)
+    public async Task<IReadOnlyDictionary<Type, int>> RunAsync(Recipe recipe, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(recipe);
 
@@ -53,6 +55,6 @@ public sealed class RecipeExecutor
         }
 
         ct.ThrowIfCancellationRequested();
-        await _committer.CommitAsync(context, ct);
+        return await _committer.CommitAsync(context, ct);
     }
 }

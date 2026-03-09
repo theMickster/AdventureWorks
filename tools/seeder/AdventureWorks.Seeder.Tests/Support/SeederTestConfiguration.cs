@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 namespace AdventureWorks.Seeder.Tests.Support;
 
 /// <summary>
-/// Configuration for tests. No test opens these connections.
+/// Configuration for tests. These connection strings are placeholders that no test opens.
 /// </summary>
 internal static class SeederTestConfiguration
 {

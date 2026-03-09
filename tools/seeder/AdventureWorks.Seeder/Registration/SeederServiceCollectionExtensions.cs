@@ -18,8 +18,8 @@ public static class SeederServiceCollectionExtensions
     private const string SafetySectionName = "DatabaseSafety";
 
     /// <summary>
-    /// Registers the database, the repositories and the recipe executor for one target. Use one DI scope per run.
-    /// The caller also registers an <see cref="ICommitter"/> before resolving <see cref="RecipeExecutor"/>.
+    /// Registers the database, the repositories, the committer and the recipe executor for one target.
+    /// Use one DI scope per run.
     /// </summary>
     /// <exception cref="ConnectionNotFoundException">The target key has no connection string.</exception>
     /// <exception cref="InvalidOperationException">A required safety setting or the target's connection string is blank.</exception>
@@ -48,6 +48,7 @@ public static class SeederServiceCollectionExtensions
         services.AddDbContext<AdventureWorksDbContext>((provider, builder) =>
             builder.UseSqlServer(provider.GetRequiredService<ResolvedConnection>().Value));
         services.AddRepositories();
+        services.AddScoped<ICommitter, RepositoryCommitter>();
 
         services.AddSingleton(safety);
         services.AddSingleton<ISourceMarkerProbe, SqlSourceMarkerProbe>();
