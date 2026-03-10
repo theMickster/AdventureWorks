@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Provider, Type } from '@angular/core';
+import { EnvironmentProviders, Provider, Type } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 /** Result of {@link renderDepartmentComponent}. */
@@ -18,7 +18,7 @@ export interface RenderDepartmentComponentResult<T> {
  */
 export async function renderDepartmentComponent<T>(
   component: Type<T>,
-  providers: Provider[] = [],
+  providers: (Provider | EnvironmentProviders)[] = [],
 ): Promise<RenderDepartmentComponentResult<T>> {
   await TestBed.configureTestingModule({
     imports: [component],

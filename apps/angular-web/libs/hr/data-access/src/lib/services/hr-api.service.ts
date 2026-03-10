@@ -1,6 +1,7 @@
+import { HttpContext } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiService } from '@adventureworks-web/shared/util';
+import { ApiService, SKIP_FORBIDDEN_TOAST } from '@adventureworks-web/shared/util';
 import type { Department, SearchResult } from '@adventureworks-web/shared/data-access';
 import { toQueryString } from '@adventureworks-web/shared/data-access';
 import type { Employee } from '../models/employee.model';
@@ -101,9 +102,14 @@ export class HrApiService {
     return this.apiService.get<DepartmentHeadcount>(`/v1/departments/${id}/headcount`);
   }
 
+  /** Requires the HR role. No permission toast is shown on a 403, so the caller must handle it. */
   getDepartmentEmployees(id: number, params?: DepartmentEmployeesParams): Observable<Employee[]> {
     const query = params ? toQueryString(params) : '';
-    return this.apiService.get<Employee[]>(`/v1/departments/${id}/employees${query}`);
+    return this.apiService.get<Employee[]>(
+      `/v1/departments/${id}/employees${query}`,
+      undefined,
+      new HttpContext().set(SKIP_FORBIDDEN_TOAST, true),
+    );
   }
 
   /** HR dashboard aggregate statistics: stat card counts, department headcounts, tenure distribution, and pay band summary. */

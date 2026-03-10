@@ -4,7 +4,7 @@ export type { ApiEndpoint, Environment } from './lib/environment/environment.mod
 export { ENVIRONMENT } from './lib/environment/environment.token';
 export { correlationIdInterceptor } from './lib/http/correlation-id.interceptor';
 export { ApiService } from './lib/http/api.service';
-export { errorInterceptor } from './lib/http/error.interceptor';
+export { errorInterceptor, SKIP_FORBIDDEN_TOAST } from './lib/http/error.interceptor';
 export { loadingInterceptor } from './lib/http/loading.interceptor';
 export { LanguageService } from './lib/i18n/language.service';
 export { LoadingService } from './lib/loading/loading.service';

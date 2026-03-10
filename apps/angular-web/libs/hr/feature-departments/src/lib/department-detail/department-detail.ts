@@ -1,7 +1,8 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of, throwError } from 'rxjs';
 import { HrApiService } from '@adventureworks-web/hr/data-access';
 import type { DepartmentHeadcount, Employee } from '@adventureworks-web/hr/data-access';
 import type { Department } from '@adventureworks-web/shared/data-access';
@@ -13,7 +14,7 @@ import { extractListNavParams, NotificationService } from '@adventureworks-web/s
  * mirroring `StoreDetailComponent`'s single-entity, no-shared-state pattern.
  *
  * Department info, headcount, and the employee roster are three independent reads, loaded in
- * parallel via `forkJoin`.
+ * parallel via `forkJoin`. The roster requires the HR role, so a 403 on it hides only the roster.
  */
 @Component({
   selector: 'aw-department-detail',
@@ -34,6 +35,7 @@ export class DepartmentDetailComponent implements OnInit {
   protected readonly employees = signal<Employee[]>([]);
   protected readonly isLoading = signal(false);
   protected readonly hasError = signal(false);
+  protected readonly isRosterForbidden = signal(false);
 
   protected readonly rosterRows = computed(() =>
     this.employees().map((e) => ({
@@ -62,7 +64,15 @@ export class DepartmentDetailComponent implements OnInit {
       headcount: this.hrApi.getDepartmentHeadcount(id),
       // pageSize 100 is the API's documented max (ReadDepartmentReportingController) — there's
       // no roster pagination UI, so this fetches the largest single page available.
-      employees: this.hrApi.getDepartmentEmployees(id, { pageSize: 100 }),
+      employees: this.hrApi.getDepartmentEmployees(id, { pageSize: 100 }).pipe(
+        catchError((error: unknown) => {
+          if (error instanceof HttpErrorResponse && error.status === 403) {
+            this.isRosterForbidden.set(true);
+            return of<Employee[]>([]);
+          }
+          return throwError(() => error);
+        }),
+      ),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

@@ -1,10 +1,19 @@
+import { HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
 import { HrApiService } from '@adventureworks-web/hr/data-access';
 import type { DepartmentHeadcount, Employee } from '@adventureworks-web/hr/data-access';
 import type { Department } from '@adventureworks-web/shared/data-access';
-import { NotificationService } from '@adventureworks-web/shared/util';
+import {
+  AppInsightsService,
+  AuthService,
+  ENVIRONMENT,
+  errorInterceptor,
+  NotificationService,
+} from '@adventureworks-web/shared/util';
 import { renderDepartmentComponent } from '../testing/render-department-component';
 import { DepartmentDetailComponent } from './department-detail';
 
@@ -89,6 +98,7 @@ describe('DepartmentDetailComponent', () => {
       headcount?: DepartmentHeadcount;
       employees?: Employee[];
       error?: boolean;
+      rosterErrorStatus?: number;
     } = {},
   ) {
     const route = buildRoute(options.id, options.queryParams);
@@ -99,7 +109,13 @@ describe('DepartmentDetailComponent', () => {
           options.error ? throwError(() => new Error('Network error')) : of(options.department ?? mockDepartment),
         ),
       getDepartmentHeadcount: vi.fn().mockReturnValue(of(options.headcount ?? mockHeadcount)),
-      getDepartmentEmployees: vi.fn().mockReturnValue(of(options.employees ?? mockEmployees)),
+      getDepartmentEmployees: vi
+        .fn()
+        .mockReturnValue(
+          options.rosterErrorStatus
+            ? throwError(() => new HttpErrorResponse({ status: options.rosterErrorStatus }))
+            : of(options.employees ?? mockEmployees),
+        ),
     };
     const mockNotificationService = { error: vi.fn(), success: vi.fn() };
     // Spying on the prototype (rather than overriding the Router provider) keeps RouterLink
@@ -164,6 +180,58 @@ describe('DepartmentDetailComponent', () => {
     expect(component['isLoading']()).toBe(false);
     expect(mockNotificationService.error).toHaveBeenCalledWith('Failed to load department. Please try again.');
     expect(fixture.nativeElement.querySelector('#aw-department-detail-error')).toBeTruthy();
+  });
+
+  it('shows the department and a restricted roster message when the roster is forbidden', async () => {
+    const { fixture, mockNotificationService } = await setup({ rosterErrorStatus: 403 });
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector('#aw-department-detail-name')?.textContent).toContain('Engineering');
+    expect(element.querySelector('#aw-department-detail-headcount')?.textContent?.trim()).toBe('6');
+    expect(element.querySelector('#aw-department-roster-forbidden')?.textContent).toContain(
+      'Viewing this roster requires the HR role.',
+    );
+    expect(element.querySelector('#aw-department-roster-empty')).toBeNull();
+    expect(element.querySelector('#aw-department-detail-error')).toBeNull();
+    expect(mockNotificationService.error).not.toHaveBeenCalled();
+  });
+
+  it('shows the page error when the roster fails for a reason other than permission', async () => {
+    const { fixture, mockNotificationService } = await setup({ rosterErrorStatus: 500 });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#aw-department-detail-error')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('#aw-department-roster-forbidden')).toBeNull();
+    expect(mockNotificationService.error).toHaveBeenCalledWith('Failed to load department. Please try again.');
+  });
+
+  it('shows no permission toast when the roster is forbidden', async () => {
+    const api = 'https://api.test';
+    const notificationService = { error: vi.fn() };
+    const { fixture } = await renderDepartmentComponent(DepartmentDetailComponent, [
+      provideTranslateService(),
+      provideHttpClient(withInterceptors([errorInterceptor])),
+      provideHttpClientTesting(),
+      { provide: ENVIRONMENT, useValue: { api: { primary: { baseUrl: api } } } },
+      { provide: AuthService, useValue: {} },
+      { provide: AppInsightsService, useValue: { trackEvent: vi.fn() } },
+      { provide: NotificationService, useValue: notificationService },
+      { provide: ActivatedRoute, useValue: buildRoute() },
+    ]);
+    fixture.detectChanges();
+    const httpTesting = TestBed.inject(HttpTestingController);
+
+    httpTesting.expectOne(`${api}/v1/departments/1`).flush(mockDepartment);
+    httpTesting.expectOne(`${api}/v1/departments/1/headcount`).flush(mockHeadcount);
+    httpTesting
+      .expectOne(`${api}/v1/departments/1/employees?pageSize=100`)
+      .flush('', { status: 403, statusText: 'Forbidden' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#aw-department-roster-forbidden')).toBeTruthy();
+    expect(notificationService.error).not.toHaveBeenCalled();
+    httpTesting.verify();
   });
 
   it('redirects to list when id is NaN', async () => {

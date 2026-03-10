@@ -1,4 +1,5 @@
 using AdventureWorks.Application.Features.HumanResources.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.HumanResources;
 using Asp.Versioning;
 using MediatR;
@@ -92,11 +93,14 @@ public sealed class ReadDepartmentReportingController : ControllerBase
     /// <response code="200">Employee list returned successfully.</response>
     /// <response code="400">Invalid department identifier or pagination parameters.</response>
     /// <response code="401">Unauthorized - authentication required.</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="404">Department not found.</response>
     [HttpGet("{departmentId:int}/employees", Name = "GetDepartmentEmployees")]
+    [Authorize(Policy = AuthorizationConstants.HrPolicy)]
     [ProducesResponseType(typeof(IReadOnlyList<EmployeeModel>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetEmployeesAsync(
         short departmentId,

@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { HttpContextToken, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
@@ -8,6 +8,9 @@ import { ApiEmptyResultError } from './errors/api-empty-result-error';
 import { ApiValidationError } from './errors/api-validation-error';
 import { ConflictError } from './errors/conflict-error';
 import { ValidationError } from './errors/validation-error.model';
+
+/** Set on a request whose caller explains a 403 on the page itself, so no permission toast is shown. */
+export const SKIP_FORBIDDEN_TOAST = new HttpContextToken<boolean>(() => false);
 
 /** Centralized HTTP error interceptor. Handles all error statuses with structured parsing, toast notifications, and App Insights telemetry. */
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
@@ -43,7 +46,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       if (error.status === 403) {
-        notificationService.error('You do not have permission to perform this action.');
+        if (!req.context.get(SKIP_FORBIDDEN_TOAST)) {
+          notificationService.error('You do not have permission to perform this action.');
+        }
         trackToAppInsights(appInsightsService, error, correlationId);
         return throwError(() => error);
       }

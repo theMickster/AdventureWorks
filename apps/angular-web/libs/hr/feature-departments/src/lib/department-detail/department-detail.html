@@ -44,7 +44,14 @@
 
     <h2 class="mb-3 text-lg font-semibold text-base-content">Employee Roster</h2>
 
-    @if (rosterRows().length === 0) {
+    @if (isRosterForbidden()) {
+      <aw-empty-state
+        fieldId="aw-department-roster-forbidden"
+        icon="fa-solid fa-lock"
+        title="Roster restricted"
+        description="Viewing this roster requires the HR role."
+      />
+    } @else if (rosterRows().length === 0) {
       <aw-empty-state
         fieldId="aw-department-roster-empty"
         icon="fa-solid fa-user"

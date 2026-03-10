@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -10,7 +10,7 @@ import { Environment } from '../environment/environment.model';
 import { ApiEmptyResultError } from './errors/api-empty-result-error';
 import { ApiValidationError } from './errors/api-validation-error';
 import { ConflictError } from './errors/conflict-error';
-import { errorInterceptor } from './error.interceptor';
+import { errorInterceptor, SKIP_FORBIDDEN_TOAST } from './error.interceptor';
 
 const mockEnvironment: Environment = {
   production: false,
@@ -154,6 +154,23 @@ describe('errorInterceptor', () => {
     httpTesting.expectOne('/api/test').flush('', { status: 403, statusText: 'Forbidden' });
 
     expect(errorSpy).toHaveBeenCalledWith('You do not have permission to perform this action.');
+  });
+
+  it('should skip the 403 toast but still track and re-throw when the request opts out', () => {
+    const errorSpy = vi.spyOn(notificationService, 'error');
+    let thrown: unknown;
+
+    httpClient.get('/api/test', { context: new HttpContext().set(SKIP_FORBIDDEN_TOAST, true) }).subscribe({
+      error: (err: unknown) => {
+        thrown = err;
+      },
+    });
+
+    httpTesting.expectOne('/api/test').flush('', { status: 403, statusText: 'Forbidden' });
+
+    expect(errorSpy).not.toHaveBeenCalled();
+    expect(appInsightsService.trackEvent).toHaveBeenCalledWith('HttpError', expect.objectContaining({ status: '403' }));
+    expect((thrown as HttpErrorResponse).status).toBe(403);
   });
 
   it('should re-throw 404 without toast', () => {

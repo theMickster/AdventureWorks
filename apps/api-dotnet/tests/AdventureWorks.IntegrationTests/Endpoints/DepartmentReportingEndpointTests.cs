@@ -1,3 +1,4 @@
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Domain.Entities.HumanResources;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.IntegrationTests.Setup;
@@ -115,6 +116,77 @@ public sealed class DepartmentReportingEndpointTests(CustomWebApplicationFactory
         var employees = await DeserializeAsync<List<EmployeeModel>>(response);
         employees.Should().NotBeNull();
         employees!.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task GetDepartmentEmployees_Anonymous_Returns401()
+    {
+        var client = CreateAnonymousClient();
+
+        var response = await client.GetAsync("/api/v1.0/departments/1/employees", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task GetDepartmentEmployees_UserWithNoRole_Returns403()
+    {
+        var departmentId = await SeedDepartmentWithActiveEmployeeAsync();
+        var client = CreateClientWithRoles();
+
+        var response = await client.GetAsync($"/api/v1.0/departments/{departmentId}/employees", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Theory]
+    [InlineData(AuthorizationConstants.SalesRole)]
+    [InlineData(AuthorizationConstants.BuyerRole)]
+    [InlineData(AuthorizationConstants.ProductionRole)]
+    public async Task GetDepartmentEmployees_UserWithAnotherRole_Returns403(string role)
+    {
+        var departmentId = await SeedDepartmentWithActiveEmployeeAsync();
+        var client = CreateClientWithRoles(role);
+
+        var response = await client.GetAsync($"/api/v1.0/departments/{departmentId}/employees", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Theory]
+    [InlineData(AuthorizationConstants.HrRole)]
+    [InlineData(AuthorizationConstants.AdminRole)]
+    public async Task GetDepartmentEmployees_UserWithHrOrAdminRole_Returns200WithRoster(string role)
+    {
+        var departmentId = await SeedDepartmentWithActiveEmployeeAsync();
+        var client = CreateClientWithRoles(role);
+
+        var response = await client.GetAsync($"/api/v1.0/departments/{departmentId}/employees", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var employees = await DeserializeAsync<List<EmployeeModel>>(response);
+        employees.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task GetDepartmentHeadcount_UserWithNoRole_Returns200()
+    {
+        var departmentId = await SeedDepartmentWithActiveEmployeeAsync();
+        var client = CreateClientWithRoles();
+
+        var response = await client.GetAsync($"/api/v1.0/departments/{departmentId}/headcount", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task GetDepartmentHeadcountSummary_UserWithNoRole_Returns200()
+    {
+        var client = CreateClientWithRoles();
+
+        var response = await client.GetAsync("/api/v1.0/departments/headcount-summary", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     private async Task<short> SeedDepartmentWithActiveEmployeeAsync()

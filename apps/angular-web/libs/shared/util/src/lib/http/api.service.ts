@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Environment } from '../environment/environment.model';
@@ -11,8 +11,8 @@ export class ApiService {
   private readonly environment = inject<Environment>(ENVIRONMENT);
 
   /** GET {baseUrl}/{path} */
-  get<T>(path: string, apiKey = 'primary'): Observable<T> {
-    return this.http.get<T>(`${this.resolveBaseUrl(apiKey)}${path}`);
+  get<T>(path: string, apiKey = 'primary', context?: HttpContext): Observable<T> {
+    return this.http.get<T>(`${this.resolveBaseUrl(apiKey)}${path}`, { context });
   }
 
   /** POST {baseUrl}/{path} with body */
