@@ -46,6 +46,10 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # Major .NET packages move with a target-framework upgrade, which is done by hand.
+    ignore:
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -62,6 +66,12 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # The .NET image major version must match the target framework.
+    ignore:
+      - dependency-name: "dotnet/sdk"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet/aspnet"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker-compose
     directories:

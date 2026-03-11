@@ -65,7 +65,7 @@ jobs:
           AutoMapperLicenseKey: ${{ secrets.AUTOMAPPER_LICENSE_KEY }}
 
       - name: Test Report
-        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+        uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: always()
         with:
           name: API Test Results
@@ -109,7 +109,7 @@ jobs:
         run: dotnet test tests/AdventureWorks.SalesOrderSaga.TestHarness.Tests/AdventureWorks.SalesOrderSaga.TestHarness.Tests.csproj --configuration Release --no-build --verbosity normal --report-xunit-trx --report-xunit-trx-filename harness-test-results.trx
 
       - name: Test Report
-        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+        uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: always()
         with:
           name: Functions Test Results
@@ -263,6 +263,11 @@ jobs:
 
       - name: Build
         run: pnpm exec nx build adventureworks-web --configuration=production
+
+      # environment.development.ts is gitignored, and the test target's file replacement needs it to exist.
+      - name: Create development environment file
+        run: cp environment.development.example.ts environment.development.ts
+        working-directory: apps/angular-web/apps/adventureworks-web/src/environments
 
       - name: Test
         run: pnpm exec nx test adventureworks-web
