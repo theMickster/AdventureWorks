@@ -12,6 +12,7 @@ A library that adds repeatable test data to AdventureWorks databases. It has the
 - **A failed or cancelled run leaves the rows it saved**, because a run is not one transaction. Clean up with `dbreset reset`.
 - **Steps add parents before children.** A child points at its parent (`child.Parent = parent`). Do not add it to the parent's collection: saving the parent would save it too, and its own `AddAsync` would then insert it again.
 - **Use one DI scope per run.** The run ID and the entities the `DbContext` tracks last as long as the scope.
+- **No T-SQL in C# for calibration constants.** The query goes in `AdventureWorks.Seeder/README.md`, inside `<details>`.
 
 ## Configuration
 
