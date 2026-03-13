@@ -86,4 +86,8 @@ public interface IAdventureWorksDbContext
     DbSet<TransactionHistory> TransactionHistories { get; set; }
 
     DbSet<TransactionHistoryArchive> TransactionHistoryArchives { get; set; }
+
+    DbSet<CurrencyRate> CurrencyRates { get; set; }
+
+    DbSet<SalesTaxRateEntity> SalesTaxRates { get; set; }
 }

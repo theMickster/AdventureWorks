@@ -14,7 +14,7 @@ public class SalesTaxRateConfiguration : IEntityTypeConfiguration<SalesTaxRateEn
         builder.HasKey(a => a.SalesTaxRateId);
 
         builder.HasOne(a => a.StateProvince)
-            .WithMany()
+            .WithMany(b => b.SalesTaxRates)
             .HasForeignKey(a => a.StateProvinceId);
     }
 }

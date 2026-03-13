@@ -114,6 +114,10 @@ public class AdventureWorksDbContext : DbContext, IAdventureWorksDbContext
 
     public DbSet<TransactionHistoryArchive> TransactionHistoryArchives { get; set; }
 
+    public DbSet<CurrencyRate> CurrencyRates { get; set; }
+
+    public DbSet<SalesTaxRateEntity> SalesTaxRates { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var assemblyWithConfigurations = GetType().Assembly;

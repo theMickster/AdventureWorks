@@ -77,6 +77,9 @@ public sealed class AuthorizationGateTests(CustomWebApplicationFactory factory) 
         yield return new object[] { "/api/v1.0/product-models" };
         yield return new object[] { "/api/v1.0/products/1/reviews" };
         yield return new object[] { "/api/v1.0/products/1/reviews/statistics" };
+        yield return new object[] { "/api/v1.0/exchange-rates?from=USD&to=EUR" };
+        yield return new object[] { "/api/v1.0/exchange-rates/convert?amount=1&from=USD&to=EUR" };
+        yield return new object[] { "/api/v1.0/states/1/tax-rates" };
     }
 
     /// <summary>

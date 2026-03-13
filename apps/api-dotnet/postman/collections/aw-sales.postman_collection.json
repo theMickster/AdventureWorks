@@ -5702,6 +5702,611 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Exchange Rates",
+      "item": [
+        {
+          "name": "History - USD to EUR",
+          "id": "5757e1f7-fa85-4f8f-8de9-3fab3e6a8424",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Returns every rate, newest first\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.totalRecords).to.eql(1097);",
+                  "    pm.expect(body.results[0].rateDate).to.match(/^2014-05-31/);",
+                  "    pm.expect(body.results[1].rateDate).to.match(/^2014-05-30/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/exchange-rates?from=USD&to=EUR",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "exchange-rates"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "USD"
+                },
+                {
+                  "key": "to",
+                  "value": "EUR"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "History - One Month Range",
+          "id": "63819bf9-27f2-43b8-a398-a71d7b9f5d17",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Every rate date is inside the range\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.results).to.not.be.empty;",
+                  "    body.results.forEach(function (rate) {",
+                  "        pm.expect(rate.rateDate).to.match(/^2013-03-/);",
+                  "    });",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/exchange-rates?from=USD&to=EUR&startDate=2013-03-01&endDate=2013-03-31",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "exchange-rates"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "USD"
+                },
+                {
+                  "key": "to",
+                  "value": "EUR"
+                },
+                {
+                  "key": "startDate",
+                  "value": "2013-03-01"
+                },
+                {
+                  "key": "endDate",
+                  "value": "2013-03-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "History - Pair With No Stored Rates",
+          "id": "1753a5e9-9a47-4927-875a-3e91babfbfce",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Returns an empty list\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.results).to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/exchange-rates?from=EUR&to=USD",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "exchange-rates"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "EUR"
+                },
+                {
+                  "key": "to",
+                  "value": "USD"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "History - Unknown Currency (400)",
+          "id": "ef0437c9-d02f-4d64-aeea-97ed537589f4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Reports the error on to\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body[0].propertyName).to.eql(\"to\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/exchange-rates?from=USD&to=XXX",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "exchange-rates"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "USD"
+                },
+                {
+                  "key": "to",
+                  "value": "XXX"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Convert - From USD",
+          "id": "dcdb3e95-3ed3-4153-9cef-3377c576dcd1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Converts at the 2014-05-31 rate\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.convertedAmount).to.eql(99.62);",
+                  "    pm.expect(body.rate).to.eql(0.9962);",
+                  "    pm.expect(body.rateDate).to.match(/^2014-05-31/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/exchange-rates/convert?amount=100&from=USD&to=EUR&date=2014-05-31",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "exchange-rates",
+                "convert"
+              ],
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "100"
+                },
+                {
+                  "key": "from",
+                  "value": "USD"
+                },
+                {
+                  "key": "to",
+                  "value": "EUR"
+                },
+                {
+                  "key": "date",
+                  "value": "2014-05-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Convert - Date After Last Rate",
+          "id": "d2798d3e-537c-4c47-9733-e6f97cd8a30e",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Converts at the 2014-05-31 rate\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.convertedAmount).to.eql(99.62);",
+                  "    pm.expect(body.rate).to.eql(0.9962);",
+                  "    pm.expect(body.rateDate).to.match(/^2014-05-31/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/exchange-rates/convert?amount=100&from=USD&to=EUR&date=2026-01-01",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "exchange-rates",
+                "convert"
+              ],
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "100"
+                },
+                {
+                  "key": "from",
+                  "value": "USD"
+                },
+                {
+                  "key": "to",
+                  "value": "EUR"
+                },
+                {
+                  "key": "date",
+                  "value": "2026-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Convert - Date Before First Rate (404)",
+          "id": "357034ea-3070-48ff-8bf8-78d6d132f92a",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Says no rate was found\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.error).to.include(\"No rate was found\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/exchange-rates/convert?amount=100&from=USD&to=EUR&date=2010-01-01",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "exchange-rates",
+                "convert"
+              ],
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "100"
+                },
+                {
+                  "key": "from",
+                  "value": "USD"
+                },
+                {
+                  "key": "to",
+                  "value": "EUR"
+                },
+                {
+                  "key": "date",
+                  "value": "2010-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Convert - Neither Currency Is USD (400)",
+          "id": "31561a41-b688-4205-b05b-ceeb7be44430",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Requires USD\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body[0].errorMessage).to.include(\"USD\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/exchange-rates/convert?amount=100&from=EUR&to=GBP&date=2014-05-31",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "exchange-rates",
+                "convert"
+              ],
+              "query": [
+                {
+                  "key": "amount",
+                  "value": "100"
+                },
+                {
+                  "key": "from",
+                  "value": "EUR"
+                },
+                {
+                  "key": "to",
+                  "value": "GBP"
+                },
+                {
+                  "key": "date",
+                  "value": "2014-05-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "dd47786a-e0b2-4c20-9072-f1c81e688c83"
+    },
+    {
+      "name": "State Tax Rates",
+      "item": [
+        {
+          "name": "Tax Rates - Ontario",
+          "id": "08c71aa4-9dc0-4962-a70e-821f8b72f095",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Returns retail and wholesale rates\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.isTaxConfigured).to.be.true;",
+                  "    pm.expect(body.taxRates.map(function (x) { return x.typeLabel; })).to.eql([\"Retail\", \"Wholesale\"]);",
+                  "    pm.expect(body.taxRates.map(function (x) { return x.taxRate; })).to.eql([14.25, 7]);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/states/57/tax-rates",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "states",
+                "57",
+                "tax-rates"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tax Rates - State With No Rates",
+          "id": "ca50397a-f040-4128-bad6-886fff14e164",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Is not configured\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.isTaxConfigured).to.be.false;",
+                  "    pm.expect(body.taxRates).to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/states/2/tax-rates",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "states",
+                "2",
+                "tax-rates"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Tax Rates - Unknown State (404)",
+          "id": "acb62ae6-9ed8-4124-94b6-c97229d77350",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Names the state\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body.error).to.include(\"9999999\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/states/9999999/tax-rates",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "states",
+                "9999999",
+                "tax-rates"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "id": "995c09b8-ffc3-4172-98b8-7f0947c7959b"
     }
   ],
   "auth": {

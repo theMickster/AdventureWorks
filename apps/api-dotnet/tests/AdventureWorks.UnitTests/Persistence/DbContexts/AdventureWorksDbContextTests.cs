@@ -1,4 +1,5 @@
 using AdventureWorks.Domain.Entities.Person;
+using AdventureWorks.Domain.Entities.Sales;
 using Microsoft.EntityFrameworkCore;
 
 namespace AdventureWorks.UnitTests.Persistence.DbContexts;
@@ -32,5 +33,19 @@ public sealed class AdventureWorksDbContextTests : PersistenceUnitTestBase
 
         fetched.Should().NotBeNull();
         fetched!.ModifiedDate.Should().Be(StandardModifiedDate);
+    }
+
+    // A shadow property is a column EF invented. SQL Server has no such column, and InMemory cannot tell.
+    [Theory]
+    [InlineData(typeof(CurrencyRate))]
+    [InlineData(typeof(SalesTaxRateEntity))]
+    public void Model_maps_no_shadow_properties(Type entityType)
+    {
+        var shadowProperties = DbContext.Model.FindEntityType(entityType)!
+            .GetProperties()
+            .Where(x => x.IsShadowProperty())
+            .Select(x => x.Name);
+
+        shadowProperties.Should().BeEmpty();
     }
 }

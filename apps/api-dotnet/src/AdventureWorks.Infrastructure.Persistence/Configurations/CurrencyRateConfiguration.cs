@@ -14,11 +14,11 @@ public class CurrencyRateConfiguration : IEntityTypeConfiguration<CurrencyRate>
         builder.HasKey(a => a.CurrencyRateId);
 
         builder.HasOne(a => a.FromCurrencyCodeNavigation)
-            .WithMany()
+            .WithMany(b => b.CurrencyRateFromCurrencyCodeNavigation)
             .HasForeignKey(a => a.FromCurrencyCode);
 
         builder.HasOne(a => a.ToCurrencyCodeNavigation)
-            .WithMany()
+            .WithMany(b => b.CurrencyRateToCurrencyCodeNavigation)
             .HasForeignKey(a => a.ToCurrencyCode);
 
     }

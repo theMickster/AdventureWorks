@@ -25,6 +25,10 @@ export default function () {
   authenticatedGet('/api/v1/territories');
   authenticatedGet('/api/v1/ship-methods');
   authenticatedGet('/api/v1/special-offers');
+  authenticatedGet('/api/v1/exchange-rates?from=USD&to=EUR');
+  authenticatedGet('/api/v1/exchange-rates/convert?amount=100&from=USD&to=EUR&date=2014-05-31');
+  // State 57 is Ontario, which has a retail and a wholesale rate.
+  authenticatedGet('/api/v1/states/57/tax-rates');
 
   authenticatedGet('/api/v1/sales-orders/999999999', { expectedStatus: 404 });
 
