@@ -1,4 +1,5 @@
 using AdventureWorks.Application.Features.HumanResources.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.HumanResources;
 using Asp.Versioning;
 using MediatR;
@@ -37,10 +38,13 @@ public sealed class ReadEmployeePayHistoryController : ControllerBase
     /// <param name="employeeId">The employee's business entity identifier.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>An ordered list of pay history records.</returns>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     [HttpGet(Name = "GetEmployeePayHistory")]
+    [Authorize(Policy = AuthorizationConstants.HrPolicy)]
     [ProducesResponseType(typeof(IReadOnlyList<EmployeePayHistoryModel>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetPayHistoryAsync(int employeeId, CancellationToken cancellationToken)
     {

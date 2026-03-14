@@ -36,7 +36,10 @@ export interface EmployeeRehire {
   readonly notes?: string | null;
 }
 
-/** Response from GET /v1/employees/:id/lifecycle/status. */
+/**
+ * Response from GET /v1/employees/:id/lifecycle/status.
+ * Pay rate, its effective date and both balances are null unless the caller has the HR or Admin role.
+ */
 export interface EmployeeLifecycleStatus {
   readonly employeeId: number;
   readonly fullName: string;
@@ -49,8 +52,8 @@ export interface EmployeeLifecycleStatus {
   readonly departmentStartDate: string | null;
   readonly currentPayRate: number | null;
   readonly payRateEffectiveDate: string | null;
-  readonly vacationHoursBalance: number;
-  readonly sickLeaveHoursBalance: number;
+  readonly vacationHoursBalance: number | null;
+  readonly sickLeaveHoursBalance: number | null;
   readonly eligibleForRehire: boolean;
   readonly rehireCount: number | null;
 }

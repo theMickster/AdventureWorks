@@ -36,14 +36,14 @@ public abstract class EmployeeBaseModel
     public required string JobTitle { get; set; }
 
     /// <summary>
-    /// Employee's marital status. Valid values: 'M' (Married), 'S' (Single).
+    /// Employee's marital status. Valid values: 'M' (Married), 'S' (Single). Null in responses unless the caller has the HR or Admin role; required on create.
     /// </summary>
-    public required string MaritalStatus { get; set; }
+    public required string? MaritalStatus { get; set; }
 
     /// <summary>
-    /// Employee's gender. Valid values: 'M' (Male), 'F' (Female).
+    /// Employee's gender. Valid values: 'M' (Male), 'F' (Female). Null in responses unless the caller has the HR or Admin role; required on create.
     /// </summary>
-    public required string Gender { get; set; }
+    public required string? Gender { get; set; }
 
     /// <summary>
     /// Indicates whether the employee is salaried (true) or hourly (false).

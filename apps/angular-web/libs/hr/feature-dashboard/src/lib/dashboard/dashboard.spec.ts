@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, input } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideTranslateService } from '@ngx-translate/core';
 import { patchState } from '@ngrx/signals';
 import { unprotected } from '@ngrx/signals/testing';
 import { ENVIRONMENT } from '@adventureworks-web/shared/util';
@@ -80,7 +81,12 @@ describe('HrDashboardComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HrDashboardComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: ENVIRONMENT, useValue: mockEnvironment }],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTranslateService(),
+        { provide: ENVIRONMENT, useValue: mockEnvironment },
+      ],
     })
       .overrideComponent(HrDashboardComponent, {
         remove: { imports: [HeadcountChartComponent, TenureChartComponent] },
@@ -156,6 +162,22 @@ describe('HrDashboardComponent', () => {
     expect(text).toContain('$32.65');
     expect(text).toContain('$8.62');
     expect(text).toContain('$50.48');
+  });
+
+  it('shows the restricted state instead of the pay band table when the API withholds it', async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    patchState(
+      unprotected(store),
+      { aggregates: { ...mockAggregates, payBandSummary: null }, lastUpdated: new Date() },
+      setLoaded(),
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('#aw-hr-dashboard-pay-bands-forbidden')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('table')).toBeFalsy();
   });
 
   it('shows an inline error alert with a Retry button on failure (not a toast)', async () => {

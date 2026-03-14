@@ -122,8 +122,15 @@ export class HrApiService {
     return this.apiService.get<EmployeeDepartmentHistory[]>(`/v1/employees/${id}/department-history`);
   }
 
-  /** An employee's complete pay rate change history, ordered by rate change date descending. */
+  /**
+   * An employee's complete pay rate change history, ordered by rate change date descending.
+   * Requires the HR role. No permission toast is shown on a 403, so the caller must handle it.
+   */
   getPayHistory(id: number): Observable<EmployeePayHistory[]> {
-    return this.apiService.get<EmployeePayHistory[]>(`/v1/employees/${id}/pay-history`);
+    return this.apiService.get<EmployeePayHistory[]>(
+      `/v1/employees/${id}/pay-history`,
+      undefined,
+      new HttpContext().set(SKIP_FORBIDDEN_TOAST, true),
+    );
   }
 }

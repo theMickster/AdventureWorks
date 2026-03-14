@@ -1,6 +1,6 @@
 namespace AdventureWorks.Models.Features.HumanResources;
 
-public sealed class EmployeeAggregatesModel
+public sealed class EmployeeAggregatesModel : IHrRestrictedModel
 {
     /// <summary>
     /// Total number of employees in the database, active and terminated combined.
@@ -26,5 +26,11 @@ public sealed class EmployeeAggregatesModel
 
     public required TenureDistributionModel TenureDistribution { get; set; }
 
-    public required IReadOnlyList<PayBandSummaryModel> PayBandSummary { get; set; }
+    /// <summary>
+    /// Pay rate statistics by department group. Null unless the caller has the HR or Admin role.
+    /// </summary>
+    public required IReadOnlyList<PayBandSummaryModel>? PayBandSummary { get; set; }
+
+    /// <inheritdoc/>
+    public void RedactHrFields() => PayBandSummary = null;
 }

@@ -41,12 +41,12 @@ export class EmployeeTerminateModalComponent {
   private readonly fb = inject(FormBuilder);
 
   readonly employeeId = input.required<number>();
-  readonly vacationHoursBalance = input.required<number>();
+  readonly vacationHoursBalance = input.required<number | null>();
   readonly open = model(false);
   readonly terminated = output<void>();
 
   protected readonly terminationTypeOptions = TERMINATION_TYPE_OPTIONS.map((t) => ({ value: t, label: t }));
-  protected readonly hasVacationBalance = computed(() => this.vacationHoursBalance() > 0);
+  protected readonly hasVacationBalance = computed(() => (this.vacationHoursBalance() ?? 0) > 0);
 
   protected readonly currentStep = signal<TerminateWizardStep>(1);
   protected readonly isSubmitting = signal(false);

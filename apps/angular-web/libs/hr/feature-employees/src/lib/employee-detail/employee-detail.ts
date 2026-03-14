@@ -1,4 +1,5 @@
 import { CurrencyPipe, SlicePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -117,6 +118,11 @@ export class EmployeeDetailComponent implements OnInit {
   protected readonly isLoadingPayHistory = signal(false);
   protected readonly hasDepartmentHistoryError = signal(false);
   protected readonly hasPayHistoryError = signal(false);
+  // Pay history requires the HR role, so a refusal is final and is not retried
+  protected readonly isPayHistoryForbidden = signal(false);
+
+  // Saving requires the HR role. The API withholds marital status from everyone else
+  protected readonly canEdit = computed(() => this.employee()?.maritalStatus !== null);
 
   protected readonly personalInfoForm = this.fb.group({
     firstName: ['', [Validators.required, Validators.maxLength(50)]],
@@ -332,10 +338,22 @@ export class EmployeeDetailComponent implements OnInit {
 
     if (tab === 'history' && !this.departmentHistory() && !this.isLoadingDepartmentHistory()) {
       this.loadDepartmentHistory();
-    } else if (tab === 'payHistory' && !this.payHistory() && !this.isLoadingPayHistory()) {
+    } else if (tab === 'payHistory' && this.needsPayHistory()) {
       this.loadPayHistory();
     } else if (tab === 'allEvents') {
       this.loadAllEventsData();
+    }
+  }
+
+  private needsPayHistory(): boolean {
+    return !this.payHistory() && !this.isLoadingPayHistory() && !this.isPayHistoryForbidden();
+  }
+
+  private onPayHistoryError(error: unknown): void {
+    if (error instanceof HttpErrorResponse && error.status === 403) {
+      this.isPayHistoryForbidden.set(true);
+    } else {
+      this.hasPayHistoryError.set(true);
     }
   }
 
@@ -346,7 +364,7 @@ export class EmployeeDetailComponent implements OnInit {
     }
 
     const needsDepartmentHistory = !this.departmentHistory() && !this.isLoadingDepartmentHistory();
-    const needsPayHistory = !this.payHistory() && !this.isLoadingPayHistory();
+    const needsPayHistory = this.needsPayHistory();
 
     if (needsDepartmentHistory && needsPayHistory) {
       this.hasDepartmentHistoryError.set(false);
@@ -361,8 +379,8 @@ export class EmployeeDetailComponent implements OnInit {
           }),
         ),
         payHistory: this.hrApi.getPayHistory(id).pipe(
-          catchError(() => {
-            this.hasPayHistoryError.set(true);
+          catchError((error: unknown) => {
+            this.onPayHistoryError(error);
             return of(null);
           }),
         ),
@@ -422,9 +440,9 @@ export class EmployeeDetailComponent implements OnInit {
           this.payHistory.set(history);
           this.isLoadingPayHistory.set(false);
         },
-        error: () => {
+        error: (error: unknown) => {
           this.isLoadingPayHistory.set(false);
-          this.hasPayHistoryError.set(true);
+          this.onPayHistoryError(error);
         },
       });
   }

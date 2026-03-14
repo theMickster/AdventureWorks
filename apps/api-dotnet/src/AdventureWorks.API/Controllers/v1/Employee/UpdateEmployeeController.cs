@@ -1,6 +1,7 @@
 using AdventureWorks.API.libs.InternalHelpers;
 using AdventureWorks.Application.Features.HumanResources.Commands;
 using AdventureWorks.Application.Features.HumanResources.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.HumanResources;
 using Asp.Versioning;
 using MediatR;
@@ -18,7 +19,7 @@ namespace AdventureWorks.API.Controllers.v1.Employee;
 [ApiExplorerSettings(GroupName = "Human Resources")]
 [Produces("application/json")]
 [Route("api/v{version:apiVersion}/employees/{id:int}", Name = "UpdateEmployeeControllerV1")]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.HrPolicy)]
 public sealed class UpdateEmployeeController : ControllerBase
 {
     private readonly ILogger<UpdateEmployeeController> _logger;
@@ -45,12 +46,14 @@ public sealed class UpdateEmployeeController : ControllerBase
     /// <response code="200">Employee updated successfully</response>
     /// <response code="400">Invalid input data</response>
     /// <response code="401">Unauthorized - authentication required</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="404">Employee not found</response>
     /// <response code="500">Internal server error</response>
     [HttpPut]
     [ProducesResponseType(typeof(EmployeeModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> PutAsync(int id, [FromBody] EmployeeUpdateModel? inputModel)
@@ -108,6 +111,7 @@ public sealed class UpdateEmployeeController : ControllerBase
     /// <response code="200">Employee updated successfully</response>
     /// <response code="400">Invalid patch document or validation error</response>
     /// <response code="401">Unauthorized - authentication required</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="404">Employee not found</response>
     /// <response code="500">Internal server error</response>
     [HttpPatch]
@@ -115,6 +119,7 @@ public sealed class UpdateEmployeeController : ControllerBase
     [ProducesResponseType(typeof(EmployeeModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> PatchAsync(int id, [FromBody] JsonPatchDocument<EmployeeUpdateModel>? patchDocument)

@@ -2,7 +2,7 @@ import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, OnInit, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
-import { SkeletonComponent } from '@adventureworks-web/shared/ui';
+import { EmptyStateComponent, SkeletonComponent } from '@adventureworks-web/shared/ui';
 import { HrDashboardStore } from '../stores/hr-dashboard.store';
 import { HeadcountChartComponent } from '../headcount-chart/headcount-chart';
 import { TenureChartComponent } from '../tenure-chart/tenure-chart';
@@ -24,7 +24,14 @@ const RELATIVE_TIME_TICK_MS = 30_000;
 @Component({
   selector: 'aw-hr-dashboard',
   standalone: true,
-  imports: [CurrencyPipe, DecimalPipe, SkeletonComponent, HeadcountChartComponent, TenureChartComponent],
+  imports: [
+    CurrencyPipe,
+    DecimalPipe,
+    EmptyStateComponent,
+    SkeletonComponent,
+    HeadcountChartComponent,
+    TenureChartComponent,
+  ],
   templateUrl: './dashboard.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

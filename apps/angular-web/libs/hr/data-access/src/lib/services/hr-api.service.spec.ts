@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ENVIRONMENT } from '@adventureworks-web/shared/util';
+import { ENVIRONMENT, SKIP_FORBIDDEN_TOAST } from '@adventureworks-web/shared/util';
 import { HrApiService } from './hr-api.service';
 import type { Employee } from '../models/employee.model';
 import type { EmployeeOrgTreeItem } from '../models/employee-org-tree-item.model';
@@ -525,6 +525,7 @@ describe('HrApiService', () => {
 
       const req = httpTesting.expectOne(`${BASE_URL}/v1/employees/250/pay-history`);
       expect(req.request.method).toBe('GET');
+      expect(req.request.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
       req.flush(mockPayHistory);
     });
   });

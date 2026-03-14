@@ -31,5 +31,5 @@ export interface EmployeeAggregates {
   readonly departmentCount: number;
   readonly departmentHeadcounts: DepartmentHeadcountSummary[];
   readonly tenureDistribution: TenureDistribution;
-  readonly payBandSummary: PayBandSummary[];
+  readonly payBandSummary: PayBandSummary[] | null;
 }

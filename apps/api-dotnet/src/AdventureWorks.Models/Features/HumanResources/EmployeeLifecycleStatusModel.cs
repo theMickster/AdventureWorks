@@ -4,7 +4,7 @@ namespace AdventureWorks.Models.Features.HumanResources;
 /// Output model representing aggregated employee lifecycle status.
 /// Combines data from Employee, Person, EmployeeDepartmentHistory, and EmployeePayHistory.
 /// </summary>
-public sealed class EmployeeLifecycleStatusModel
+public sealed class EmployeeLifecycleStatusModel : IHrRestrictedModel
 {
     /// <summary>
     /// Employee's BusinessEntityId.
@@ -56,24 +56,24 @@ public sealed class EmployeeLifecycleStatusModel
     public DateTime? DepartmentStartDate { get; set; }
 
     /// <summary>
-    /// Current pay rate (most recent EmployeePayHistory.Rate).
+    /// Current pay rate (most recent EmployeePayHistory.Rate). Null unless the caller has the HR or Admin role.
     /// </summary>
     public decimal? CurrentPayRate { get; set; }
 
     /// <summary>
-    /// Effective date of current pay rate (most recent EmployeePayHistory.RateChangeDate).
+    /// Effective date of current pay rate (most recent EmployeePayHistory.RateChangeDate). Null unless the caller has the HR or Admin role.
     /// </summary>
     public DateTime? PayRateEffectiveDate { get; set; }
 
     /// <summary>
-    /// Current vacation hours balance.
+    /// Current vacation hours balance. Null unless the caller has the HR or Admin role.
     /// </summary>
-    public short VacationHoursBalance { get; set; }
+    public short? VacationHoursBalance { get; set; }
 
     /// <summary>
-    /// Current sick leave hours balance.
+    /// Current sick leave hours balance. Null unless the caller has the HR or Admin role.
     /// </summary>
-    public short SickLeaveHoursBalance { get; set; }
+    public short? SickLeaveHoursBalance { get; set; }
 
     /// <summary>
     /// Whether the employee is eligible for rehire.
@@ -85,4 +85,13 @@ public sealed class EmployeeLifecycleStatusModel
     /// Number of times the employee has been rehired (count of terminated assignments).
     /// </summary>
     public int? RehireCount { get; set; }
+
+    /// <inheritdoc/>
+    public void RedactHrFields()
+    {
+        CurrentPayRate = null;
+        PayRateEffectiveDate = null;
+        VacationHoursBalance = null;
+        SickLeaveHoursBalance = null;
+    }
 }

@@ -1,3 +1,4 @@
+using AdventureWorks.API.libs.Filters;
 using AdventureWorks.Application.Exceptions;
 using AdventureWorks.Application.Features.AddressManagement.Validators;
 using AdventureWorks.Application.Helpers;
@@ -97,6 +98,7 @@ internal static class RegisterServices
         builder.Services.AddControllers(options =>
             {
                 options.ReturnHttpNotAcceptable = true;
+                options.Filters.Add<HrDataProtectionFilter>();
             })
             .AddNewtonsoftJson(options =>
             {

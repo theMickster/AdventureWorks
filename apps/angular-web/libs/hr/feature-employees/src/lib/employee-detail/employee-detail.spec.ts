@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -291,8 +292,8 @@ describe('EmployeeDetailComponent', () => {
         middleName: '',
         lastName: mockEmployee.lastName,
         jobTitle: mockEmployee.jobTitle,
-        maritalStatus: mockEmployee.maritalStatus,
-        gender: mockEmployee.gender,
+        maritalStatus: 'S',
+        gender: 'F',
       });
       expect(fixture.nativeElement.querySelector('#aw-employee-detail-personal-form')).toBeTruthy();
       expect(fixture.nativeElement.querySelector('#aw-employee-detail-edit-btn')).toBeFalsy();
@@ -326,7 +327,7 @@ describe('EmployeeDetailComponent', () => {
         suffix: mockEmployee.suffix,
         jobTitle: 'Principal Engineer',
         maritalStatus: 'M',
-        gender: mockEmployee.gender,
+        gender: 'F',
       };
       expect(mockHrApi.updateEmployee).toHaveBeenCalledWith(mockEmployee.id, expectedPayload);
       expect(component['employee']()).toEqual(updatedEmployee);
@@ -689,6 +690,87 @@ describe('EmployeeDetailComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('#aw-employee-detail-all-events')).toBeTruthy();
+    });
+  });
+
+  describe('Caller without the HR role', () => {
+    const redactedEmployee: Employee = {
+      ...mockEmployee,
+      nationalIdNumber: null,
+      birthDate: null,
+      maritalStatus: null,
+      gender: null,
+      vacationHours: null,
+      sickLeaveHours: null,
+    };
+    const redactedLifecycle: EmployeeLifecycleStatus = {
+      ...mockActiveLifecycle,
+      currentPayRate: null,
+      payRateEffectiveDate: null,
+      vacationHoursBalance: null,
+      sickLeaveHoursBalance: null,
+    };
+    const forbidden = () => throwError(() => new HttpErrorResponse({ status: 403 }));
+
+    function valuesOf(fixture: { nativeElement: HTMLElement }, cardId: string): string[] {
+      return Array.from(fixture.nativeElement.querySelectorAll(`#${cardId} dd`), (dd) => dd.textContent?.trim() ?? '');
+    }
+
+    it('shows a dash for each redacted value instead of a default', async () => {
+      const { fixture } = await setup({ employee: redactedEmployee, lifecycle: redactedLifecycle });
+
+      // Name, then marital status, gender and birth date
+      expect(valuesOf(fixture, 'aw-employee-detail-personal-card').slice(1)).toEqual(['—', '—', '—']);
+      expect(valuesOf(fixture, 'aw-employee-detail-pto-card')).toEqual(['—', '—']);
+      expect(valuesOf(fixture, 'aw-employee-detail-employment-card').at(-1)).toBe('—');
+    });
+
+    it('offers no Edit button, because saving requires the HR role', async () => {
+      const { fixture } = await setup({ employee: redactedEmployee, lifecycle: redactedLifecycle });
+
+      expect(fixture.nativeElement.querySelector('#aw-employee-detail-edit-btn')).toBeFalsy();
+    });
+
+    it('offers the Edit button when the personal fields are visible', async () => {
+      const { fixture } = await setup();
+
+      expect(fixture.nativeElement.querySelector('#aw-employee-detail-edit-btn')).toBeTruthy();
+    });
+
+    it('shows the restricted state, not a load error, on the Pay History tab', async () => {
+      const { fixture, component, mockHrApi } = await setup();
+      mockHrApi.getPayHistory.mockReturnValue(forbidden());
+
+      component['onTabChange']('payHistory');
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('#aw-employee-detail-pay-history-forbidden')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('#aw-employee-detail-pay-history-error')).toBeFalsy();
+    });
+
+    it('still shows department history on All Events, with a notice that pay history is restricted', async () => {
+      const { fixture, component, mockHrApi } = await setup();
+      mockHrApi.getPayHistory.mockReturnValue(forbidden());
+
+      component['onTabChange']('allEvents');
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('#aw-employee-detail-all-events-pay-forbidden')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('#aw-employee-detail-all-events')).toBeTruthy();
+      expect(fixture.nativeElement.querySelector('#aw-employee-detail-all-events-pay-error')).toBeFalsy();
+    });
+
+    it('does not request pay history again after it was refused', async () => {
+      const { fixture, component, mockHrApi } = await setup();
+      mockHrApi.getPayHistory.mockReturnValue(forbidden());
+
+      component['onTabChange']('payHistory');
+      fixture.detectChanges();
+      component['onTabChange']('allEvents');
+      component['onTabChange']('payHistory');
+      fixture.detectChanges();
+
+      expect(mockHrApi.getPayHistory).toHaveBeenCalledTimes(1);
     });
   });
 });

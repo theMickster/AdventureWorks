@@ -84,7 +84,14 @@
         <aw-department-timeline id="aw-employee-detail-history" [departmentHistory]="history" />
       }
     } @else if (activeTab() === 'payHistory') {
-      @if (hasPayHistoryError()) {
+      @if (isPayHistoryForbidden()) {
+        <aw-empty-state
+          fieldId="aw-employee-detail-pay-history-forbidden"
+          icon="fa-solid fa-lock"
+          title="Pay history restricted"
+          description="Viewing pay history requires the HR role."
+        />
+      } @else if (hasPayHistoryError()) {
         <div id="aw-employee-detail-pay-history-error" class="alert alert-error" role="alert">
           <span>Failed to load pay history. Please try again.</span>
           <button type="button" class="btn btn-sm" (click)="onRetryPayHistory()">Retry</button>
@@ -104,6 +111,14 @@
           <span>Failed to load department history. Please try again.</span>
           <button type="button" class="btn btn-sm" (click)="onRetryDepartmentHistory()">Retry</button>
         </div>
+      }
+      @if (isPayHistoryForbidden()) {
+        <aw-empty-state
+          fieldId="aw-employee-detail-all-events-pay-forbidden"
+          icon="fa-solid fa-lock"
+          title="Pay history restricted"
+          description="Viewing pay history requires the HR role."
+        />
       }
       @if (hasPayHistoryError()) {
         <div id="aw-employee-detail-all-events-pay-error" class="alert alert-error" role="alert">
@@ -185,7 +200,7 @@
                 />
                 <dl class="grid grid-cols-2 gap-1 text-sm">
                   <dt class="text-secondary">Birth Date</dt>
-                  <dd>{{ e.birthDate | slice: 0 : 10 }}</dd>
+                  <dd>{{ (e.birthDate | slice: 0 : 10) ?? '—' }}</dd>
                 </dl>
               </form>
             } @else {
@@ -193,11 +208,11 @@
                 <dt class="text-secondary">Name</dt>
                 <dd>{{ e.firstName }} {{ e.middleName ? e.middleName + ' ' : '' }}{{ e.lastName }}</dd>
                 <dt class="text-secondary">Marital Status</dt>
-                <dd>{{ e.maritalStatus === 'M' ? 'Married' : 'Single' }}</dd>
+                <dd>{{ e.maritalStatus ? (e.maritalStatus === 'M' ? 'Married' : 'Single') : '—' }}</dd>
                 <dt class="text-secondary">Gender</dt>
-                <dd>{{ e.gender === 'M' ? 'Male' : 'Female' }}</dd>
+                <dd>{{ e.gender ? (e.gender === 'M' ? 'Male' : 'Female') : '—' }}</dd>
                 <dt class="text-secondary">Birth Date</dt>
-                <dd>{{ e.birthDate | slice: 0 : 10 }}</dd>
+                <dd>{{ (e.birthDate | slice: 0 : 10) ?? '—' }}</dd>
               </dl>
             }
             <div card-actions>
@@ -219,7 +234,7 @@
                 >
                   Cancel
                 </button>
-              } @else {
+              } @else if (canEdit()) {
                 <button
                   id="aw-employee-detail-edit-btn"
                   type="button"
@@ -250,9 +265,9 @@
           <aw-card fieldId="aw-employee-detail-pto-card" title="PTO Balances">
             <dl class="grid grid-cols-2 gap-1 text-sm">
               <dt class="text-secondary">Vacation Hours</dt>
-              <dd>{{ l.vacationHoursBalance }}</dd>
+              <dd>{{ l.vacationHoursBalance ?? '—' }}</dd>
               <dt class="text-secondary">Sick Leave Hours</dt>
-              <dd>{{ l.sickLeaveHoursBalance }}</dd>
+              <dd>{{ l.sickLeaveHoursBalance ?? '—' }}</dd>
             </dl>
           </aw-card>
 

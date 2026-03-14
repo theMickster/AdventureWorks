@@ -77,28 +77,37 @@
     <div class="card bg-base-100 shadow">
       <div class="card-body">
         <h2 class="card-title">Pay Band Summary by Department Group</h2>
-        <div class="overflow-x-auto">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Department Group</th>
-                <th>Average Rate</th>
-                <th>Min Rate</th>
-                <th>Max Rate</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (band of data.payBandSummary; track band.departmentGroup) {
+        @if (data.payBandSummary; as bands) {
+          <div class="overflow-x-auto">
+            <table class="table">
+              <thead>
                 <tr>
-                  <td>{{ band.departmentGroup }}</td>
-                  <td>{{ band.averageRate | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
-                  <td>{{ band.minRate | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
-                  <td>{{ band.maxRate | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+                  <th>Department Group</th>
+                  <th>Average Rate</th>
+                  <th>Min Rate</th>
+                  <th>Max Rate</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                @for (band of bands; track band.departmentGroup) {
+                  <tr>
+                    <td>{{ band.departmentGroup }}</td>
+                    <td>{{ band.averageRate | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+                    <td>{{ band.minRate | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+                    <td>{{ band.maxRate | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <aw-empty-state
+            fieldId="aw-hr-dashboard-pay-bands-forbidden"
+            icon="fa-solid fa-lock"
+            title="Pay bands restricted"
+            description="Viewing pay bands requires the HR role."
+          />
+        }
       </div>
     </div>
   }

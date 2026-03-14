@@ -28,7 +28,7 @@ describe('EmployeeTerminateModalComponent', () => {
     vi.restoreAllMocks();
   });
 
-  async function setup(options: { vacationHoursBalance?: number; terminateError?: boolean } = {}) {
+  async function setup(options: { vacationHoursBalance?: number | null; terminateError?: boolean } = {}) {
     const mockHrApi = {
       terminateEmployee: vi
         .fn()
@@ -44,7 +44,10 @@ describe('EmployeeTerminateModalComponent', () => {
     ]);
 
     fixture.componentRef.setInput('employeeId', 2);
-    fixture.componentRef.setInput('vacationHoursBalance', options.vacationHoursBalance ?? 0);
+    fixture.componentRef.setInput(
+      'vacationHoursBalance',
+      options.vacationHoursBalance === undefined ? 0 : options.vacationHoursBalance,
+    );
     fixture.detectChanges();
     stubDialog(fixture);
     fixture.componentRef.setInput('open', true);
@@ -104,6 +107,12 @@ describe('EmployeeTerminateModalComponent', () => {
     const { component } = await setup({ vacationHoursBalance: 10 });
 
     expect(component['hasVacationBalance']()).toBe(true);
+  });
+
+  it('treats a redacted vacation balance as no balance', async () => {
+    const { component } = await setup({ vacationHoursBalance: null });
+
+    expect(component['hasVacationBalance']()).toBe(false);
   });
 
   it('blocks Next when reason is empty', async () => {

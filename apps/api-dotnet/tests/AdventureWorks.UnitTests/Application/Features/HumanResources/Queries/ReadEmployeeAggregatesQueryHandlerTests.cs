@@ -205,14 +205,14 @@ public sealed class ReadEmployeeAggregatesQueryHandlerTests : UnitTestBase
 
         using (new AssertionScope())
         {
-            result.PayBandSummary.Count.Should().Be(2);
+            result.PayBandSummary!.Count.Should().Be(2);
 
-            var rd = result.PayBandSummary.First(x => x.DepartmentGroup == "Research and Development");
+            var rd = result.PayBandSummary!.First(x => x.DepartmentGroup == "Research and Development");
             rd.AverageRate.Should().Be(50.00m);
             rd.MinRate.Should().Be(40.00m);
             rd.MaxRate.Should().Be(60.00m);
 
-            var sm = result.PayBandSummary.First(x => x.DepartmentGroup == "Sales and Marketing");
+            var sm = result.PayBandSummary!.First(x => x.DepartmentGroup == "Sales and Marketing");
             sm.AverageRate.Should().Be(30.00m);
             sm.MinRate.Should().Be(30.00m);
             sm.MaxRate.Should().Be(30.00m);
@@ -236,9 +236,9 @@ public sealed class ReadEmployeeAggregatesQueryHandlerTests : UnitTestBase
 
         using (new AssertionScope())
         {
-            result.PayBandSummary.Count.Should().Be(1);
-            result.PayBandSummary[0].DepartmentGroup.Should().Be("Research and Development");
-            result.PayBandSummary[0].AverageRate.Should().Be(50.00m);
+            result.PayBandSummary!.Count.Should().Be(1);
+            result.PayBandSummary![0].DepartmentGroup.Should().Be("Research and Development");
+            result.PayBandSummary![0].AverageRate.Should().Be(50.00m);
         }
     }
 
