@@ -4,26 +4,26 @@ Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-31. Re-query ADO befo
 
 ## Where Things Stand
 
-| Epic                                                                                                 | Initiative | State       | Features                          | Stories               |
-| ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | --------------------------------- | --------------------- |
-| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 4 of 20 Done, 16 New              | 13 of 62 Done, 49 New |
-| [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 1 of 12 Done, 11 New              | 9 of 11 Done, 2 New   |
-| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 3 In Progress, 4 New | 19 open               |
-| [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New | 10 open               |
+| Epic                                                                                                 | Initiative | State       | Features                            | Stories                            |
+| ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | ----------------------------------- | ---------------------------------- |
+| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 5 of 20 Done, 1 In Progress, 14 New | 17 of 62 Done, 1 Committed, 44 New |
+| [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 1 of 12 Done, 1 In Progress, 10 New | 10 of 11 Done, 1 New               |
+| [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 3 In Progress, 4 New   | 19 open                            |
+| [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New   | 10 open                            |
 
 ## What's Next
 
 The API comes first.
 
-| Step | Work                                                                         | Why here                                        |
-| ---- | ---------------------------------------------------------------------------- | ----------------------------------------------- |
-| 1    | Seeder 1028: finish 1133 and 1138                                            | Story 1096 (wave 2) waits on 1028               |
-| 2    | API wave 2: 1062 and 931 are Done; the rest is open                          | 1067, 1073 and 1086 no longer wait on 1062      |
-| 3    | Seeder 1030 and 1037, alongside wave 2                                       | Wave 3 stories 1085, 1089 and 1101 wait on them |
-| 4    | API wave 3, then wave 4; fill-ins when unblocked                             | The epic's build order                          |
-| 5    | Rest of the Seeder: 1029, 1031, 1034, 1032, 1038, 1033, 1035, 1036           | Dependency order                                |
-| 6    | Polyglot Functions, in the [recommended order](#polyglot-functions-epic-569) | After the API and Seeder                        |
-| 7    | [Real-Time Dashboard](#real-time-dashboard-epic-563): 774, 775, 776          | After the API and Seeder                        |
+| Step | Work                                                                         | Why here                                             |
+| ---- | ---------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 1    | Seeder 1028: finish 1138, its last story                                     | Story 1096 (wave 2) waits on 1028                    |
+| 2    | API wave 2: finish 1067 (Committed), then 1076 and 1082                      | 1067 closes feature 1045; 1076 and 1082 unblock 1079 |
+| 3    | Seeder 1030 and 1037, alongside wave 2                                       | Wave 3 stories 1085, 1089 and 1101 wait on them      |
+| 4    | API wave 3, then wave 4; fill-ins when unblocked                             | The epic's build order                               |
+| 5    | Rest of the Seeder: 1029, 1031, 1034, 1032, 1038, 1033, 1035, 1036           | Dependency order                                     |
+| 6    | Polyglot Functions, in the [recommended order](#polyglot-functions-epic-569) | After the API and Seeder                             |
+| 7    | [Real-Time Dashboard](#real-time-dashboard-epic-563): 774, 775, 776          | After the API and Seeder                             |
 
 ## API Round 3 (Epic 1040)
 
@@ -52,17 +52,17 @@ Wave 1 is Done: features 1041 to 1044. Story 1074 found every ledger case under 
 
 ### Wave 2
 
-Stories 1062 (app roles and authorization policies) and 931 are Done. Every story that waited only on 1062 can start, subject to the wave rule.
+Feature 1047 is Done, and so are stories 1062 (app roles and authorization policies), 1073 (pay history and HR redaction) and 931. Story 1067 is Committed; 1073 already put the HR policy on employee PUT and PATCH. Every story that waited only on 1062 can start, subject to the wave rule.
 
-| Feature                                        | Stories                                                                                                                                                           |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1045 Role-based authorization and HR redaction | 1062 App roles and policies (Done) → 931 Department reporting authorization (Done), 1067 Roles on existing writes, 1073 Restrict pay history and redact HR fields |
-| 1046 Complete sales order detail               | 1071 Shipping, payment, currency and sales reasons; 1078 Product, offer and tracking on lines                                                                     |
-| 1047 Exchange and tax rates                    | 1072 Exchange rate history → 1077 Convert at a historical rate; 1081 State tax rates                                                                              |
-| 1048 Special offers                            | 1076 Extend the No Discount offer; 1082 Offers a product qualifies for; 1086 Create and update offers → 1091 Assign products → 1096 Seeder: offers from a recipe  |
-| 1049 Order quote                               | 1079 Line pricing with best offer → 1084 Tax, freight and currency                                                                                                |
+| Feature                                        | Stories                                                                                                                                                                              |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1045 Role-based authorization and HR redaction | 1062 App roles and policies (Done) → 931 Department reporting authorization (Done), 1067 Roles on existing writes (Committed), 1073 Restrict pay history and redact HR fields (Done) |
+| 1046 Complete sales order detail               | 1071 Shipping, payment, currency and sales reasons; 1078 Product, offer and tracking on lines                                                                                        |
+| 1047 Exchange and tax rates (Done)             | 1072 Exchange rate history → 1077 Convert at a historical rate; 1081 State tax rates                                                                                                 |
+| 1048 Special offers                            | 1076 Extend the No Discount offer; 1082 Offers a product qualifies for; 1086 Create and update offers → 1091 Assign products → 1096 Seeder: offers from a recipe                     |
+| 1049 Order quote                               | 1079 Line pricing with best offer → 1084 Tax, freight and currency                                                                                                                   |
 
-Cross-feature waits: 1096 also needs Seeder 1028. 1079 needs 1076 and 1082. 1084 needs 1077, 1079 and 1081.
+Cross-feature waits: 1096 also needs Seeder 1028. 1079 needs 1076 and 1082. 1084 needs 1079.
 
 ### Wave 3
 
@@ -90,7 +90,7 @@ Feature 1055, material requirements planning: 1102 Start a planning run → 1107
 
 ### Critical Path to Order Placement
 
-1072 → 1077 → 1084 → 1085, then 1095 closes the cancel path. Story 1085 also needs 1083, 1087, 1093 and Seeder 1030.
+1076 and 1082 → 1079 → 1084 → 1085, then 1095 closes the cancel path. Story 1085 also needs 1083, 1087, 1093 and Seeder 1030.
 
 ### Blockers from the Seeder
 
@@ -107,12 +107,12 @@ Feature 1055, material requirements planning: 1102 Start a planning run → 1107
 
 ## Seeder (Epic 1026)
 
-A Seeder library, CLI and API. Feature 1027 is Done and the other 11 are New. All 12 have descriptions and acceptance criteria. Only 1027 (1128 to 1130, all Done) and 1028 (1131 to 1138; 1133 and 1138 are New, the rest Done) have user stories; for the rest, the acceptance criteria should become the story tests. Three bugs sit under 1037: 1039 (Done; its closure rests on reading the code, not on a test run), 1126 Hire endpoint bypasses the 90-day rehire wait (New) and 1127 Duplicate hire on the same date returns a 500 (New).
+A Seeder library, CLI and API. Feature 1027 is Done, 1028 is In Progress and the other 10 are New. All 12 have descriptions and acceptance criteria. Only 1027 (1128 to 1130, all Done) and 1028 (1131 to 1138; 1138 is New, the rest Done) have user stories; for the rest, the acceptance criteria should become the story tests. Three bugs sit under 1037: 1039 (Done; its closure rests on reading the code, not on a test run), 1126 Hire endpoint bypasses the 90-day rehire wait (New) and 1127 Duplicate hire on the same date returns a 500 (New).
 
 | Feature                                               | Waits on               | Scope                                                                                                                                             |
 | ----------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1027 Database target safety guard (Done)              | none                   | Move `DualRoleSafetyValidator` into `libs/dotnet/AdventureWorks.DatabaseSafety` and add the dev-database opt-in; DbReset behavior does not change |
-| 1028 Library foundation                               | 1027 (Done)            | `tools/seeder/`: recipe pipeline, data distributions, mangling, preset loader; the guard runs before any step                                     |
+| 1028 Library foundation (In Progress)                 | 1027 (Done)            | `tools/seeder/`: recipe pipeline, data distributions, mangling, preset loader; the guard runs before any step                                     |
 | 1029 Person and customer write repositories           | none                   | Person write path in one transaction, customer account number, credit cards                                                                       |
 | 1030 Sales order write path                           | none                   | Header, detail and sales reason mappings and aggregate insert; currency rate write                                                                |
 | 1031 Customer and store seeding                       | 1028, 1029             | Factories, recipes and scenes for individual customers and stores                                                                                 |
@@ -178,7 +178,7 @@ Stories 827 (email notifications) and 796 (APIM) are Removed.
 | [937](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/937) Purchasing and Vendor Management | [977](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/977), [978](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/978), [979](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/979), [980](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/980)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [565](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/565) Testing Foundation               | [669](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/669), [670](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/670), [671](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/671), [672](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/672), [923](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/923)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [570](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/570) IaC and CI/CD                    | [643](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/643), [644](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/644), [645](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/645), [646](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/646), [647](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/647)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| [1040](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040) API Round 3 (epic open)        | [1041](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1041), [1042](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1042), [1043](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1043), [1044](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1044)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| [1040](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040) API Round 3 (epic open)        | [1041](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1041), [1042](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1042), [1043](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1043), [1044](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1044), [1047](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1047)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [569](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) Polyglot Functions (epic open)   | [609](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/609), [610](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/610)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [563](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563) Real-Time Dashboard (epic open)  | [773](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/773), [777](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/777)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
@@ -193,4 +193,4 @@ No open AdventureWorks story adds Angular screens for the Round 3 endpoints or f
 
 ---
 
-**Version** 4.5, last updated 2026-12-31.
+**Version** 4.6, last updated 2026-12-31.
