@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.ProductReview.Commands;
 using AdventureWorks.Application.Features.ProductReview.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.ProductReview;
 using Asp.Versioning;
 using MediatR;
@@ -12,7 +13,7 @@ namespace AdventureWorks.API.Controllers.v1.ProductReviews;
 /// The controller that coordinates updating a product review.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.SalesOrProductionPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "ProductReview")]
 [Produces("application/json")]
@@ -45,11 +46,13 @@ public sealed class UpdateProductReviewController : ControllerBase
     /// <response code="200">Product review updated successfully</response>
     /// <response code="400">Invalid review ID or payload</response>
     /// <response code="401">Unauthorized</response>
+    /// <response code="403">Forbidden - the Sales, Production or Admin role is required.</response>
     [HttpPut]
     [Consumes("application/json")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(ProductReviewModel))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> UpdateProductReviewAsync(
         int reviewId,
         [FromBody] ProductReviewUpdateModel? model,

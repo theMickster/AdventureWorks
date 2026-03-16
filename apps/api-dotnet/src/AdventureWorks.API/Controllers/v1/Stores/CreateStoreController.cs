@@ -1,5 +1,6 @@
 ﻿using AdventureWorks.Application.Features.Sales.Commands;
 using AdventureWorks.Application.Features.Sales.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.Sales;
 using Asp.Versioning;
 using MediatR;
@@ -13,7 +14,7 @@ namespace AdventureWorks.API.Controllers.v1.Stores;
 /// </summary>
 /// <remarks></remarks>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.SalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Store")]
 [Produces("application/json")]
@@ -44,6 +45,7 @@ public sealed class CreateStoreController : ControllerBase
     /// <returns></returns>
     [HttpPost]
     [Produces(typeof(StoreModel))]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> PostAsync([FromBody] StoreCreateModel? inputModel)
     {
         if (inputModel == null)

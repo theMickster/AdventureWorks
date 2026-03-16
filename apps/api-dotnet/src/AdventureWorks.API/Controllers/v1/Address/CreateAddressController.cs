@@ -1,5 +1,6 @@
 ﻿using AdventureWorks.Application.Features.AddressManagement.Commands;
 using AdventureWorks.Application.Features.AddressManagement.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.AddressManagement;
 using Asp.Versioning;
 using MediatR;
@@ -13,7 +14,7 @@ namespace AdventureWorks.API.Controllers.v1.Address;
 /// </summary>
 /// <remarks></remarks>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.HrOrSalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Address")]
 [Produces("application/json")]
@@ -40,6 +41,7 @@ public sealed class CreateAddressController : ControllerBase
     /// <returns></returns>
     [HttpPost]
     [Produces(typeof(AddressModel))]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> PostAsync([FromBody] AddressCreateModel? inputModel)
     {
         if (inputModel == null)

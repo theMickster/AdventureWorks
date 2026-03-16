@@ -1,4 +1,5 @@
 using AdventureWorks.Application.Features.ProductReview.Commands;
+using AdventureWorks.Common.Constants;
 using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +11,7 @@ namespace AdventureWorks.API.Controllers.v1.ProductReviews;
 /// The controller that coordinates deleting a product review.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.SalesOrProductionPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "ProductReview")]
 [Produces("application/json")]
@@ -42,11 +43,13 @@ public sealed class DeleteSingleProductReviewController : ControllerBase
     /// <response code="204">Product review deleted successfully</response>
     /// <response code="400">Invalid review ID</response>
     /// <response code="401">Unauthorized</response>
+    /// <response code="403">Forbidden - the Sales, Production or Admin role is required.</response>
     /// <response code="404">Product review not found</response>
     [HttpDelete]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteProductReviewAsync(
         int reviewId,

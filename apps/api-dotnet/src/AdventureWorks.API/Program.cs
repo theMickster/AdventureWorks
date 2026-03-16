@@ -88,6 +88,12 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole(AuthorizationConstants.ProductionRole, AuthorizationConstants.AdminRole));
     options.AddPolicy(AuthorizationConstants.AdminPolicy, policy =>
         policy.RequireRole(AuthorizationConstants.AdminRole));
+    options.AddPolicy(AuthorizationConstants.HrOrSalesPolicy, policy =>
+        policy.RequireRole(
+            AuthorizationConstants.HrRole, AuthorizationConstants.SalesRole, AuthorizationConstants.AdminRole));
+    options.AddPolicy(AuthorizationConstants.SalesOrProductionPolicy, policy =>
+        policy.RequireRole(
+            AuthorizationConstants.SalesRole, AuthorizationConstants.ProductionRole, AuthorizationConstants.AdminRole));
 });
 
 builder.Services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>

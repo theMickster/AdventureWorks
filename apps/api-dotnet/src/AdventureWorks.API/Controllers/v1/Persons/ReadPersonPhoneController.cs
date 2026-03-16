@@ -11,7 +11,6 @@ namespace AdventureWorks.API.Controllers.v1.Persons;
 /// Controller for retrieving phone numbers for a person.
 /// </summary>
 [ApiController]
-// All authenticated principals are HR administrators by design — object-level role restriction is enforced at token issuance, not at the controller layer.
 [Authorize]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Person")]

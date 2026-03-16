@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Sales.Commands;
 using AdventureWorks.Application.Features.Sales.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.Sales;
 using Asp.Versioning;
 using MediatR;
@@ -12,7 +13,7 @@ namespace AdventureWorks.API.Controllers.v1.Stores;
 /// Controller for reassigning a sales person to a store.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.SalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Store")]
 [Produces("application/json")]
@@ -43,11 +44,13 @@ public sealed class ReassignStoreSalesPersonController : ControllerBase
     /// <response code="201">Sales person reassigned successfully.</response>
     /// <response code="400">Invalid input or business rule violation.</response>
     /// <response code="401">Authentication required.</response>
+    /// <response code="403">Forbidden - the Sales or Admin role is required.</response>
     /// <response code="404">Store not found.</response>
     [HttpPost]
     [ProducesResponseType(typeof(List<StoreSalesPersonAssignmentModel>), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> PostAsync(
         int storeId,

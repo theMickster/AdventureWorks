@@ -1,4 +1,5 @@
 using AdventureWorks.Application.Features.Sales.Commands;
+using AdventureWorks.Common.Constants;
 using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +11,7 @@ namespace AdventureWorks.API.Controllers.v1.Stores;
 /// Controller for deleting a contact from a store.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.SalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Store")]
 [Produces("application/json")]
@@ -40,10 +41,12 @@ public sealed class DeleteStoreContactController : ControllerBase
     /// <returns>No content.</returns>
     /// <response code="204">Contact deleted successfully.</response>
     /// <response code="400">Invalid input.</response>
+    /// <response code="403">Forbidden - the Sales or Admin role is required.</response>
     /// <response code="404">Store contact not found.</response>
     [HttpDelete("{personId:int}/{contactTypeId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteAsync(int storeId, int personId, int contactTypeId, CancellationToken cancellationToken = default)
     {

@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Production.Commands;
 using AdventureWorks.Application.Features.Production.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.Production;
 using Asp.Versioning;
 using MediatR;
@@ -12,7 +13,7 @@ namespace AdventureWorks.API.Controllers.v1.Products;
 /// The controller that coordinates creating product information.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.ProductionPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Products")]
 [Produces("application/json")]
@@ -42,6 +43,7 @@ public sealed class CreateProductController : ControllerBase
     /// <param name="cancellationToken">cancellation token</param>
     [HttpPost]
     [Produces(typeof(ProductDetailModel))]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> PostAsync([FromBody] ProductCreateModel? inputModel, CancellationToken cancellationToken = default)
     {
         if (inputModel == null)

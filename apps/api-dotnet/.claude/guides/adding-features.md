@@ -209,7 +209,7 @@ public sealed class ReadCustomerQueryHandler(
 
 ```csharp
 [ApiController]
-[Authorize]  // Require authentication by default
+[Authorize(Policy = AuthorizationConstants.SalesPolicy)]  // Every write action needs a role policy
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Customer")]
 [Produces("application/json")]
@@ -218,6 +218,7 @@ public sealed class CreateCustomerController(IMediator mediator) : ControllerBas
 {
     [HttpPost]
     [Produces(typeof(CustomerModel))]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> PostAsync([FromBody] CustomerCreateModel? inputModel)
     {
         if (inputModel == null)
@@ -240,7 +241,8 @@ public sealed class CreateCustomerController(IMediator mediator) : ControllerBas
 }
 ```
 
-- If the controller uses `[Authorize]` at class level, a POST action used for reads still inherits that protection — make the intent explicit by adding `[Authorize]` (or `[AllowAnonymous]`) directly on the action so the decision is visible at the call site.
+- `WriteEndpointAuthorizationTests` fails a `POST`, `PUT`, `PATCH` or `DELETE` action that has no role policy. The policy names are in `AuthorizationConstants`.
+- A `POST` action that only reads data keeps a plain `[Authorize]`, put directly on the action so the decision is visible at the call site, and must be added to the read-only list in `WriteEndpointAuthorizationTests`.
 
 ## 10. Write Tests
 

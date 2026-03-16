@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AdventureWorks.IntegrationTests.AuthGate;
 
 /// <summary>
-/// One endpoint per role policy, so tests can exercise the policies that <c>Program</c> registers.
+/// One endpoint per single-role policy, so tests can exercise the policies that <c>Program</c> registers.
 /// </summary>
 /// <remarks>
 /// Added to the test host as an application part. It is never part of the deployed API.

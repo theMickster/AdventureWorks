@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Sales.Commands;
 using AdventureWorks.Application.Features.Sales.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.Sales;
 using Asp.Versioning;
 using MediatR;
@@ -12,7 +13,7 @@ namespace AdventureWorks.API.Controllers.v1.SalesPersons;
 /// The controller that coordinates partial updates to sales person sales configuration.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.SalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "SalesPerson")]
 [Produces("application/json")]
@@ -44,11 +45,13 @@ public sealed class PatchSalesPersonController : ControllerBase
     /// <returns>The updated sales person.</returns>
     /// <response code="200">Sales config updated successfully</response>
     /// <response code="400">Invalid sales person ID or mismatched payload</response>
+    /// <response code="403">Forbidden - the Sales or Admin role is required.</response>
     /// <response code="404">Sales person not found</response>
     [HttpPatch("{salesPersonId:int}/sales-config")]
     [Produces(typeof(SalesPersonModel))]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SalesPersonModel))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> PatchAsync(int salesPersonId, [FromBody] SalesPersonSalesConfigUpdateModel? inputModel, CancellationToken cancellationToken)
     {

@@ -1,5 +1,6 @@
 ﻿using AdventureWorks.Application.Features.AddressManagement.Commands;
 using AdventureWorks.Application.Features.AddressManagement.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.AddressManagement;
 using Asp.Versioning;
 using MediatR;
@@ -11,9 +12,12 @@ namespace AdventureWorks.API.Controllers.v1.Address;
 /// <summary>
 /// The controller that coordinates updating Address information.
 /// </summary>
-/// <remarks></remarks>
+/// <remarks>
+/// Known overlap: Sales may update an employee's address here, although the employee address routes require HR.
+/// Closing it takes a rule that depends on the record, which AB#1045 leaves out of scope.
+/// </remarks>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.HrOrSalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Address")]
 [Produces("application/json")]
@@ -42,6 +46,7 @@ public sealed class UpdateAddressController : ControllerBase
     [HttpPut("{addressId:int}")]
     [Produces(typeof(AddressModel))]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> PutAsync(int addressId, [FromBody] AddressUpdateModel? inputModel)
     {
         if (inputModel == null)

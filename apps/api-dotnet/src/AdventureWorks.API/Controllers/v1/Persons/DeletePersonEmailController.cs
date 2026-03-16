@@ -1,4 +1,5 @@
 using AdventureWorks.Application.Features.Person.Commands;
+using AdventureWorks.Common.Constants;
 using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +11,7 @@ namespace AdventureWorks.API.Controllers.v1.Persons;
 /// Controller for deleting a person's email address.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.HrOrSalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Person")]
 [Produces("application/json")]
@@ -40,11 +41,13 @@ public sealed class DeletePersonEmailController : ControllerBase
     /// <response code="204">Email deleted successfully.</response>
     /// <response code="400">Invalid input.</response>
     /// <response code="401">Unauthenticated.</response>
+    /// <response code="403">Forbidden - the HR, Sales or Admin role is required.</response>
     /// <response code="404">Email address not found.</response>
     [HttpDelete("{emailAddressId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteAsync(
         int personId,

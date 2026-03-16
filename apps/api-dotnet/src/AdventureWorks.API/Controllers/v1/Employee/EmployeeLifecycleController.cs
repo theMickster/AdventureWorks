@@ -1,6 +1,7 @@
 using AdventureWorks.API.libs.InternalHelpers;
 using AdventureWorks.Application.Features.HumanResources.Commands;
 using AdventureWorks.Application.Features.HumanResources.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.HumanResources;
 using Asp.Versioning;
 using MediatR;
@@ -42,12 +43,15 @@ public sealed class EmployeeLifecycleController : ControllerBase
     /// <response code="200">Employee hired successfully</response>
     /// <response code="400">Invalid input data or business rule violation (e.g., employee already active)</response>
     /// <response code="401">Unauthorized - authentication required</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="404">Employee not found</response>
     /// <response code="500">Internal server error</response>
     [HttpPost("{employeeId:int}/lifecycle/hire")]
+    [Authorize(Policy = AuthorizationConstants.HrPolicy)]
     [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> HireAsync(
@@ -115,12 +119,15 @@ public sealed class EmployeeLifecycleController : ControllerBase
     /// <response code="200">Employee terminated successfully</response>
     /// <response code="400">Invalid input data or business rule violation (e.g., employee already terminated)</response>
     /// <response code="401">Unauthorized - authentication required</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="404">Employee not found</response>
     /// <response code="500">Internal server error</response>
     [HttpPost("{employeeId:int}/lifecycle/terminate")]
+    [Authorize(Policy = AuthorizationConstants.HrPolicy)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> TerminateAsync(
@@ -188,12 +195,15 @@ public sealed class EmployeeLifecycleController : ControllerBase
     /// <response code="200">Employee rehired successfully</response>
     /// <response code="400">Invalid input data or business rule violation (e.g., less than 90 days since termination)</response>
     /// <response code="401">Unauthorized - authentication required</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="404">Employee not found</response>
     /// <response code="500">Internal server error</response>
     [HttpPost("{employeeId:int}/lifecycle/rehire")]
+    [Authorize(Policy = AuthorizationConstants.HrPolicy)]
     [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> RehireAsync(
@@ -264,12 +274,15 @@ public sealed class EmployeeLifecycleController : ControllerBase
     /// <response code="201">Transfer completed; location header points to department history.</response>
     /// <response code="400">Invalid input or business rule violation (e.g., inactive employee, invalid department/shift, same assignment).</response>
     /// <response code="401">Unauthorized - authentication required.</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="404">Employee not found.</response>
     /// <response code="409">No active department assignment found to close.</response>
     [HttpPost("{employeeId:int}/department-transfers")]
+    [Authorize(Policy = AuthorizationConstants.HrPolicy)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> TransferAsync(
@@ -321,11 +334,14 @@ public sealed class EmployeeLifecycleController : ControllerBase
     /// <response code="201">Pay change recorded; location header points to pay history.</response>
     /// <response code="400">Invalid input or business rule violation (e.g., rate out of range, invalid frequency, inactive employee).</response>
     /// <response code="401">Unauthorized - authentication required.</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="404">Employee not found.</response>
     [HttpPost("{employeeId:int}/pay-changes")]
+    [Authorize(Policy = AuthorizationConstants.HrPolicy)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RecordPayChangeAsync(
         int employeeId,

@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Sales.Commands;
 using AdventureWorks.Application.Features.Sales.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.Sales;
 using Asp.Versioning;
 using MediatR;
@@ -13,7 +14,7 @@ namespace AdventureWorks.API.Controllers.v1.Stores;
 /// The controller that coordinates updating store information.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.SalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Store")]
 [Produces("application/json")]
@@ -41,9 +42,11 @@ public sealed class UpdateStoreController : ControllerBase
     /// <returns>The updated store.</returns>
     /// <response code="200">Store updated successfully</response>
     /// <response code="400">Invalid store ID or mismatched payload</response>
+    /// <response code="403">Forbidden - the Sales or Admin role is required.</response>
     /// <response code="404">Store not found</response>
     [HttpPut("{storeId:int}")]
     [Produces(typeof(StoreModel))]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> PutAsync(int storeId, [FromBody] StoreUpdateModel? inputModel)
     {
         if (inputModel == null)
@@ -75,12 +78,14 @@ public sealed class UpdateStoreController : ControllerBase
     /// <returns>the updated store</returns>
     /// <response code="200">Store updated successfully</response>
     /// <response code="400">Invalid patch document or store id</response>
+    /// <response code="403">Forbidden - the Sales or Admin role is required.</response>
     /// <response code="404">Store not found</response>
     [HttpPatch("{storeId:int}")]
     [Consumes("application/json-patch+json")]
     [Produces(typeof(StoreModel))]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(StoreModel))]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> PatchAsync(int storeId, [FromBody] JsonPatchDocument<StoreUpdateModel>? patchDocument)
     {

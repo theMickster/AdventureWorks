@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Sales.Commands;
 using AdventureWorks.Application.Features.Sales.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.Sales;
 using Asp.Versioning;
 using MediatR;
@@ -12,7 +13,7 @@ namespace AdventureWorks.API.Controllers.v1.Stores;
 /// Controller for updating a store address's address type.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.SalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Store")]
 [Produces("application/json")]
@@ -43,10 +44,12 @@ public sealed class UpdateStoreAddressController : ControllerBase
     /// <returns>The updated address.</returns>
     /// <response code="200">Address updated successfully.</response>
     /// <response code="400">Invalid input.</response>
+    /// <response code="403">Forbidden - the Sales or Admin role is required.</response>
     /// <response code="404">Store address not found.</response>
     [HttpPatch("{addressId:int}/{addressTypeId:int}")]
     [ProducesResponseType(typeof(StoreAddressModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> PatchAsync(
         int storeId,

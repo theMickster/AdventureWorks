@@ -1,4 +1,5 @@
 using AdventureWorks.Application.Features.Person.Commands;
+using AdventureWorks.Common.Constants;
 using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -10,8 +11,7 @@ namespace AdventureWorks.API.Controllers.v1.Persons;
 /// Controller for deleting a person's phone number.
 /// </summary>
 [ApiController]
-// All authenticated principals are HR administrators by design — object-level role restriction is enforced at token issuance, not at the controller layer.
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.HrOrSalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Person")]
 [Produces("application/json")]
@@ -41,11 +41,13 @@ public sealed class DeletePersonPhoneController : ControllerBase
     /// <response code="204">Phone deleted successfully.</response>
     /// <response code="400">Invalid input.</response>
     /// <response code="401">Unauthenticated.</response>
+    /// <response code="403">Forbidden - the HR, Sales or Admin role is required.</response>
     /// <response code="404">Person or phone number not found.</response>
     [HttpDelete("{phoneNumberTypeId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteAsync(
         int personId,

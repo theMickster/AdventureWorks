@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Person.Commands;
 using AdventureWorks.Application.Features.Person.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.Person;
 using Asp.Versioning;
 using MediatR;
@@ -12,7 +13,7 @@ namespace AdventureWorks.API.Controllers.v1.Persons;
 /// Controller for updating a person's email address.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.HrOrSalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Person")]
 [Produces("application/json")]
@@ -43,11 +44,13 @@ public sealed class UpdatePersonEmailController : ControllerBase
     /// <response code="200">Email updated successfully.</response>
     /// <response code="400">Invalid input.</response>
     /// <response code="401">Unauthenticated.</response>
+    /// <response code="403">Forbidden - the HR, Sales or Admin role is required.</response>
     /// <response code="404">Person or email address not found.</response>
     [HttpPut("{emailAddressId:int}", Name = "GetPersonEmailByCompositeKey")]
     [ProducesResponseType(typeof(PersonEmailModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> PutAsync(
         int personId,

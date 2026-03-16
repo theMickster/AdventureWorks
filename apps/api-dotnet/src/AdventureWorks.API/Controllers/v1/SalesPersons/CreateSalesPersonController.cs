@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Sales.Commands;
 using AdventureWorks.Application.Features.Sales.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.Sales;
 using Asp.Versioning;
 using MediatR;
@@ -12,7 +13,7 @@ namespace AdventureWorks.API.Controllers.v1.SalesPersons;
 /// The controller that coordinates creating sales person information.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.SalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "SalesPerson")]
 [Produces("application/json")]
@@ -42,6 +43,7 @@ public sealed class CreateSalesPersonController : ControllerBase
     /// <returns></returns>
     [HttpPost]
     [Produces(typeof(SalesPersonModel))]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> PostAsync([FromBody] SalesPersonCreateModel? inputModel)
     {
         if (inputModel == null)

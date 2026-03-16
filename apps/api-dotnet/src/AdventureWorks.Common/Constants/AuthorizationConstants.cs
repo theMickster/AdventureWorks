@@ -58,4 +58,14 @@ public static class AuthorizationConstants
     /// Policy that requires <see cref="AdminRole"/>.
     /// </summary>
     public const string AdminPolicy = "RequireAdminRole";
+
+    /// <summary>
+    /// Policy that requires <see cref="HrRole"/>, <see cref="SalesRole"/> or <see cref="AdminRole"/>.
+    /// </summary>
+    public const string HrOrSalesPolicy = "RequireHrOrSalesRole";
+
+    /// <summary>
+    /// Policy that requires <see cref="SalesRole"/>, <see cref="ProductionRole"/> or <see cref="AdminRole"/>.
+    /// </summary>
+    public const string SalesOrProductionPolicy = "RequireSalesOrProductionRole";
 }

@@ -1,4 +1,5 @@
 using AdventureWorks.Application.Features.ProductReview.Commands;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.ProductReview;
 using Asp.Versioning;
 using MediatR;
@@ -11,7 +12,7 @@ namespace AdventureWorks.API.Controllers.v1.ProductReviews;
 /// The controller that coordinates creating a product review.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.SalesOrProductionPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "ProductReview")]
 [Produces("application/json")]
@@ -45,6 +46,7 @@ public sealed class CreateProductReviewController : ControllerBase
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> CreateProductReviewAsync(
         [FromBody] ProductReviewCreateModel? model,
         CancellationToken cancellationToken = default)

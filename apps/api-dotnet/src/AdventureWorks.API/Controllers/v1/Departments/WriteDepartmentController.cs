@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.HumanResources.Commands;
 using AdventureWorks.Application.Features.HumanResources.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.HumanResources;
 using Asp.Versioning;
 using MediatR;
@@ -12,7 +13,7 @@ namespace AdventureWorks.API.Controllers.v1.Departments;
 /// The controller that coordinates creating and updating Department information.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.HrPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Human Resources")]
 [Produces("application/json")]
@@ -44,11 +45,13 @@ public sealed class WriteDepartmentController : ControllerBase
     /// <response code="201">Department created successfully</response>
     /// <response code="400">Invalid input or duplicate department name</response>
     /// <response code="401">Unauthorized</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="500">Internal server error</response>
     [HttpPost]
     [ProducesResponseType(typeof(DepartmentModel), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> PostAsync([FromBody] DepartmentCreateModel? inputModel, CancellationToken cancellationToken = default)
     {
@@ -79,12 +82,14 @@ public sealed class WriteDepartmentController : ControllerBase
     /// <response code="200">Department updated successfully</response>
     /// <response code="400">Invalid input or ID mismatch</response>
     /// <response code="401">Unauthorized</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="404">Department not found</response>
     /// <response code="500">Internal server error</response>
     [HttpPut("{id:int}")]
     [ProducesResponseType(typeof(DepartmentModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> PutAsync(int id, [FromBody] DepartmentUpdateModel? inputModel, CancellationToken cancellationToken = default)

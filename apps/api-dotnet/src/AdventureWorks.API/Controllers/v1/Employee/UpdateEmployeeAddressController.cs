@@ -1,4 +1,5 @@
 using AdventureWorks.Application.Features.HumanResources.Commands;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.HumanResources;
 using Asp.Versioning;
 using MediatR;
@@ -16,7 +17,7 @@ namespace AdventureWorks.API.Controllers.v1.Employee;
 [ApiExplorerSettings(GroupName = "Human Resources")]
 [Produces("application/json")]
 [Route("api/v{version:apiVersion}/employees/{employeeId:int}/addresses/{addressId:int}", Name = "UpdateEmployeeAddressControllerV1")]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.HrPolicy)]
 public sealed class UpdateEmployeeAddressController : ControllerBase
 {
     private readonly ILogger<UpdateEmployeeAddressController> _logger;
@@ -43,12 +44,14 @@ public sealed class UpdateEmployeeAddressController : ControllerBase
     /// <response code="204">Address updated successfully</response>
     /// <response code="400">Invalid input data</response>
     /// <response code="401">Unauthorized - authentication required</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="404">Employee or address not found</response>
     /// <response code="500">Internal server error</response>
     [HttpPut("")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> PutAsync(
@@ -116,6 +119,7 @@ public sealed class UpdateEmployeeAddressController : ControllerBase
     /// <response code="204">Address patched successfully</response>
     /// <response code="400">Invalid patch document or validation error</response>
     /// <response code="401">Unauthorized - authentication required</response>
+    /// <response code="403">Forbidden - the HR or Admin role is required.</response>
     /// <response code="404">Employee or address not found</response>
     /// <response code="500">Internal server error</response>
     [HttpPatch("")]
@@ -123,6 +127,7 @@ public sealed class UpdateEmployeeAddressController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> PatchAsync(

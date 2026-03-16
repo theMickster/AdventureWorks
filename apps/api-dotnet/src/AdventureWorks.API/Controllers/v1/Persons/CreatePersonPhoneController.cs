@@ -1,4 +1,5 @@
 using AdventureWorks.Application.Features.Person.Commands;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.Person;
 using Asp.Versioning;
 using MediatR;
@@ -11,8 +12,7 @@ namespace AdventureWorks.API.Controllers.v1.Persons;
 /// Controller for adding a phone number to a person.
 /// </summary>
 [ApiController]
-// All authenticated principals are HR administrators by design — object-level role restriction is enforced at token issuance, not at the controller layer.
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.HrOrSalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "Person")]
 [Produces("application/json")]
@@ -42,11 +42,13 @@ public sealed class CreatePersonPhoneController : ControllerBase
     /// <response code="201">Phone created successfully.</response>
     /// <response code="400">Invalid input.</response>
     /// <response code="401">Unauthenticated.</response>
+    /// <response code="403">Forbidden - the HR, Sales or Admin role is required.</response>
     /// <response code="404">Person not found.</response>
     [HttpPost]
     [ProducesResponseType(typeof(PersonPhoneModel), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> PostAsync(
         int personId,

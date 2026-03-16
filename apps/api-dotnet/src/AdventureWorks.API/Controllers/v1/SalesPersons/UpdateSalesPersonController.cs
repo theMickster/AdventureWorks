@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Sales.Commands;
 using AdventureWorks.Application.Features.Sales.Queries;
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Models.Features.Sales;
 using Asp.Versioning;
 using MediatR;
@@ -12,7 +13,7 @@ namespace AdventureWorks.API.Controllers.v1.SalesPersons;
 /// The controller that coordinates updating sales person information.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = AuthorizationConstants.SalesPolicy)]
 [ApiVersion("1.0")]
 [ApiExplorerSettings(GroupName = "SalesPerson")]
 [Produces("application/json")]
@@ -43,6 +44,7 @@ public sealed class UpdateSalesPersonController : ControllerBase
     /// <returns></returns>
     [HttpPut("{salesPersonId:int}")]
     [Produces(typeof(SalesPersonModel))]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> PutAsync(int salesPersonId, [FromBody] SalesPersonUpdateModel? inputModel)
     {
         if (inputModel == null)
