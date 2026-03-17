@@ -104,7 +104,8 @@ public sealed class SalesOrderRepository(AdventureWorksDbContext dbContext)
 
     /// <summary>
     /// Retrieves the full detail of a single sales order by its identifier, including line items,
-    /// addresses, sales person, and territory. Returns null when the order does not exist.
+    /// their products and special offers, addresses, sales person, and territory. Returns null when
+    /// the order does not exist.
     /// </summary>
     /// <param name="salesOrderId">the sales order primary key</param>
     /// <param name="cancellationToken">token to cancel the operation</param>
@@ -117,6 +118,9 @@ public sealed class SalesOrderRepository(AdventureWorksDbContext dbContext)
             .AsNoTracking()
             .Include(x => x.SalesOrderDetails)
                 .ThenInclude(d => d.Product)
+            .Include(x => x.SalesOrderDetails)
+                .ThenInclude(d => d.SpecialOfferProduct)
+                    .ThenInclude(sop => sop.SpecialOffer)
             .Include(x => x.BillToAddressEntity)
                 .ThenInclude(a => a.StateProvince)
             .Include(x => x.ShipToAddressEntity)

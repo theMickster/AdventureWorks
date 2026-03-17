@@ -23,6 +23,12 @@ public sealed class SalesOrderDetailRepositoryTests : PersistenceUnitTestBase
     {
         // Arrange
         var product = new Product { ProductId = 1, Name = "Mountain-100 Silver, 38" };
+        var specialOfferProduct = new SpecialOfferProduct
+        {
+            SpecialOfferId = 2,
+            ProductId = 1,
+            SpecialOffer = new SpecialOffer { SpecialOfferId = 2, Description = "Volume Discount 11 to 14", Type = "Volume Discount", Category = "Reseller" }
+        };
         var stateProvince = new StateProvinceEntity { StateProvinceId = 1, Name = "Washington" };
         var billTo = new AddressEntity { AddressId = 1, AddressLine1 = "123 Main St", City = "Seattle", PostalCode = "98101", StateProvince = stateProvince };
         var shipTo = new AddressEntity { AddressId = 2, AddressLine1 = "456 Oak Ave", City = "Redmond", PostalCode = "98052", StateProvince = stateProvince };
@@ -60,13 +66,15 @@ public sealed class SalesOrderDetailRepositoryTests : PersistenceUnitTestBase
                     OrderQty = 1,
                     UnitPrice = 2024.994m,
                     LineTotal = 2024.994m,
-                    Product = product
+                    Product = product,
+                    SpecialOfferProduct = specialOfferProduct
                 }
             }
         };
 
         DbContext.SalesOrderHeaders.Add(salesOrder);
         await DbContext.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        DbContext.ChangeTracker.Clear();
 
         // Act
         var result = await _sut.GetSalesOrderDetailAsync(43659, CancellationToken.None);
@@ -76,6 +84,7 @@ public sealed class SalesOrderDetailRepositoryTests : PersistenceUnitTestBase
         result!.SalesOrderId.Should().Be(43659);
         result.SalesOrderDetails.Should().HaveCount(1);
         result.SalesOrderDetails.First().Product.Name.Should().Be("Mountain-100 Silver, 38");
+        result.SalesOrderDetails.First().SpecialOfferProduct.SpecialOffer.Description.Should().Be("Volume Discount 11 to 14");
         result.BillToAddressEntity.Should().NotBeNull();
         result.BillToAddressEntity!.StateProvince.Should().NotBeNull();
         result.BillToAddressEntity.StateProvince!.Name.Should().Be("Washington");

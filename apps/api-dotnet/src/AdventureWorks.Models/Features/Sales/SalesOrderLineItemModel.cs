@@ -11,9 +11,19 @@ public sealed class SalesOrderLineItemModel
     public int SalesOrderDetailId { get; set; }
 
     /// <summary>
+    /// The product identifier.
+    /// </summary>
+    public int ProductId { get; set; }
+
+    /// <summary>
     /// The product name.
     /// </summary>
     public required string ProductName { get; set; }
+
+    /// <summary>
+    /// The product number, such as "BK-M82S-44".
+    /// </summary>
+    public string ProductNumber { get; set; } = string.Empty;
 
     /// <summary>
     /// The quantity ordered.
@@ -34,4 +44,19 @@ public sealed class SalesOrderLineItemModel
     /// The computed line total (Qty * UnitPrice * (1 - UnitPriceDiscount)).
     /// </summary>
     public decimal LineTotal { get; set; }
+
+    /// <summary>
+    /// The special offer identifier. Offer 1 means no discount.
+    /// </summary>
+    public int SpecialOfferId { get; set; }
+
+    /// <summary>
+    /// The special offer description.
+    /// </summary>
+    public string SpecialOfferDescription { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The carrier tracking number, or null when the line has none.
+    /// </summary>
+    public string? CarrierTrackingNumber { get; set; }
 }

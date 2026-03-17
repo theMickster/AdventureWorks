@@ -33,7 +33,8 @@ public interface ISalesOrderRepository : IAsyncRepository<SalesOrderHeader>
 
     /// <summary>
     /// Retrieves the full detail of a single sales order by its identifier, including line items,
-    /// addresses, sales person, and territory. Returns null when the order does not exist.
+    /// their products and special offers, addresses, sales person, and territory. Returns null when
+    /// the order does not exist.
     /// </summary>
     /// <param name="salesOrderId">the sales order primary key</param>
     /// <param name="cancellationToken">token to cancel the operation</param>

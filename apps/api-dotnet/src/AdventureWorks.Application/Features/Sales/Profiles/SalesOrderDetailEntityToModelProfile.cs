@@ -28,6 +28,11 @@ public sealed class SalesOrderDetailEntityToModelProfile : Profile
 
         CreateMap<SalesOrderDetail, SalesOrderLineItemModel>()
             .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Product != null ? src.Product.Name : string.Empty))
+            .ForMember(dest => dest.ProductNumber, opt => opt.MapFrom(src => src.Product != null ? src.Product.ProductNumber : string.Empty))
+            .ForMember(dest => dest.SpecialOfferDescription, opt => opt.MapFrom(src =>
+                src.SpecialOfferProduct != null && src.SpecialOfferProduct.SpecialOffer != null
+                    ? src.SpecialOfferProduct.SpecialOffer.Description
+                    : string.Empty))
             .ForMember(dest => dest.UnitPriceDiscount, opt => opt.MapFrom(src => src.UnitPriceDiscount));
 
         CreateMap<AddressEntity, SalesOrderAddressModel>()

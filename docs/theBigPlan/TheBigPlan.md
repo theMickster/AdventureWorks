@@ -6,7 +6,7 @@ Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-31. Re-query ADO befo
 
 | Epic                                                                                                 | Initiative | State       | Features                            | Stories                            |
 | ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | ----------------------------------- | ---------------------------------- |
-| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 5 of 20 Done, 1 In Progress, 14 New | 17 of 62 Done, 1 Committed, 44 New |
+| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 5 of 20 Done, 2 In Progress, 13 New | 19 of 63 Done, 1 Committed, 43 New |
 | [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 1 of 12 Done, 1 In Progress, 10 New | 10 of 11 Done, 1 New               |
 | [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 3 In Progress, 4 New   | 19 open                            |
 | [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New   | 10 open                            |
@@ -15,15 +15,15 @@ Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-31. Re-query ADO befo
 
 The API comes first.
 
-| Step | Work                                                                         | Why here                                             |
-| ---- | ---------------------------------------------------------------------------- | ---------------------------------------------------- |
-| 1    | Seeder 1028: finish 1138, its last story                                     | Story 1096 (wave 2) waits on 1028                    |
-| 2    | API wave 2: finish 1067 (Committed), then 1076 and 1082                      | 1067 closes feature 1045; 1076 and 1082 unblock 1079 |
-| 3    | Seeder 1030 and 1037, alongside wave 2                                       | Wave 3 stories 1085, 1089 and 1101 wait on them      |
-| 4    | API wave 3, then wave 4; fill-ins when unblocked                             | The epic's build order                               |
-| 5    | Rest of the Seeder: 1029, 1031, 1034, 1032, 1038, 1033, 1035, 1036           | Dependency order                                     |
-| 6    | Polyglot Functions, in the [recommended order](#polyglot-functions-epic-569) | After the API and Seeder                             |
-| 7    | [Real-Time Dashboard](#real-time-dashboard-epic-563): 774, 775, 776          | After the API and Seeder                             |
+| Step | Work                                                                         | Why here                                                          |
+| ---- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 1    | Seeder 1028: finish 1138, its last story                                     | Story 1096 (wave 2) waits on 1028                                 |
+| 2    | API wave 2: finish 1140 (Committed), then 1071, 1076 and 1082                | 1140 closes 1045 and 1071 closes 1046; 1076 and 1082 unblock 1079 |
+| 3    | Seeder 1030 and 1037, alongside wave 2                                       | Wave 3 stories 1085, 1089 and 1101 wait on them                   |
+| 4    | API wave 3, then wave 4; fill-ins when unblocked                             | The epic's build order                                            |
+| 5    | Rest of the Seeder: 1029, 1031, 1034, 1032, 1038, 1033, 1035, 1036           | Dependency order                                                  |
+| 6    | Polyglot Functions, in the [recommended order](#polyglot-functions-epic-569) | After the API and Seeder                                          |
+| 7    | [Real-Time Dashboard](#real-time-dashboard-epic-563): 774, 775, 776          | After the API and Seeder                                          |
 
 ## API Round 3 (Epic 1040)
 
@@ -52,15 +52,15 @@ Wave 1 is Done: features 1041 to 1044. Story 1074 found every ledger case under 
 
 ### Wave 2
 
-Feature 1047 is Done, and so are stories 1062 (app roles and authorization policies), 1073 (pay history and HR redaction) and 931. Story 1067 is Committed; 1073 already put the HR policy on employee PUT and PATCH. Every story that waited only on 1062 can start, subject to the wave rule.
+Feature 1047 is Done, and so are stories 1062 (app roles and authorization policies), 1067 (roles on existing writes), 1073 (pay history and HR redaction), 1078 (product, offer and tracking on order lines) and 931. Story 1140 (HR only for employee address changes) is Committed. Every story that waited only on 1062 can start, subject to the wave rule.
 
-| Feature                                        | Stories                                                                                                                                                                              |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1045 Role-based authorization and HR redaction | 1062 App roles and policies (Done) → 931 Department reporting authorization (Done), 1067 Roles on existing writes (Committed), 1073 Restrict pay history and redact HR fields (Done) |
-| 1046 Complete sales order detail               | 1071 Shipping, payment, currency and sales reasons; 1078 Product, offer and tracking on lines                                                                                        |
-| 1047 Exchange and tax rates (Done)             | 1072 Exchange rate history → 1077 Convert at a historical rate; 1081 State tax rates                                                                                                 |
-| 1048 Special offers                            | 1076 Extend the No Discount offer; 1082 Offers a product qualifies for; 1086 Create and update offers → 1091 Assign products → 1096 Seeder: offers from a recipe                     |
-| 1049 Order quote                               | 1079 Line pricing with best offer → 1084 Tax, freight and currency                                                                                                                   |
+| Feature                                        | Stories                                                                                                                                                                                                                            |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1045 Role-based authorization and HR redaction | 1062 App roles and policies (Done) → 931 Department reporting authorization (Done), 1067 Roles on existing writes (Done) → 1140 HR for employee address changes (Committed), 1073 Restrict pay history and redact HR fields (Done) |
+| 1046 Complete sales order detail               | 1071 Shipping, payment, currency and sales reasons; 1078 Product, offer and tracking on lines (Done)                                                                                                                               |
+| 1047 Exchange and tax rates (Done)             | 1072 Exchange rate history → 1077 Convert at a historical rate; 1081 State tax rates                                                                                                                                               |
+| 1048 Special offers                            | 1076 Extend the No Discount offer; 1082 Offers a product qualifies for; 1086 Create and update offers → 1091 Assign products → 1096 Seeder: offers from a recipe                                                                   |
+| 1049 Order quote                               | 1079 Line pricing with best offer → 1084 Tax, freight and currency                                                                                                                                                                 |
 
 Cross-feature waits: 1096 also needs Seeder 1028. 1079 needs 1076 and 1082. 1084 needs 1079.
 
@@ -193,4 +193,4 @@ No open AdventureWorks story adds Angular screens for the Round 3 endpoints or f
 
 ---
 
-**Version** 4.6, last updated 2026-12-31.
+**Version** 4.7, last updated 2026-12-31.

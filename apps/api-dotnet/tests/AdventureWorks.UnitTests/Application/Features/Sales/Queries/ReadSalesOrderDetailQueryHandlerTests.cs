@@ -45,7 +45,8 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
             PersonBusinessEntity = new PersonEntity { FirstName = "Linda", LastName = "Mitchell" }
         };
         var territory = new SalesTerritoryEntity { TerritoryId = 1, Name = "Northwest" };
-        var product = new Product { ProductId = 776, Name = "Mountain-100 Silver, 38" };
+        var product = new Product { ProductId = 776, Name = "Mountain-100 Silver, 38", ProductNumber = "BK-M82S-38" };
+        var specialOffer = new SpecialOffer { SpecialOfferId = 2, Description = "Volume Discount 11 to 14" };
 
         var customer = new CustomerEntity
         {
@@ -79,7 +80,11 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
                     UnitPrice = 2024.994m,
                     UnitPriceDiscount = 0.02m,
                     LineTotal = 1984.494m,
-                    Product = product
+                    CarrierTrackingNumber = "4911-403C-98",
+                    ProductId = 776,
+                    Product = product,
+                    SpecialOfferId = 2,
+                    SpecialOfferProduct = new SpecialOfferProduct { SpecialOfferId = 2, ProductId = 776, SpecialOffer = specialOffer }
                 }
             }
         };
@@ -110,6 +115,36 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
         result.LineItems[0].UnitPrice.Should().Be(2024.994m);
         result.LineItems[0].UnitPriceDiscount.Should().Be(0.02m);
         result.LineItems[0].LineTotal.Should().Be(1984.494m);
+        result.LineItems[0].ProductId.Should().Be(776);
+        result.LineItems[0].ProductNumber.Should().Be("BK-M82S-38");
+        result.LineItems[0].SpecialOfferId.Should().Be(2);
+        result.LineItems[0].SpecialOfferDescription.Should().Be("Volume Discount 11 to 14");
+        result.LineItems[0].CarrierTrackingNumber.Should().Be("4911-403C-98");
+    }
+
+    [Fact]
+    public async Task Handle_maps_carrier_tracking_number_as_null_when_not_present()
+    {
+        // Arrange
+        var entity = new SalesOrderHeader
+        {
+            SalesOrderId = 43697,
+            SalesOrderNumber = "SO43697",
+            SalesOrderDetails = new List<SalesOrderDetail>
+            {
+                new() { SalesOrderDetailId = 1, CarrierTrackingNumber = null }
+            }
+        };
+
+        _mockSalesOrderRepository
+            .Setup(x => x.GetSalesOrderDetailAsync(43697, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entity);
+
+        // Act
+        var result = await _sut.Handle(new ReadSalesOrderDetailQuery { SalesOrderId = 43697 }, CancellationToken.None);
+
+        // Assert
+        result!.LineItems.Should().ContainSingle().Which.CarrierTrackingNumber.Should().BeNull();
     }
 
     [Fact]
