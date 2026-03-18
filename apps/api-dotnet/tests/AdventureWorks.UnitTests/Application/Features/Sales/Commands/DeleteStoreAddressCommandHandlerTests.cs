@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Sales.Commands;
 using AdventureWorks.Application.PersistenceContracts.Repositories.Person;
+using AdventureWorks.Application.PersistenceContracts.Repositories.Sales;
 using AdventureWorks.Domain.Entities.Person;
 using MediatR;
 
@@ -9,18 +10,27 @@ namespace AdventureWorks.UnitTests.Application.Features.Sales.Commands;
 public sealed class DeleteStoreAddressCommandHandlerTests : UnitTestBase
 {
     private readonly Mock<IBusinessEntityAddressRepository> _mockBeaRepository = new();
+    private readonly Mock<IStoreRepository> _mockStoreRepository = new();
     private DeleteStoreAddressCommandHandler _sut;
 
     public DeleteStoreAddressCommandHandlerTests()
     {
-        _sut = new DeleteStoreAddressCommandHandler(_mockBeaRepository.Object);
+        _sut = new DeleteStoreAddressCommandHandler(_mockBeaRepository.Object, _mockStoreRepository.Object);
+        _mockStoreRepository.Setup(x => x.ExistsAsync(2534, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
     }
 
     [Fact]
     public void Constructor_throws_correct_exceptions()
     {
-        _ = ((Action)(() => _sut = new DeleteStoreAddressCommandHandler(null!)))
-            .Should().Throw<ArgumentNullException>().And.ParamName.Should().Be("businessEntityAddressRepository");
+        using (new AssertionScope())
+        {
+            _ = ((Action)(() => _sut = new DeleteStoreAddressCommandHandler(null!, _mockStoreRepository.Object)))
+                .Should().Throw<ArgumentNullException>().And.ParamName.Should().Be("businessEntityAddressRepository");
+
+            _ = ((Action)(() => _sut = new DeleteStoreAddressCommandHandler(_mockBeaRepository.Object, null!)))
+                .Should().Throw<ArgumentNullException>().And.ParamName.Should().Be("storeRepository");
+        }
     }
 
     [Fact]
@@ -29,6 +39,25 @@ public sealed class DeleteStoreAddressCommandHandlerTests : UnitTestBase
         var act = async () => await _sut.Handle(null!, CancellationToken.None);
 
         await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("request");
+    }
+
+    [Fact]
+    public async Task Handle_throws_KeyNotFoundException_and_deletes_nothing_when_store_does_not_existAsync()
+    {
+        var command = new DeleteStoreAddressCommand
+        {
+            StoreId = 10,
+            AddressId = 100,
+            AddressTypeId = 2
+        };
+
+        var act = async () => await _sut.Handle(command, CancellationToken.None);
+
+        using (new AssertionScope())
+        {
+            await act.Should().ThrowAsync<KeyNotFoundException>().WithMessage("Store with ID 10 not found.");
+            _mockBeaRepository.VerifyNoOtherCalls();
+        }
     }
 
     [Fact]

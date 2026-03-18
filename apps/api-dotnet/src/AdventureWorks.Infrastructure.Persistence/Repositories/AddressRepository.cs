@@ -27,4 +27,15 @@ public sealed class AddressRepository(AdventureWorksDbContext dbContext)
     {
         return await DbContext.Addresses.AnyAsync(x => x.AddressId == addressId, cancellationToken);
     }
+
+    /// <summary>
+    /// Returns true if the address is linked to any employee, current or terminated.
+    /// </summary>
+    public async Task<bool> BelongsToEmployeeAsync(int addressId, CancellationToken cancellationToken = default)
+    {
+        return await DbContext.BusinessEntityAddresses.AnyAsync(
+            link => link.AddressId == addressId
+                && DbContext.Employees.Any(employee => employee.BusinessEntityId == link.BusinessEntityId),
+            cancellationToken);
+    }
 }

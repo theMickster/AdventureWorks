@@ -1,5 +1,6 @@
 ﻿using AdventureWorks.Application.PersistenceContracts.Repositories;
 using AdventureWorks.Common.Attributes;
+using AdventureWorks.Domain.Entities.HumanResources;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Infrastructure.Persistence.Repositories;
 
@@ -93,4 +94,29 @@ public sealed class AddressRepositoryTests : PersistenceUnitTestBase
         }
     }
 
+    [Theory]
+    [InlineData(395, true)]
+    [InlineData(396, false)]
+    [InlineData(397, false)]
+    public async Task BelongsToEmployeeAsync_is_true_only_for_an_employee_link_Async(int addressId, bool expected)
+    {
+        DbContext.Employees.Add(new EmployeeEntity
+        {
+            BusinessEntityId = 10,
+            NationalIdnumber = "295847284",
+            LoginId = "adventure-works\\ken0",
+            JobTitle = "Engineer",
+            MaritalStatus = "S",
+            Gender = "M",
+            CurrentFlag = false
+        });
+        DbContext.BusinessEntityAddresses.AddRange(
+            new BusinessEntityAddressEntity { BusinessEntityId = 10, AddressId = 395, AddressTypeId = 2 },
+            new BusinessEntityAddressEntity { BusinessEntityId = 292, AddressId = 396, AddressTypeId = 3 });
+        await DbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+        var result = await _sut.BelongsToEmployeeAsync(addressId, TestContext.Current.CancellationToken);
+
+        result.Should().Be(expected);
+    }
 }

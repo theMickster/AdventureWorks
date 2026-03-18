@@ -17,4 +17,11 @@ public interface IAddressRepository : IAsyncRepository<AddressEntity>
     /// <param name="addressId">the unique address identifier</param>
     /// <param name="cancellationToken">token to cancel the operation</param>
     Task<bool> ExistsAsync(int addressId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns true if the address is linked to any employee, current or terminated.
+    /// </summary>
+    /// <param name="addressId">the unique address identifier</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    Task<bool> BelongsToEmployeeAsync(int addressId, CancellationToken cancellationToken = default);
 }

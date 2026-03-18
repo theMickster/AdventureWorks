@@ -45,7 +45,7 @@ public sealed class UpdateStoreAddressController : ControllerBase
     /// <response code="200">Address updated successfully.</response>
     /// <response code="400">Invalid input.</response>
     /// <response code="403">Forbidden - the Sales or Admin role is required.</response>
-    /// <response code="404">Store address not found.</response>
+    /// <response code="404">Store or store address not found.</response>
     [HttpPatch("{addressId:int}/{addressTypeId:int}")]
     [ProducesResponseType(typeof(StoreAddressModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

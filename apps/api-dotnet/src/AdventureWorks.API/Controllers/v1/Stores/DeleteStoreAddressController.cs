@@ -42,7 +42,7 @@ public sealed class DeleteStoreAddressController : ControllerBase
     /// <response code="204">Address deleted successfully.</response>
     /// <response code="400">Invalid input.</response>
     /// <response code="403">Forbidden - the Sales or Admin role is required.</response>
-    /// <response code="404">Store address not found.</response>
+    /// <response code="404">Store or store address not found.</response>
     [HttpDelete("{addressId:int}/{addressTypeId:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

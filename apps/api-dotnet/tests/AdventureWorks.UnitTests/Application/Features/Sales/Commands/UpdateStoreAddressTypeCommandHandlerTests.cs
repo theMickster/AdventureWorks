@@ -1,5 +1,6 @@
 using AdventureWorks.Application.Features.Sales.Commands;
 using AdventureWorks.Application.PersistenceContracts.Repositories.Person;
+using AdventureWorks.Application.PersistenceContracts.Repositories.Sales;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Models.Features.Sales;
 using FluentValidation;
@@ -10,12 +11,16 @@ namespace AdventureWorks.UnitTests.Application.Features.Sales.Commands;
 public sealed class UpdateStoreAddressTypeCommandHandlerTests : UnitTestBase
 {
     private readonly Mock<IBusinessEntityAddressRepository> _mockBeaRepository = new();
+    private readonly Mock<IStoreRepository> _mockStoreRepository = new();
     private readonly Mock<IValidator<StoreAddressUpdateModel>> _mockValidator = new();
     private UpdateStoreAddressTypeCommandHandler _sut;
 
     public UpdateStoreAddressTypeCommandHandlerTests()
     {
-        _sut = new UpdateStoreAddressTypeCommandHandler(_mockBeaRepository.Object, _mockValidator.Object);
+        _sut = new UpdateStoreAddressTypeCommandHandler(
+            _mockBeaRepository.Object, _mockStoreRepository.Object, _mockValidator.Object);
+        _mockStoreRepository.Setup(x => x.ExistsAsync(2534, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
     }
 
     [Fact]
@@ -24,11 +29,15 @@ public sealed class UpdateStoreAddressTypeCommandHandlerTests : UnitTestBase
         using (new AssertionScope())
         {
             _ = ((Action)(() => _sut = new UpdateStoreAddressTypeCommandHandler(
-                    null!, _mockValidator.Object)))
+                    null!, _mockStoreRepository.Object, _mockValidator.Object)))
                 .Should().Throw<ArgumentNullException>().And.ParamName.Should().Be("businessEntityAddressRepository");
 
             _ = ((Action)(() => _sut = new UpdateStoreAddressTypeCommandHandler(
-                    _mockBeaRepository.Object, null!)))
+                    _mockBeaRepository.Object, null!, _mockValidator.Object)))
+                .Should().Throw<ArgumentNullException>().And.ParamName.Should().Be("storeRepository");
+
+            _ = ((Action)(() => _sut = new UpdateStoreAddressTypeCommandHandler(
+                    _mockBeaRepository.Object, _mockStoreRepository.Object, null!)))
                 .Should().Throw<ArgumentNullException>().And.ParamName.Should().Be("validator");
         }
     }
@@ -54,11 +63,33 @@ public sealed class UpdateStoreAddressTypeCommandHandlerTests : UnitTestBase
         };
 
         var failingValidator = new Setup.Fakes.FakeFailureValidator<StoreAddressUpdateModel>("AddressTypeId", "Bad type");
-        _sut = new UpdateStoreAddressTypeCommandHandler(_mockBeaRepository.Object, failingValidator);
+        _sut = new UpdateStoreAddressTypeCommandHandler(
+            _mockBeaRepository.Object, _mockStoreRepository.Object, failingValidator);
 
         var act = async () => await _sut.Handle(command, CancellationToken.None);
 
         await act.Should().ThrowAsync<ValidationException>();
+    }
+
+    [Fact]
+    public async Task Handle_throws_KeyNotFoundException_and_changes_nothing_when_store_does_not_existAsync()
+    {
+        var command = new UpdateStoreAddressTypeCommand
+        {
+            StoreId = 10,
+            AddressId = 100,
+            CurrentAddressTypeId = 2,
+            Model = new StoreAddressUpdateModel { AddressTypeId = 3 },
+            ModifiedDate = DefaultAuditDate
+        };
+
+        var act = async () => await _sut.Handle(command, CancellationToken.None);
+
+        using (new AssertionScope())
+        {
+            await act.Should().ThrowAsync<KeyNotFoundException>().WithMessage("Store with ID 10 not found.");
+            _mockBeaRepository.VerifyNoOtherCalls();
+        }
     }
 
     [Fact]
