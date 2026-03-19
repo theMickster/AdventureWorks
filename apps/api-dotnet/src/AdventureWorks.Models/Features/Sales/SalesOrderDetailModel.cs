@@ -102,6 +102,52 @@ public sealed class SalesOrderDetailModel
     public required SalesOrderAddressModel ShipToAddress { get; set; }
 
     /// <summary>
+    /// The ship method identifier.
+    /// </summary>
+    public int ShipMethodId { get; set; }
+
+    /// <summary>
+    /// The ship method name.
+    /// </summary>
+    public string ShipMethodName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// True when the customer placed the order online, false when a sales person placed it.
+    /// </summary>
+    public bool OnlineOrderFlag { get; set; }
+
+    /// <summary>
+    /// The credit card type, or null when the order was not paid by card.
+    /// </summary>
+    public string? CardType { get; set; }
+
+    /// <summary>
+    /// The last four digits of the card number, or null when the order was not paid by card.
+    /// </summary>
+    public string? CardLastFourDigits { get; set; }
+
+    /// <summary>
+    /// The currency the customer ordered in. It is USD when the order has no currency rate.
+    /// Order amounts are stored in USD.
+    /// </summary>
+    public string CurrencyCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The end-of-day rate from USD to <see cref="CurrencyCode"/>, or null when the order has no currency rate.
+    /// </summary>
+    public decimal? ExchangeRate { get; set; }
+
+    /// <summary>
+    /// The date of the exchange rate, or null when the order has no currency rate.
+    /// </summary>
+    public DateTime? ExchangeRateDate { get; set; }
+
+    /// <summary>
+    /// The reasons the customer bought. Empty when none were recorded.
+    /// </summary>
+    public List<SalesReasonModel> SalesReasons { get; set; } = [];
+
+    /// <summary>
     /// The individual line items on this order.
     /// </summary>
     public List<SalesOrderLineItemModel> LineItems { get; set; } = [];

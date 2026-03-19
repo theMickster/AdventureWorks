@@ -113,7 +113,9 @@ public sealed class ReadSalesOrderController : ControllerBase
     }
 
     /// <summary>
-    /// Retrieve the full detail of a single sales order by its identifier.
+    /// Retrieve the full detail of a single sales order by its identifier, including line items,
+    /// shipping, payment, currency and sales reasons. Only the card type and last four digits of a
+    /// card are returned.
     /// </summary>
     /// <param name="salesOrderId">the sales order primary key</param>
     /// <param name="cancellationToken">Cancellation token</param>

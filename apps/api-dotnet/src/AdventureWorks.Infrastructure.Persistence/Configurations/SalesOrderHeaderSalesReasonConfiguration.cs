@@ -18,7 +18,7 @@ public class SalesOrderHeaderSalesReasonConfiguration : IEntityTypeConfiguration
             .HasForeignKey(a => a.SalesOrderId);
 
         builder.HasOne(a => a.SalesReason)
-            .WithMany()
+            .WithMany(b => b.SalesOrderHeaderSalesReason)
             .HasForeignKey(a => a.SalesReasonId);
 
     }

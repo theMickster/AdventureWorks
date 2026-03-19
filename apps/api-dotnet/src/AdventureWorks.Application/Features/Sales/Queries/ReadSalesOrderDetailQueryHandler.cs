@@ -28,13 +28,17 @@ public sealed class ReadSalesOrderDetailQueryHandler(
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        var entity = await _salesOrderRepository.GetSalesOrderDetailAsync(request.SalesOrderId, cancellationToken);
+        var detail = await _salesOrderRepository.GetSalesOrderDetailAsync(request.SalesOrderId, cancellationToken);
 
-        if (entity is null)
+        if (detail is null)
         {
             return null;
         }
 
-        return _mapper.Map<SalesOrderDetailModel>(entity);
+        var model = _mapper.Map<SalesOrderDetailModel>(detail.Order);
+        model.CardType = detail.CardType;
+        model.CardLastFourDigits = detail.CardLastFourDigits;
+
+        return model;
     }
 }

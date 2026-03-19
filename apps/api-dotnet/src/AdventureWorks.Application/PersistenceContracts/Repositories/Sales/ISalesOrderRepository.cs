@@ -5,6 +5,17 @@ using AdventureWorks.Models.Features.Sales;
 namespace AdventureWorks.Application.PersistenceContracts.Repositories.Sales;
 
 /// <summary>
+/// A sales order with the parts of its credit card that may leave the database.
+/// </summary>
+/// <param name="Order">The order and its related entities. Its <c>CreditCard</c> is never loaded.</param>
+/// <param name="CardType">The card type, or <c>null</c> when the order has no card.</param>
+/// <param name="CardLastFourDigits">The last four digits of the card number, or <c>null</c> when the order has no card.</param>
+public sealed record SalesOrderDetailProjection(
+    SalesOrderHeader Order,
+    string? CardType,
+    string? CardLastFourDigits);
+
+/// <summary>
 /// Repository interface for sales order persistence operations.
 /// </summary>
 public interface ISalesOrderRepository : IAsyncRepository<SalesOrderHeader>
@@ -33,13 +44,14 @@ public interface ISalesOrderRepository : IAsyncRepository<SalesOrderHeader>
 
     /// <summary>
     /// Retrieves the full detail of a single sales order by its identifier, including line items,
-    /// their products and special offers, addresses, sales person, and territory. Returns null when
-    /// the order does not exist.
+    /// their products and special offers, addresses, sales person, territory, ship method, currency
+    /// rate and sales reasons. Only the card type and last four digits are read from the card.
+    /// Returns null when the order does not exist.
     /// </summary>
     /// <param name="salesOrderId">the sales order primary key</param>
     /// <param name="cancellationToken">token to cancel the operation</param>
-    /// <returns>The matching <see cref="SalesOrderHeader"/>, or null if not found</returns>
-    Task<SalesOrderHeader?> GetSalesOrderDetailAsync(
+    /// <returns>The matching <see cref="SalesOrderDetailProjection"/>, or null if not found</returns>
+    Task<SalesOrderDetailProjection?> GetSalesOrderDetailAsync(
         int salesOrderId,
         CancellationToken cancellationToken = default);
 

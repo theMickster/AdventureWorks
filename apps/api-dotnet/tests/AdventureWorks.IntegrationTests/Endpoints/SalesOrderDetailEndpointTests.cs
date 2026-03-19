@@ -1,5 +1,6 @@
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Domain.Entities.Production;
+using AdventureWorks.Domain.Entities.Purchasing;
 using AdventureWorks.Domain.Entities.Sales;
 using AdventureWorks.IntegrationTests.Setup;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +11,8 @@ namespace AdventureWorks.IntegrationTests.Endpoints;
 
 /// <summary>
 /// Integration tests for the sales order detail endpoint (GET /api/v1/sales-orders/{id}).
-/// Verifies the product, offer and tracking fields on each line, plus the 404, 400 and 401 responses.
+/// Verifies the shipping, payment, currency and sales reason fields on the header and the product,
+/// offer and tracking fields on each line, plus the 404, 400 and 401 responses.
 /// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class SalesOrderDetailEndpointTests(CustomWebApplicationFactory factory) : IntegrationTestBase(factory)
@@ -26,16 +28,61 @@ public sealed class SalesOrderDetailEndpointTests(CustomWebApplicationFactory fa
     private const int SeededCustomerId = 90308;
     private const int NoDiscountOfferId = 90309;
     private const int VolumeDiscountOfferId = 90310;
+    private const int SeededShipMethodId = 90311;
+    private const int SeededCreditCardId = 90312;
+    private const int SeededCurrencyRateId = 90313;
+    private const int SeededFirstSalesReasonId = 90314;
+    private const int SeededSecondSalesReasonId = 90315;
+    private const int BareSalesOrderId = 90316;
     private const string TrackingNumber = "4911-403C-98";
+    private const string CardNumber = "88887777664321";
+    private static readonly DateTime RateDate = new(2011, 5, 31);
+    private static readonly DateTime ReasonModifiedDate = new(2011, 4, 30);
 
     /// <summary>
-    /// Seeds one order with two lines. Every required navigation on the query is seeded, because the
-    /// EF Core InMemory provider drops a row whose required foreign key does not resolve.
+    /// Seeds one order with two lines, a card, a currency rate and two sales reasons, and one order
+    /// with none of those. Every required navigation on the query is seeded, because the EF Core
+    /// InMemory provider drops a row whose required foreign key does not resolve.
     /// </summary>
     private async Task SeedSalesOrderAsync()
     {
-        await SeedAsync(context =>
+        await SeedAsync(async context =>
         {
+            if (await context.SalesOrderHeaders.AnyAsync(o => o.SalesOrderId == SeededSalesOrderId))
+            {
+                return;
+            }
+
+            context.Add(new ShipMethod
+            {
+                ShipMethodId = SeededShipMethodId,
+                Name = "INTEGRATION CARGO",
+                Rowguid = Guid.NewGuid(),
+                ModifiedDate = DateTime.UtcNow
+            });
+
+            context.Add(new CreditCard
+            {
+                CreditCardId = SeededCreditCardId,
+                CardType = "Vista",
+                CardNumber = CardNumber,
+                ModifiedDate = DateTime.UtcNow
+            });
+
+            context.Add(new CurrencyRate
+            {
+                CurrencyRateId = SeededCurrencyRateId,
+                FromCurrencyCode = "USD",
+                ToCurrencyCode = "CAD",
+                AverageRate = 1.4641m,
+                EndOfDayRate = 1.4683m,
+                CurrencyRateDate = RateDate,
+                ModifiedDate = DateTime.UtcNow
+            });
+
+            AddSalesReason(context, SeededFirstSalesReasonId, "Price", "Other");
+            AddSalesReason(context, SeededSecondSalesReasonId, "On Promotion", "Promotion");
+
             context.Add(new StateProvinceEntity
             {
                 StateProvinceId = SeededStateProvinceId,
@@ -78,7 +125,25 @@ public sealed class SalesOrderDetailEndpointTests(CustomWebApplicationFactory fa
                 CustomerId = SeededCustomerId,
                 BillToAddressId = SeededAddressId,
                 ShipToAddressId = SeededAddressId,
-                ShipMethodId = 1,
+                ShipMethodId = SeededShipMethodId,
+                CreditCardId = SeededCreditCardId,
+                CurrencyRateId = SeededCurrencyRateId,
+                Rowguid = Guid.NewGuid(),
+                ModifiedDate = DateTime.UtcNow
+            });
+
+            context.SalesOrderHeaders.Add(new SalesOrderHeader
+            {
+                SalesOrderId = BareSalesOrderId,
+                SalesOrderNumber = "SO90316",
+                OrderDate = new DateTime(2014, 1, 1),
+                DueDate = new DateTime(2014, 1, 13),
+                Status = 5,
+                OnlineOrderFlag = true,
+                CustomerId = SeededCustomerId,
+                BillToAddressId = SeededAddressId,
+                ShipToAddressId = SeededAddressId,
+                ShipMethodId = SeededShipMethodId,
                 Rowguid = Guid.NewGuid(),
                 ModifiedDate = DateTime.UtcNow
             });
@@ -111,8 +176,24 @@ public sealed class SalesOrderDetailEndpointTests(CustomWebApplicationFactory fa
                 Rowguid = Guid.NewGuid(),
                 ModifiedDate = DateTime.UtcNow
             });
+        });
+    }
 
-            return Task.CompletedTask;
+    private static void AddSalesReason(DbContext context, int salesReasonId, string name, string reasonType)
+    {
+        context.Add(new SalesReason
+        {
+            SalesReasonId = salesReasonId,
+            Name = name,
+            ReasonType = reasonType,
+            ModifiedDate = ReasonModifiedDate
+        });
+
+        context.Add(new SalesOrderHeaderSalesReason
+        {
+            SalesOrderId = SeededSalesOrderId,
+            SalesReasonId = salesReasonId,
+            ModifiedDate = ReasonModifiedDate
         });
     }
 
@@ -184,6 +265,73 @@ public sealed class SalesOrderDetailEndpointTests(CustomWebApplicationFactory fa
         untracked.GetProperty("specialOfferId").GetInt32().Should().Be(NoDiscountOfferId);
         untracked.GetProperty("unitPriceDiscount").GetDecimal().Should().Be(0m);
         untracked.GetProperty("carrierTrackingNumber").ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task GetDetailAsync_CardOrder_ReturnsCardTypeAndOnlyTheLastFourDigits()
+    {
+        await SeedSalesOrderAsync();
+        var client = CreateAuthenticatedClient();
+
+        var response = await client.GetAsync($"/api/v1.0/sales-orders/{SeededSalesOrderId}", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var json = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        json.Should().NotContain(CardNumber);
+        json.Should().NotContain(CardNumber[^5..]);
+
+        using var document = JsonDocument.Parse(json);
+        document.RootElement.GetProperty("cardType").GetString().Should().Be("Vista");
+        document.RootElement.GetProperty("cardLastFourDigits").GetString().Should().Be(CardNumber[^4..]);
+    }
+
+    [Fact]
+    public async Task GetDetailAsync_ForeignCurrencyOrder_ReturnsRateShipMethodAndSalesReasons()
+    {
+        await SeedSalesOrderAsync();
+        var client = CreateAuthenticatedClient();
+
+        var response = await client.GetAsync($"/api/v1.0/sales-orders/{SeededSalesOrderId}", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var json = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        using var document = JsonDocument.Parse(json);
+        var order = document.RootElement;
+
+        order.GetProperty("currencyCode").GetString().Should().Be("CAD");
+        order.GetProperty("exchangeRate").GetDecimal().Should().Be(1.4683m);
+        order.GetProperty("exchangeRateDate").GetDateTime().Should().Be(RateDate);
+        order.GetProperty("shipMethodId").GetInt32().Should().Be(SeededShipMethodId);
+        order.GetProperty("shipMethodName").GetString().Should().Be("INTEGRATION CARGO");
+        order.GetProperty("onlineOrderFlag").GetBoolean().Should().BeFalse();
+        order.GetProperty("salesReasons").EnumerateArray()
+            .Select(reason => reason.GetProperty("name").GetString())
+            .Should().BeEquivalentTo("Price", "On Promotion");
+    }
+
+    [Fact]
+    public async Task GetDetailAsync_OrderWithoutOptionalData_ReturnsUsdNullCardAndNoReasons()
+    {
+        await SeedSalesOrderAsync();
+        var client = CreateAuthenticatedClient();
+
+        var response = await client.GetAsync($"/api/v1.0/sales-orders/{BareSalesOrderId}", TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var json = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        using var document = JsonDocument.Parse(json);
+        var order = document.RootElement;
+
+        order.GetProperty("cardType").ValueKind.Should().Be(JsonValueKind.Null);
+        order.GetProperty("cardLastFourDigits").ValueKind.Should().Be(JsonValueKind.Null);
+        order.GetProperty("currencyCode").GetString().Should().Be("USD");
+        order.GetProperty("exchangeRate").ValueKind.Should().Be(JsonValueKind.Null);
+        order.GetProperty("exchangeRateDate").ValueKind.Should().Be(JsonValueKind.Null);
+        order.GetProperty("salesReasons").GetArrayLength().Should().Be(0);
+        order.GetProperty("onlineOrderFlag").GetBoolean().Should().BeTrue();
     }
 
     [Fact]

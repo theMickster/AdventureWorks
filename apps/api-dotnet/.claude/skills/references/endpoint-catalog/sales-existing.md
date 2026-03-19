@@ -59,7 +59,7 @@ Route prefix: `/sales-orders`
 | Sales Order Detail - Not Found | GET    | `/sales-orders/999999`| 404             | Not found                                                                                           |
 | Sales Order Detail - Invalid   | GET    | `/sales-orders/0`     | 400             | Bad request (salesOrderId must be > 0)                                                              |
 
-Response shape for detail: `{ salesOrderId, salesOrderNumber, orderDate, dueDate, shipDate, status, statusDescription, subTotal, taxAmt, freight, totalDue, purchaseOrderNumber, salesPersonName, territoryName, billToAddress: { addressLine1, addressLine2, city, stateProvince, postalCode }, shipToAddress: {...}, lineItems: [{ salesOrderDetailId, productId, productName, productNumber, orderQty, unitPrice, lineTotal, specialOfferId, specialOfferDescription, carrierTrackingNumber }] }`
+Response shape for detail: `{ salesOrderId, salesOrderNumber, orderDate, dueDate, shipDate, status, statusDescription, subTotal, taxAmt, freight, totalDue, purchaseOrderNumber, salesPersonName, territoryName, shipMethodId, shipMethodName, onlineOrderFlag, cardType, cardLastFourDigits, currencyCode, exchangeRate, exchangeRateDate, salesReasons: [{ salesReasonId, name, reasonType, modifiedDate }], billToAddress: { addressLine1, addressLine2, city, stateProvince, postalCode }, shipToAddress: {...}, lineItems: [{ salesOrderDetailId, productId, productName, productNumber, orderQty, unitPrice, lineTotal, specialOfferId, specialOfferDescription, carrierTrackingNumber }] }`
 
 ---
 

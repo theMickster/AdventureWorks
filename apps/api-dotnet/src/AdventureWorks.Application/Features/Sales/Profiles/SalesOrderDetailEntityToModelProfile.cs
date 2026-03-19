@@ -1,3 +1,4 @@
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Domain.Entities.Sales;
 using AdventureWorks.Models.Features.Sales;
@@ -24,7 +25,15 @@ public sealed class SalesOrderDetailEntityToModelProfile : Profile
             .ForMember(dest => dest.TerritoryName, opt => opt.MapFrom(src => src.TerritoryEntity != null ? src.TerritoryEntity.Name : null))
             .ForMember(dest => dest.BillToAddress, opt => opt.MapFrom(src => src.BillToAddressEntity))
             .ForMember(dest => dest.ShipToAddress, opt => opt.MapFrom(src => src.ShipToAddressEntity))
-            .ForMember(dest => dest.LineItems, opt => opt.MapFrom(src => src.SalesOrderDetails));
+            .ForMember(dest => dest.LineItems, opt => opt.MapFrom(src => src.SalesOrderDetails))
+            .ForMember(dest => dest.ShipMethodName, opt => opt.MapFrom(src => src.ShipMethod != null ? src.ShipMethod.Name : string.Empty))
+            .ForMember(dest => dest.CurrencyCode, opt => opt.MapFrom(src => src.CurrencyRate != null ? src.CurrencyRate.ToCurrencyCode : CurrencyConstants.Usd))
+            .ForMember(dest => dest.ExchangeRate, opt => opt.MapFrom(src => src.CurrencyRate != null ? (decimal?)src.CurrencyRate.EndOfDayRate : null))
+            .ForMember(dest => dest.ExchangeRateDate, opt => opt.MapFrom(src => src.CurrencyRate != null ? (DateTime?)src.CurrencyRate.CurrencyRateDate : null))
+            .ForMember(dest => dest.SalesReasons, opt => opt.MapFrom(src => src.SalesOrderHeaderSalesReasons.Select(x => x.SalesReason)))
+            // The card fields come from the repository projection, so the card entity is never loaded.
+            .ForMember(dest => dest.CardType, opt => opt.Ignore())
+            .ForMember(dest => dest.CardLastFourDigits, opt => opt.Ignore());
 
         CreateMap<SalesOrderDetail, SalesOrderLineItemModel>()
             .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Product != null ? src.Product.Name : string.Empty))

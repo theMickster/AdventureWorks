@@ -1,6 +1,7 @@
 using AdventureWorks.Domain.Entities.HumanResources;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Domain.Entities.Production;
+using AdventureWorks.Domain.Entities.Purchasing;
 using AdventureWorks.Domain.Entities.Sales;
 using AdventureWorks.Infrastructure.Persistence.Repositories.Sales;
 using AdventureWorks.UnitTests.Setup;
@@ -58,6 +59,7 @@ public sealed class SalesOrderDetailRepositoryTests : PersistenceUnitTestBase
             ShipToAddressEntity = shipTo,
             SalesPerson = salesPerson,
             TerritoryEntity = territory,
+            ShipMethod = CreateShipMethod(),
             SalesOrderDetails = new List<SalesOrderDetail>
             {
                 new()
@@ -81,18 +83,19 @@ public sealed class SalesOrderDetailRepositoryTests : PersistenceUnitTestBase
 
         // Assert
         result.Should().NotBeNull();
-        result!.SalesOrderId.Should().Be(43659);
-        result.SalesOrderDetails.Should().HaveCount(1);
-        result.SalesOrderDetails.First().Product.Name.Should().Be("Mountain-100 Silver, 38");
-        result.SalesOrderDetails.First().SpecialOfferProduct.SpecialOffer.Description.Should().Be("Volume Discount 11 to 14");
-        result.BillToAddressEntity.Should().NotBeNull();
-        result.BillToAddressEntity!.StateProvince.Should().NotBeNull();
-        result.BillToAddressEntity.StateProvince!.Name.Should().Be("Washington");
-        result.ShipToAddressEntity.Should().NotBeNull();
-        result.SalesPerson.Should().NotBeNull();
-        result.SalesPerson!.Employee.PersonBusinessEntity.FirstName.Should().Be("Linda");
-        result.TerritoryEntity.Should().NotBeNull();
-        result.TerritoryEntity!.Name.Should().Be("Northwest");
+        var order = result!.Order;
+        order.SalesOrderId.Should().Be(43659);
+        order.SalesOrderDetails.Should().HaveCount(1);
+        order.SalesOrderDetails.First().Product.Name.Should().Be("Mountain-100 Silver, 38");
+        order.SalesOrderDetails.First().SpecialOfferProduct.SpecialOffer.Description.Should().Be("Volume Discount 11 to 14");
+        order.BillToAddressEntity.Should().NotBeNull();
+        order.BillToAddressEntity!.StateProvince.Should().NotBeNull();
+        order.BillToAddressEntity.StateProvince!.Name.Should().Be("Washington");
+        order.ShipToAddressEntity.Should().NotBeNull();
+        order.SalesPerson.Should().NotBeNull();
+        order.SalesPerson!.Employee.PersonBusinessEntity.FirstName.Should().Be("Linda");
+        order.TerritoryEntity.Should().NotBeNull();
+        order.TerritoryEntity!.Name.Should().Be("Northwest");
     }
 
     [Fact]
@@ -121,6 +124,7 @@ public sealed class SalesOrderDetailRepositoryTests : PersistenceUnitTestBase
             TotalDue = 100m,
             CustomerId = 1,
             CustomerEntity = customer,
+            ShipMethod = CreateShipMethod(),
             BillToAddressEntity = new AddressEntity { AddressId = 10, AddressLine1 = "1 St", City = "Portland", PostalCode = "97201", StateProvince = stateProvince },
             ShipToAddressEntity = new AddressEntity { AddressId = 11, AddressLine1 = "2 St", City = "Portland", PostalCode = "97201", StateProvince = stateProvince },
             SalesOrderDetails = []
@@ -136,5 +140,80 @@ public sealed class SalesOrderDetailRepositoryTests : PersistenceUnitTestBase
         // Assert
         result.Should().NotBeNull();
         DbContext.ChangeTracker.Entries().Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task GetSalesOrderDetailAsync_returns_card_type_and_last_four_digits_without_loading_the_card()
+    {
+        // Arrange
+        var salesOrder = CreateMinimalOrder(43697);
+        salesOrder.CreditCard = new CreditCard { CreditCardId = 1, CardType = "Vista", CardNumber = "00000000001234" };
+        salesOrder.CurrencyRate = new CurrencyRate
+        {
+            CurrencyRateId = 2,
+            FromCurrencyCode = "USD",
+            ToCurrencyCode = "CAD",
+            EndOfDayRate = 1.4683m,
+            CurrencyRateDate = new DateTime(2011, 5, 31)
+        };
+        salesOrder.SalesOrderHeaderSalesReasons =
+        [
+            new() { SalesReason = new SalesReason { SalesReasonId = 1, Name = "Price", ReasonType = "Other" } }
+        ];
+        await SaveAndDetachAsync(salesOrder);
+
+        // Act
+        var result = await _sut.GetSalesOrderDetailAsync(43697, TestContext.Current.CancellationToken);
+
+        // Assert
+        using var scope = new AssertionScope();
+        result!.CardType.Should().Be("Vista");
+        result.CardLastFourDigits.Should().Be("1234");
+        result.Order.CreditCard.Should().BeNull();
+        result.Order.ShipMethod.Name.Should().Be("CARGO TRANSPORT 5");
+        result.Order.CurrencyRate.ToCurrencyCode.Should().Be("CAD");
+        result.Order.SalesOrderHeaderSalesReasons.Should().ContainSingle()
+            .Which.SalesReason.Name.Should().Be("Price");
+    }
+
+    [Fact]
+    public async Task GetSalesOrderDetailAsync_returns_order_without_card_currency_rate_or_sales_reasons()
+    {
+        // Arrange
+        await SaveAndDetachAsync(CreateMinimalOrder(44132));
+
+        // Act
+        var result = await _sut.GetSalesOrderDetailAsync(44132, TestContext.Current.CancellationToken);
+
+        // Assert
+        using var scope = new AssertionScope();
+        result!.CardType.Should().BeNull();
+        result.CardLastFourDigits.Should().BeNull();
+        result.Order.CurrencyRate.Should().BeNull();
+        result.Order.SalesOrderHeaderSalesReasons.Should().BeEmpty();
+    }
+
+    private static ShipMethod CreateShipMethod() => new() { ShipMethodId = 5, Name = "CARGO TRANSPORT 5" };
+
+    private static SalesOrderHeader CreateMinimalOrder(int salesOrderId)
+    {
+        var stateProvince = new StateProvinceEntity { StateProvinceId = 3, Name = "Alberta" };
+        return new SalesOrderHeader
+        {
+            SalesOrderId = salesOrderId,
+            SalesOrderNumber = $"SO{salesOrderId}",
+            CustomerEntity = new CustomerEntity { CustomerId = 1 },
+            ShipMethod = CreateShipMethod(),
+            BillToAddressEntity = new AddressEntity { AddressId = 20, AddressLine1 = "1 St", City = "Calgary", PostalCode = "T2P", StateProvince = stateProvince },
+            ShipToAddressEntity = new AddressEntity { AddressId = 21, AddressLine1 = "2 St", City = "Calgary", PostalCode = "T2P", StateProvince = stateProvince },
+            SalesOrderDetails = []
+        };
+    }
+
+    private async Task SaveAndDetachAsync(SalesOrderHeader salesOrder)
+    {
+        DbContext.SalesOrderHeaders.Add(salesOrder);
+        await DbContext.SaveChangesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        DbContext.ChangeTracker.Clear();
     }
 }

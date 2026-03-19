@@ -104,16 +104,19 @@ public sealed class SalesOrderRepository(AdventureWorksDbContext dbContext)
 
     /// <summary>
     /// Retrieves the full detail of a single sales order by its identifier, including line items,
-    /// their products and special offers, addresses, sales person, and territory. Returns null when
-    /// the order does not exist.
+    /// their products and special offers, addresses, sales person, territory, ship method, currency
+    /// rate and sales reasons. Only the card type and last four digits are read from the card.
+    /// Returns null when the order does not exist.
     /// </summary>
     /// <param name="salesOrderId">the sales order primary key</param>
     /// <param name="cancellationToken">token to cancel the operation</param>
-    /// <returns>The matching <see cref="SalesOrderHeader"/>, or null if not found</returns>
-    public async Task<SalesOrderHeader?> GetSalesOrderDetailAsync(
+    /// <returns>The matching <see cref="SalesOrderDetailProjection"/>, or null if not found</returns>
+    public async Task<SalesOrderDetailProjection?> GetSalesOrderDetailAsync(
         int salesOrderId,
         CancellationToken cancellationToken = default)
     {
+        // Never Include CreditCard: that would read the full card number into the API process.
+        // The card columns are projected below so SQL Server returns only the last four digits.
         return await DbContext.SalesOrderHeaders
             .AsNoTracking()
             .Include(x => x.SalesOrderDetails)
@@ -133,7 +136,18 @@ public sealed class SalesOrderRepository(AdventureWorksDbContext dbContext)
                 .ThenInclude(c => c.Person)
             .Include(x => x.CustomerEntity)
                 .ThenInclude(c => c.StoreEntity)
-            .FirstOrDefaultAsync(x => x.SalesOrderId == salesOrderId, cancellationToken);
+            .Include(x => x.ShipMethod)
+            .Include(x => x.CurrencyRate)
+            .Include(x => x.SalesOrderHeaderSalesReasons)
+                .ThenInclude(r => r.SalesReason)
+            // Lines and reasons are sibling collections. An order has at most three reasons, so one query is cheap.
+            .AsSingleQuery()
+            .Where(x => x.SalesOrderId == salesOrderId)
+            .Select(x => new SalesOrderDetailProjection(
+                x,
+                x.CreditCard != null ? x.CreditCard.CardType : null,
+                x.CreditCard != null ? x.CreditCard.CardNumber.Substring(x.CreditCard.CardNumber.Length - 4) : null))
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>

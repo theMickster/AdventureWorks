@@ -3,6 +3,7 @@ using AdventureWorks.Application.PersistenceContracts.Repositories.Sales;
 using AdventureWorks.Domain.Entities.HumanResources;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Domain.Entities.Production;
+using AdventureWorks.Domain.Entities.Purchasing;
 using AdventureWorks.Domain.Entities.Sales;
 namespace AdventureWorks.UnitTests.Application.Features.Sales.Queries;
 
@@ -91,7 +92,7 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
 
         _mockSalesOrderRepository
             .Setup(x => x.GetSalesOrderDetailAsync(43659, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(entity);
+            .ReturnsAsync(Projection(entity));
 
         // Act
         var result = await _sut.Handle(new ReadSalesOrderDetailQuery { SalesOrderId = 43659 }, CancellationToken.None);
@@ -138,7 +139,7 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
 
         _mockSalesOrderRepository
             .Setup(x => x.GetSalesOrderDetailAsync(43697, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(entity);
+            .ReturnsAsync(Projection(entity));
 
         // Act
         var result = await _sut.Handle(new ReadSalesOrderDetailQuery { SalesOrderId = 43697 }, CancellationToken.None);
@@ -153,7 +154,7 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
         // Arrange
         _mockSalesOrderRepository
             .Setup(x => x.GetSalesOrderDetailAsync(999999, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((SalesOrderHeader?)null);
+            .ReturnsAsync((SalesOrderDetailProjection?)null);
 
         // Act
         var result = await _sut.Handle(new ReadSalesOrderDetailQuery { SalesOrderId = 999999 }, CancellationToken.None);
@@ -194,7 +195,7 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
 
         _mockSalesOrderRepository
             .Setup(x => x.GetSalesOrderDetailAsync(43660, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(entity);
+            .ReturnsAsync(Projection(entity));
 
         // Act
         var result = await _sut.Handle(new ReadSalesOrderDetailQuery { SalesOrderId = 43660 }, CancellationToken.None);
@@ -241,7 +242,7 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
 
         _mockSalesOrderRepository
             .Setup(x => x.GetSalesOrderDetailAsync(43663, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(entity);
+            .ReturnsAsync(Projection(entity));
 
         // Act
         var result = await _sut.Handle(new ReadSalesOrderDetailQuery { SalesOrderId = 43663 }, CancellationToken.None);
@@ -283,7 +284,7 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
 
         _mockSalesOrderRepository
             .Setup(x => x.GetSalesOrderDetailAsync(43664, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(entity);
+            .ReturnsAsync(Projection(entity));
 
         // Act
         var result = await _sut.Handle(new ReadSalesOrderDetailQuery { SalesOrderId = 43664 }, CancellationToken.None);
@@ -326,7 +327,7 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
 
         _mockSalesOrderRepository
             .Setup(x => x.GetSalesOrderDetailAsync(43661, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(entity);
+            .ReturnsAsync(Projection(entity));
 
         // Act
         var result = await _sut.Handle(new ReadSalesOrderDetailQuery { SalesOrderId = 43661 }, CancellationToken.None);
@@ -369,7 +370,7 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
 
         _mockSalesOrderRepository
             .Setup(x => x.GetSalesOrderDetailAsync(43662, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(entity);
+            .ReturnsAsync(Projection(entity));
 
         // Act
         var result = await _sut.Handle(new ReadSalesOrderDetailQuery { SalesOrderId = 43662 }, CancellationToken.None);
@@ -377,6 +378,80 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
         // Assert
         result!.BillToAddress!.AddressLine2.Should().BeNull();
         result.ShipToAddress!.AddressLine2.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Handle_maps_shipping_payment_currency_and_sales_reasons()
+    {
+        // Arrange
+        var entity = new SalesOrderHeader
+        {
+            SalesOrderId = 43697,
+            SalesOrderNumber = "SO43697",
+            OnlineOrderFlag = true,
+            ShipMethodId = 5,
+            ShipMethod = new ShipMethod { ShipMethodId = 5, Name = "CARGO TRANSPORT 5" },
+            CurrencyRate = new CurrencyRate
+            {
+                ToCurrencyCode = "CAD",
+                AverageRate = 1.4641m,
+                EndOfDayRate = 1.4683m,
+                CurrencyRateDate = new DateTime(2011, 5, 31)
+            },
+            SalesOrderHeaderSalesReasons =
+            [
+                new() { SalesReason = new SalesReason { SalesReasonId = 1, Name = "Price", ReasonType = "Other" } },
+                new() { SalesReason = new SalesReason { SalesReasonId = 2, Name = "On Promotion", ReasonType = "Promotion" } }
+            ]
+        };
+
+        _mockSalesOrderRepository
+            .Setup(x => x.GetSalesOrderDetailAsync(43697, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SalesOrderDetailProjection(entity, "Vista", "1234"));
+
+        // Act
+        var result = await _sut.Handle(new ReadSalesOrderDetailQuery { SalesOrderId = 43697 }, CancellationToken.None);
+
+        // Assert
+        using var scope = new AssertionScope();
+        result!.ShipMethodId.Should().Be(5);
+        result.ShipMethodName.Should().Be("CARGO TRANSPORT 5");
+        result.OnlineOrderFlag.Should().BeTrue();
+        result.CardType.Should().Be("Vista");
+        result.CardLastFourDigits.Should().Be("1234");
+        result.CurrencyCode.Should().Be("CAD");
+        result.ExchangeRate.Should().Be(1.4683m);
+        result.ExchangeRateDate.Should().Be(new DateTime(2011, 5, 31));
+        result.SalesReasons.Select(x => x.Name).Should().Equal("Price", "On Promotion");
+        result.SalesReasons.Select(x => x.ReasonType).Should().Equal("Other", "Promotion");
+    }
+
+    [Fact]
+    public async Task Handle_returns_usd_and_empty_values_when_optional_data_is_missing()
+    {
+        // Arrange
+        var entity = new SalesOrderHeader
+        {
+            SalesOrderId = 44132,
+            SalesOrderNumber = "SO44132",
+            SalesOrderHeaderSalesReasons = []
+        };
+
+        _mockSalesOrderRepository
+            .Setup(x => x.GetSalesOrderDetailAsync(44132, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Projection(entity));
+
+        // Act
+        var result = await _sut.Handle(new ReadSalesOrderDetailQuery { SalesOrderId = 44132 }, CancellationToken.None);
+
+        // Assert
+        using var scope = new AssertionScope();
+        result!.CardType.Should().BeNull();
+        result.CardLastFourDigits.Should().BeNull();
+        result.CurrencyCode.Should().Be("USD");
+        result.ExchangeRate.Should().BeNull();
+        result.ExchangeRateDate.Should().BeNull();
+        result.SalesReasons.Should().BeEmpty();
     }
 
     [Fact]
@@ -388,4 +463,6 @@ public sealed class ReadSalesOrderDetailQueryHandlerTests : UnitTestBase
         // Assert
         await act.Should().ThrowAsync<ArgumentNullException>();
     }
+
+    private static SalesOrderDetailProjection Projection(SalesOrderHeader order) => new(order, null, null);
 }

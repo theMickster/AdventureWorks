@@ -39,6 +39,7 @@ public sealed class AdventureWorksDbContextTests : PersistenceUnitTestBase
     [Theory]
     [InlineData(typeof(CurrencyRate))]
     [InlineData(typeof(SalesTaxRateEntity))]
+    [InlineData(typeof(SalesOrderHeaderSalesReason))]
     public void Model_maps_no_shadow_properties(Type entityType)
     {
         var shadowProperties = DbContext.Model.FindEntityType(entityType)!
