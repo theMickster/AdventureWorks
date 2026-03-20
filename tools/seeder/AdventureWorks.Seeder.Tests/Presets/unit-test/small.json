@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../AdventureWorks.Seeder/preset.schema.json",
+  "description": "Five addresses from the fake recipe.",
+  "defaultSeed": 42,
+  "recipes": [{ "name": "fake-addresses", "arguments": { "count": 5 } }]
+}

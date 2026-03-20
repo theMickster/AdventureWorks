@@ -3,6 +3,7 @@ using AdventureWorks.Domain.Entities;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Seeder.Exceptions;
 using AdventureWorks.Seeder.Pipeline;
+using AdventureWorks.Seeder.Presets;
 using AdventureWorks.Seeder.Registration;
 using AdventureWorks.Seeder.Tests.Support;
 using FluentAssertions;
@@ -16,6 +17,7 @@ public sealed class RecipeExecutorTests
 {
     private readonly List<string> _log = [];
     private readonly List<IReadOnlyList<BaseEntity>> _commits = [];
+    private readonly List<int> _seeds = [];
     private readonly Mock<ISourceMarkerProbe> _probe = new();
     private readonly Mock<ICommitter> _committer = new();
     private readonly Dictionary<Type, int> _savedCounts = new() { [typeof(AddressEntity)] = 1 };
@@ -29,6 +31,7 @@ public sealed class RecipeExecutorTests
             {
                 _log.Add("commit");
                 _commits.Add([.. context.PendingEntities]);
+                _seeds.Add(context.Seed);
             })
             .ReturnsAsync(_savedCounts);
     }
@@ -44,11 +47,17 @@ public sealed class RecipeExecutorTests
         string connectionStringName = SeederTestConfiguration.E2EKey,
         bool allowSetting = false,
         bool allowForRun = false,
+        int? seed = null,
         CancellationToken? ct = null)
     {
         var services = new ServiceCollection().AddSeeder(
             SeederTestConfiguration.Build(("DatabaseSafety:AllowDevDatabase", $"{allowSetting}")),
-            new SeederRunOptions { TargetConnectionStringName = connectionStringName, AllowDevDatabaseForRun = allowForRun });
+            new SeederRunOptions
+            {
+                TargetConnectionStringName = connectionStringName,
+                AllowDevDatabaseForRun = allowForRun,
+                Seed = seed,
+            });
         services.AddSingleton(_probe.Object);
         services.AddSingleton(_committer.Object);
 
@@ -67,6 +76,9 @@ public sealed class RecipeExecutorTests
             .AddAsyncStep(Named("second", second))
             .AddStep(Named("third"))
             .Build();
+
+    private static Recipe LoadSmallPreset() =>
+        new PresetLoader(typeof(RecipeExecutorTests).Assembly, [FakeRecipe.Registration]).Load("unit-test.small");
 
     [Fact]
     public async Task RunAsync_MixedSteps_RunsGuardThenStepsInOrderThenCommitter()
@@ -113,6 +125,25 @@ public sealed class RecipeExecutorTests
         await RunAsync(recipe);
 
         _log.Should().Equal("guard", "first", "commit");
+    }
+
+    [Fact]
+    public async Task RunAsync_LoadedPreset_CommitsWhatItsRecipeAdds()
+    {
+        await RunAsync(LoadSmallPreset());
+
+        _commits.Should().ContainSingle().Which.Should().HaveCount(5).And.AllBeOfType<AddressEntity>();
+    }
+
+    [Theory]
+    [InlineData(7, 7)]
+    [InlineData(0, 0)]
+    [InlineData(null, 42)]
+    public async Task RunAsync_LoadedPreset_RunSeedReplacesTheDefault(int? runSeed, int expected)
+    {
+        await RunAsync(LoadSmallPreset(), seed: runSeed);
+
+        _seeds.Should().Equal(expected);
     }
 
     [Fact]

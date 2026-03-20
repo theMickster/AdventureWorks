@@ -7,7 +7,7 @@ Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-31. Re-query ADO befo
 | Epic                                                                                                 | Initiative | State       | Features                            | Stories               |
 | ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | ----------------------------------- | --------------------- |
 | [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 7 of 20 Done, 13 New                | 21 of 63 Done, 42 New |
-| [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 1 of 12 Done, 1 In Progress, 10 New | 10 of 11 Done, 1 New  |
+| [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 2 of 12 Done, 10 New                | 11 of 11 Done         |
 | [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 3 In Progress, 4 New   | 19 open               |
 | [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New   | 10 open               |
 
@@ -17,13 +17,12 @@ The API comes first.
 
 | Step | Work                                                                         | Why here                                        |
 | ---- | ---------------------------------------------------------------------------- | ----------------------------------------------- |
-| 1    | Seeder 1028: finish 1138, its last story                                     | Story 1096 (wave 2) waits on 1028               |
-| 2    | API wave 2: 1076 and 1082                                                    | They unblock 1079                               |
-| 3    | Seeder 1030 and 1037, alongside wave 2                                       | Wave 3 stories 1085, 1089 and 1101 wait on them |
-| 4    | API wave 3, then wave 4; fill-ins when unblocked                             | The epic's build order                          |
-| 5    | Rest of the Seeder: 1029, 1031, 1034, 1032, 1038, 1033, 1035, 1036           | Dependency order                                |
-| 6    | Polyglot Functions, in the [recommended order](#polyglot-functions-epic-569) | After the API and Seeder                        |
-| 7    | [Real-Time Dashboard](#real-time-dashboard-epic-563): 774, 775, 776          | After the API and Seeder                        |
+| 1    | API wave 2: 1076 and 1082                                                    | They unblock 1079                               |
+| 2    | Seeder 1030 and 1037, alongside wave 2                                       | Wave 3 stories 1085, 1089 and 1101 wait on them |
+| 3    | API wave 3, then wave 4; fill-ins when unblocked                             | The epic's build order                          |
+| 4    | Rest of the Seeder: 1029, 1031, 1034, 1032, 1038, 1033, 1035, 1036           | Dependency order                                |
+| 5    | Polyglot Functions, in the [recommended order](#polyglot-functions-epic-569) | After the API and Seeder                        |
+| 6    | [Real-Time Dashboard](#real-time-dashboard-epic-563): 774, 775, 776          | After the API and Seeder                        |
 
 ## API Round 3 (Epic 1040)
 
@@ -62,7 +61,7 @@ Features 1045, 1046 and 1047 are Done, and so are stories 1062 (app roles and au
 | 1048 Special offers                                   | 1076 Extend the No Discount offer; 1082 Offers a product qualifies for; 1086 Create and update offers → 1091 Assign products → 1096 Seeder: offers from a recipe                                                              |
 | 1049 Order quote                                      | 1079 Line pricing with best offer → 1084 Tax, freight and currency                                                                                                                                                            |
 
-Cross-feature waits: 1096 also needs Seeder 1028. 1079 needs 1076 and 1082. 1084 needs 1079.
+Cross-feature waits: 1096 also needs Seeder 1028 (Done). 1079 needs 1076 and 1082. 1084 needs 1079.
 
 ### Wave 3
 
@@ -96,7 +95,6 @@ Feature 1055, material requirements planning: 1102 Start a planning run → 1107
 
 | Seeder feature                                        | Blocks                                              |
 | ----------------------------------------------------- | --------------------------------------------------- |
-| 1028 Library foundation                               | Story 1096 (feature 1048)                           |
 | 1030 Sales order write path                           | Story 1085 (feature 1051)                           |
 | 1037 HR, Purchasing and Production write repositories | Stories 1089 (feature 1053) and 1101 (feature 1054) |
 
@@ -109,27 +107,27 @@ Feature 1055, material requirements planning: 1102 Start a planning run → 1107
 
 ## Seeder (Epic 1026)
 
-A Seeder library, CLI and API. Feature 1027 is Done, 1028 is In Progress and the other 10 are New. All 12 have descriptions and acceptance criteria. Only 1027 (1128 to 1130, all Done) and 1028 (1131 to 1138; 1138 is New, the rest Done) have user stories; for the rest, the acceptance criteria should become the story tests. Three bugs sit under 1037: 1039 (Done; its closure rests on reading the code, not on a test run), 1126 Hire endpoint bypasses the 90-day rehire wait (New) and 1127 Duplicate hire on the same date returns a 500 (New).
+A Seeder library, CLI and API. Features 1027 and 1028 are Done and the other 10 are New. All 12 have descriptions and acceptance criteria. Only 1027 (1128 to 1130) and 1028 (1131 to 1138) have user stories, all Done; for the rest, the acceptance criteria should become the story tests. Three bugs sit under 1037: 1039 (Done; its closure rests on reading the code, not on a test run), 1126 Hire endpoint bypasses the 90-day rehire wait (New) and 1127 Duplicate hire on the same date returns a 500 (New).
 
 | Feature                                               | Waits on               | Scope                                                                                                                                             |
 | ----------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1027 Database target safety guard (Done)              | none                   | Move `DualRoleSafetyValidator` into `libs/dotnet/AdventureWorks.DatabaseSafety` and add the dev-database opt-in; DbReset behavior does not change |
-| 1028 Library foundation (In Progress)                 | 1027 (Done)            | `tools/seeder/`: recipe pipeline, data distributions, mangling, preset loader; the guard runs before any step                                     |
+| 1028 Library foundation (Done)                        | 1027 (Done)            | `tools/seeder/`: recipe pipeline, data distributions, mangling, preset loader; the guard runs before any step                                     |
 | 1029 Person and customer write repositories           | none                   | Person write path in one transaction, customer account number, credit cards                                                                       |
 | 1030 Sales order write path                           | none                   | Header, detail and sales reason mappings and aggregate insert; currency rate write                                                                |
-| 1031 Customer and store seeding                       | 1028, 1029             | Factories, recipes and scenes for individual customers and stores                                                                                 |
+| 1031 Customer and store seeding                       | 1028 (Done), 1029      | Factories, recipes and scenes for individual customers and stores                                                                                 |
 | 1032 Sales order seeding                              | 1030, 1031             | Order recipe with channel rules and measured distributions; rejects offer and product pairs not in the data                                       |
 | 1033 CLI and preset catalog                           | 1027, 1031, 1032       | `customers`, `stores` and `preset` verbs; `dev.*` and `e2e.*` presets                                                                             |
-| 1034 Play-ID tracking and cleanup                     | 1028                   | `seeder.PlayItem` table and transactional set-based cleanup                                                                                       |
+| 1034 Play-ID tracking and cleanup                     | 1028 (Done)            | `seeder.PlayItem` table and transactional set-based cleanup                                                                                       |
 | 1035 Seeder API                                       | 1027, 1031, 1032, 1034 | Seed, query and delete routes, cleanup job, API key, Aspire resource                                                                              |
 | 1036 Bulk committer                                   | 1032, 1033, 1034       | `SqlBulkCopy` committer and `load.*` presets, only if timing justifies it                                                                         |
 | 1037 HR, Purchasing and Production write repositories | 1039 (Done)            | Department history, quota and territory history, product vendor, purchase order and work order writes                                             |
 | 1038 HR, Purchasing and Production seeding            | 1031, 1034, 1037       | Employee, vendor, purchase order and work order recipes, with cleanup                                                                             |
 
-- **Critical path:** 1027 (Done) → 1028 → 1031 → 1032 → 1033 → 1036.
+- **Critical path:** 1027 (Done) → 1028 (Done) → 1031 → 1032 → 1033 → 1036.
 - **1034** adds a DbUp script, so follow [`database/dbup/.claude/CLAUDE.md`](../../database/dbup/.claude/CLAUDE.md).
 - **1036** is gated: time a 30,000-order preset on the repository path and record the decision on the feature before writing any bulk code.
-- **New packages** (1028 may add Bogus) must have been published at least 7 days ago.
+- **New packages** must have been published at least 7 days ago.
 
 ## Polyglot Functions (Epic 569)
 

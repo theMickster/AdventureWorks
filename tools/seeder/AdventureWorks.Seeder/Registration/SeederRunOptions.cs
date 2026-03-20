@@ -7,7 +7,10 @@ public sealed record SeederRunOptions
 {
     public required string TargetConnectionStringName { get; init; }
 
-    public int Seed { get; init; }
+    /// <summary>
+    /// Replaces the recipe's default seed when it is set.
+    /// </summary>
+    public int? Seed { get; init; }
 
     public bool MangleUniqueValues { get; init; }
 

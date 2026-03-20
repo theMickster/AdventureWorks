@@ -14,11 +14,17 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.16" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageReference Include="Moq" Version="4.21.0" />
+    <PackageReference Include="NJsonSchema" Version="11.6.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Presets\**\*.json" LogicalName="Presets/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\AdventureWorks.Seeder\preset.schema.json" LogicalName="preset.schema.json" />
   </ItemGroup>
 
   <ItemGroup>

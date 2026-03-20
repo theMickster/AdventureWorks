@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../AdventureWorks.Seeder/preset.schema.json",
+  "description": "Uses a recipe that is not registered.",
+  "defaultSeed": 42,
+  "recipes": [{ "name": "missing-recipe", "arguments": { "count": 5 } }]
+}

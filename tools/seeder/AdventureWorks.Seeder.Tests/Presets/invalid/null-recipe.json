@@ -1,0 +1,6 @@
+{
+  "$schema": "../../../AdventureWorks.Seeder/preset.schema.json",
+  "description": "Has a null in the recipe list.",
+  "defaultSeed": 42,
+  "recipes": [null]
+}

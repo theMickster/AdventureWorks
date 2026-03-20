@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AdventureWorks seeder preset",
+  "type": "object",
+  "required": ["$schema", "description", "defaultSeed", "recipes"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "The relative path to this schema.",
+      "type": "string"
+    },
+    "description": {
+      "description": "What the data set is for.",
+      "type": "string"
+    },
+    "defaultSeed": {
+      "description": "The seed for a run that does not set one.",
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "recipes": {
+      "description": "The recipes to run, in order.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["name", "arguments"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "description": "The name the recipe is registered with.",
+            "type": "string"
+          },
+          "arguments": {
+            "description": "The recipe's arguments.",
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

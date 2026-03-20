@@ -6,6 +6,7 @@ using AdventureWorks.DatabaseSafety;
 using AdventureWorks.Infrastructure.Persistence.DbContexts;
 using AdventureWorks.Seeder.Mangling;
 using AdventureWorks.Seeder.Pipeline;
+using AdventureWorks.Seeder.Presets;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,7 +19,7 @@ public static class SeederServiceCollectionExtensions
     private const string SafetySectionName = "DatabaseSafety";
 
     /// <summary>
-    /// Registers the database, the repositories, the committer and the recipe executor for one target.
+    /// Registers the database, the repositories, the committer, the preset loader and the recipe executor for one target.
     /// Use one DI scope per run.
     /// </summary>
     /// <exception cref="ConnectionNotFoundException">The target key has no connection string.</exception>
@@ -73,6 +74,10 @@ public static class SeederServiceCollectionExtensions
             provider.GetRequiredService<ICommitter>(),
             provider.GetRequiredService<IManglerService>(),
             options.Seed));
+
+        services.AddScoped(provider => new PresetLoader(
+            typeof(PresetLoader).Assembly,
+            provider.GetServices<RecipeRegistration>()));
 
         return services;
     }

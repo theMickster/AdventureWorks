@@ -1,6 +1,6 @@
 # AdventureWorks Seeder
 
-A library that adds repeatable test data to AdventureWorks databases. It has the recipe pipeline, repeatable values, mangling, registration and a committer that saves through the repositories. It has no domain recipes yet.
+A library that adds repeatable test data to AdventureWorks databases. It has the recipe pipeline, repeatable values, mangling, registration, a loader that turns JSON presets into recipes, and a committer that saves through the repositories. It has no domain recipes or presets yet.
 
 - **It is a test harness.** It is never deployed, and nothing in `apps/` references it.
 - **References:** the API's Application, Common, Domain and Infrastructure.Persistence projects, plus `AdventureWorks.Connections` and `AdventureWorks.DatabaseSafety`. Never reference `AdventureWorks.API`; `ProjectReferenceTests` fails if a direct or indirect reference appears.
@@ -11,6 +11,7 @@ A library that adds repeatable test data to AdventureWorks databases. It has the
 - **The order of a run is guard, steps, committer.** Only the committer writes to the database.
 - **A failed or cancelled run leaves the rows it saved**, because a run is not one transaction. Clean up with `dbreset reset`.
 - **Steps add parents before children.** A child points at its parent (`child.Parent = parent`). Do not add it to the parent's collection: saving the parent would save it too, and its own `AddAsync` would then insert it again.
+- **A new preset field goes in the C# model and in `preset.schema.json` together**, including the arguments of a recipe. The loader reads the model, and editors read the schema.
 - **Use one DI scope per run.** The run ID and the entities the `DbContext` tracks last as long as the scope.
 - **No T-SQL in C# for calibration constants.** The query goes in `AdventureWorks.Seeder/README.md`, inside `<details>`.
 

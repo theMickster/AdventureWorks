@@ -6,12 +6,16 @@ namespace AdventureWorks.Seeder.Pipeline;
 public sealed class RecipeBuilder
 {
     private readonly string _name;
+    private readonly int _defaultSeed;
     private readonly List<RecipeStep> _steps = [];
 
-    public RecipeBuilder(string name)
+    /// <param name="name">The name that errors report.</param>
+    /// <param name="defaultSeed">The seed for a run that does not set one.</param>
+    public RecipeBuilder(string name, int defaultSeed = 0)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         _name = name;
+        _defaultSeed = defaultSeed;
     }
 
     public RecipeBuilder AddStep(IStep step)
@@ -43,6 +47,6 @@ public sealed class RecipeBuilder
             throw new InvalidOperationException($"Recipe '{_name}' has no steps.");
         }
 
-        return new Recipe(_name, [.. _steps]);
+        return new Recipe(_name, _defaultSeed, [.. _steps]);
     }
 }

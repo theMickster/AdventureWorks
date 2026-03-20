@@ -11,9 +11,9 @@ public sealed class RecipeExecutor
     private readonly SeederTargetGuard _guard;
     private readonly ICommitter _committer;
     private readonly IManglerService _mangler;
-    private readonly int _seed;
+    private readonly int? _runSeed;
 
-    internal RecipeExecutor(SeederTargetGuard guard, ICommitter committer, IManglerService mangler, int seed)
+    internal RecipeExecutor(SeederTargetGuard guard, ICommitter committer, IManglerService mangler, int? runSeed)
     {
         ArgumentNullException.ThrowIfNull(guard);
         ArgumentNullException.ThrowIfNull(committer);
@@ -21,7 +21,7 @@ public sealed class RecipeExecutor
         _guard = guard;
         _committer = committer;
         _mangler = mangler;
-        _seed = seed;
+        _runSeed = runSeed;
     }
 
     /// <summary>
@@ -38,7 +38,7 @@ public sealed class RecipeExecutor
 
         await _guard.EnsureSafeAsync(ct);
 
-        var context = new SeederContext(_seed, _mangler);
+        var context = new SeederContext(_runSeed ?? recipe.DefaultSeed, _mangler);
 
         foreach (var (step, stepNumber) in recipe.Steps.Select((step, i) => (step, i + 1)))
         {

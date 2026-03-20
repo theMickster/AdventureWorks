@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../AdventureWorks.Seeder/preset.schema.json",
+  "description": "Has a misspelled extra field.",
+  "defualtSeed": 7,
+  "defaultSeed": 42,
+  "recipes": [{ "name": "fake-addresses", "arguments": { "count": 5 } }]
+}

@@ -5,13 +5,16 @@ namespace AdventureWorks.Seeder.Pipeline;
 /// </summary>
 public sealed class Recipe
 {
-    internal Recipe(string name, IReadOnlyList<RecipeStep> steps)
+    internal Recipe(string name, int defaultSeed, IReadOnlyList<RecipeStep> steps)
     {
         Name = name;
+        DefaultSeed = defaultSeed;
         Steps = steps;
     }
 
     public string Name { get; }
+
+    internal int DefaultSeed { get; }
 
     internal IReadOnlyList<RecipeStep> Steps { get; }
 }

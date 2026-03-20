@@ -15,6 +15,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- The default resource name would change a folder such as load-test to load_test. -->
+		<EmbeddedResource Include="Presets\**\*.json" LogicalName="Presets/%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\..\..\apps\api-dotnet\src\AdventureWorks.Application\AdventureWorks.Application.csproj" />
 		<ProjectReference Include="..\..\..\apps\api-dotnet\src\AdventureWorks.Common\AdventureWorks.Common.csproj" />
 		<ProjectReference Include="..\..\..\apps\api-dotnet\src\AdventureWorks.Domain\AdventureWorks.Domain.csproj" />

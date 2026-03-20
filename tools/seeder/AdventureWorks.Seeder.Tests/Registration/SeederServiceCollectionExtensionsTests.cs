@@ -4,6 +4,7 @@ using AdventureWorks.Connections;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Infrastructure.Persistence.DbContexts;
 using AdventureWorks.Seeder.Mangling;
+using AdventureWorks.Seeder.Presets;
 using AdventureWorks.Seeder.Registration;
 using AdventureWorks.Seeder.Tests.Support;
 using FluentAssertions;
@@ -90,6 +91,20 @@ public sealed class SeederServiceCollectionExtensionsTests
         using var scope = provider.CreateScope();
 
         scope.ServiceProvider.GetRequiredService<IManglerService>().Should().BeOfType(expected);
+    }
+
+    [Fact]
+    public void AddSeeder_EveryLibraryPreset_Loads()
+    {
+        using var provider = BuildProvider();
+        using var scope = provider.CreateScope();
+        var loader = scope.ServiceProvider.GetRequiredService<PresetLoader>();
+
+        // The library has no presets yet, so for now this proves only that the loader resolves.
+        foreach (var presetName in loader.PresetNames)
+        {
+            loader.Load(presetName).Name.Should().Be(presetName);
+        }
     }
 
     [Fact]
