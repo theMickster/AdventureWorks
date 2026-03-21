@@ -42,6 +42,7 @@ public sealed class EmployeeAddressProfile : Profile
             .ForMember(dest => dest.StateProvinceId, opt => opt.MapFrom(src => src.StateProvinceId))
             .ForMember(dest => dest.PostalCode, opt => opt.MapFrom(src => src.PostalCode))
             .ForMember(dest => dest.Rowguid, opt => opt.Ignore())
+            .ForMember(dest => dest.SpatialLocation, opt => opt.Ignore())
             .ForMember(dest => dest.ModifiedDate, opt => opt.Ignore())
             .ForMember(dest => dest.SalesOrderHeaderBillToAddresses, opt => opt.Ignore())
             .ForMember(dest => dest.SalesOrderHeaderShipToAddress, opt => opt.Ignore())

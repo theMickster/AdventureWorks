@@ -22,7 +22,7 @@ public class EfRepository<T>(AdventureWorksDbContext dbContext)
         return entity;
     }
 
-    public async Task UpdateAsync(T entity, CancellationToken cancellationToken = default)
+    public virtual async Task UpdateAsync(T entity, CancellationToken cancellationToken = default)
     {
         DbContext.Entry(entity).State = EntityState.Modified;
         await DbContext.SaveChangesAsync(cancellationToken);

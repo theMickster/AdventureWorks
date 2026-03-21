@@ -25,6 +25,9 @@ public sealed class AddressCreateModelToAddressEntityProfile : Profile
             .ForMember(x => x.Rowguid,
                 o => o.Ignore())
 
+            .ForMember(x => x.SpatialLocation,
+                o => o.Ignore())
+
             .ForMember(x => x.SalesOrderHeaderBillToAddresses,
                 o => o.Ignore())
 

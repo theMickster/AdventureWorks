@@ -10,6 +10,14 @@ namespace AdventureWorks.Infrastructure.Persistence.Repositories;
 public sealed class AddressRepository(AdventureWorksDbContext dbContext)
     : EfRepository<AddressEntity>(dbContext), IAddressRepository
 {
+    private static readonly string[] LocationDefiningProperties =
+    [
+        nameof(AddressEntity.AddressLine1),
+        nameof(AddressEntity.City),
+        nameof(AddressEntity.StateProvinceId),
+        nameof(AddressEntity.PostalCode)
+    ];
+
     public async Task<AddressEntity?> GetAddressByIdAsync(int addressId)
     {
         return await DbContext.Addresses
@@ -18,6 +26,24 @@ public sealed class AddressRepository(AdventureWorksDbContext dbContext)
             .ThenInclude(b => b.CountryRegion)
             .Where(x => x.AddressId == addressId)
             .FirstOrDefaultAsync();
+    }
+
+    /// <summary>
+    /// Saves a tracked address. Clears its location when the street, city, state or postal code changed,
+    /// because the stored coordinates then point at the old address.
+    /// </summary>
+    public override async Task UpdateAsync(AddressEntity entity, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(entity);
+
+        // Read the change flags first: the base method marks every column modified.
+        var entry = DbContext.Entry(entity);
+        if (LocationDefiningProperties.Any(name => entry.Property(name).IsModified))
+        {
+            entity.SpatialLocation = null;
+        }
+
+        await base.UpdateAsync(entity, cancellationToken);
     }
 
     /// <summary>

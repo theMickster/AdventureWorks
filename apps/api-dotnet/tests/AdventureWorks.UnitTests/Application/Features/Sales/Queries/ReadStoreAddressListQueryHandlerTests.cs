@@ -1,8 +1,10 @@
 using AdventureWorks.Application.Features.Sales.Profiles;
 using AdventureWorks.Application.Features.Sales.Queries;
 using AdventureWorks.Application.PersistenceContracts.Repositories.Person;
+using AdventureWorks.Application.PersistenceContracts.Repositories.Sales;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.UnitTests.Setup.Fixtures;
+using NetTopologySuite.Geometries;
 
 namespace AdventureWorks.UnitTests.Application.Features.Sales.Queries;
 
@@ -11,13 +13,17 @@ public sealed class ReadStoreAddressListQueryHandlerTests : UnitTestBase
 {
     private readonly IMapper _mapper;
     private readonly Mock<IBusinessEntityAddressRepository> _mockBusinessEntityAddressRepository = new();
+    private readonly Mock<IStoreRepository> _mockStoreRepository = new();
     private ReadStoreAddressListQueryHandler _sut;
 
     public ReadStoreAddressListQueryHandlerTests()
     {
         _mapper = SharedMapper;
 
-        _sut = new ReadStoreAddressListQueryHandler(_mapper, _mockBusinessEntityAddressRepository.Object);
+        _mockStoreRepository.Setup(x => x.ExistsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        _sut = new ReadStoreAddressListQueryHandler(_mapper, _mockBusinessEntityAddressRepository.Object, _mockStoreRepository.Object);
     }
 
     [Fact]
@@ -27,15 +33,24 @@ public sealed class ReadStoreAddressListQueryHandlerTests : UnitTestBase
         {
             _ = ((Action)(() => _sut = new ReadStoreAddressListQueryHandler(
                     null!,
-                    _mockBusinessEntityAddressRepository.Object)))
+                    _mockBusinessEntityAddressRepository.Object,
+                    _mockStoreRepository.Object)))
                 .Should().Throw<ArgumentNullException>("because we expect a null argument exception.")
                 .And.ParamName.Should().Be("mapper");
 
             _ = ((Action)(() => _sut = new ReadStoreAddressListQueryHandler(
                     _mapper,
-                    null!)))
+                    null!,
+                    _mockStoreRepository.Object)))
                 .Should().Throw<ArgumentNullException>("because we expect a null argument exception.")
                 .And.ParamName.Should().Be("businessEntityAddressRepository");
+
+            _ = ((Action)(() => _sut = new ReadStoreAddressListQueryHandler(
+                    _mapper,
+                    _mockBusinessEntityAddressRepository.Object,
+                    null!)))
+                .Should().Throw<ArgumentNullException>("because we expect a null argument exception.")
+                .And.ParamName.Should().Be("storeRepository");
         }
     }
 
@@ -49,15 +64,38 @@ public sealed class ReadStoreAddressListQueryHandlerTests : UnitTestBase
     }
 
     [Fact]
-    public async Task Handle_returns_empty_list_when_store_not_foundAsync()
+    public async Task Handle_throws_KeyNotFoundException_when_store_does_not_existAsync()
     {
-        _mockBusinessEntityAddressRepository.Setup(x => x.GetAddressesByStoreIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<BusinessEntityAddressEntity>());
+        _mockStoreRepository.Setup(x => x.ExistsAsync(9999, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
 
-        var result = await _sut.Handle(new ReadStoreAddressListQuery { StoreId = 9999 }, CancellationToken.None);
+        var act = async () => await _sut.Handle(new ReadStoreAddressListQuery { StoreId = 9999 }, CancellationToken.None);
 
-        result.Should().NotBeNull();
-        result.Should().BeEmpty();
+        await act.Should().ThrowAsync<KeyNotFoundException>().WithMessage("Store with ID 9999 not found.");
+        _mockBusinessEntityAddressRepository.Verify(
+            x => x.GetAddressesByStoreIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task Handle_maps_coordinates_from_the_location_and_nulls_without_oneAsync()
+    {
+        const int storeId = 2534;
+        var addresses = SalesDomainFixtures.GetMockStores().First(x => x.BusinessEntityId == storeId)
+            .StoreBusinessEntity.BusinessEntityAddresses.ToList();
+        addresses[0].Address.SpatialLocation = new Point(-104.8319, 39.7294) { SRID = 4326 };
+        _mockBusinessEntityAddressRepository.Setup(x => x.GetAddressesByStoreIdAsync(storeId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(addresses);
+
+        var result = await _sut.Handle(new ReadStoreAddressListQuery { StoreId = storeId }, CancellationToken.None);
+
+        using (new AssertionScope())
+        {
+            result[0].Latitude.Should().Be(39.7294);
+            result[0].Longitude.Should().Be(-104.8319);
+            result[1].Latitude.Should().BeNull();
+            result[1].Longitude.Should().BeNull();
+        }
     }
 
     [Fact]

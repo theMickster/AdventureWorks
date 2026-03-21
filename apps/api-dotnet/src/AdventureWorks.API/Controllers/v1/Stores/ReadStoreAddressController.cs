@@ -38,10 +38,12 @@ public sealed class ReadStoreAddressController : ControllerBase
     /// <returns>List of addresses with address type information</returns>
     /// <response code="200">Addresses retrieved successfully</response>
     /// <response code="400">Invalid store ID supplied</response>
+    /// <response code="404">Store not found</response>
     /// <response code="500">Internal server error</response>
     [HttpGet(Name = "GetStoreAddresses")]
     [ProducesResponseType(typeof(List<StoreAddressModel>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> GetAllAsync(int storeId, CancellationToken cancellationToken = default)
     {
@@ -71,7 +73,7 @@ public sealed class ReadStoreAddressController : ControllerBase
     /// <returns>The store address matching the composite key.</returns>
     /// <response code="200">Address retrieved successfully.</response>
     /// <response code="400">Invalid input.</response>
-    /// <response code="404">Store address not found.</response>
+    /// <response code="404">Store or store address not found.</response>
     [HttpGet("{addressId:int}/{addressTypeId:int}", Name = "GetStoreAddressByCompositeKey")]
     [ProducesResponseType(typeof(StoreAddressModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

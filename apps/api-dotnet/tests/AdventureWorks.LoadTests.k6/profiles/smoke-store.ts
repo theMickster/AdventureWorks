@@ -22,9 +22,10 @@ export default function () {
   authenticatedGet(`/api/v1/stores/${STORE_ID}/addresses`);
   authenticatedGet(`/api/v1/stores/${STORE_ID}/contacts`);
 
-  // ReadStoreAddressController/ReadStoreContactController don't verify the parent store exists
-  // (only storeId <= 0 -> 400), so the required 404 check must target the store detail endpoint.
+  // The contact list route does not verify that the store exists (only storeId <= 0 -> 400), so it has
+  // no 404 check here. The detail and address routes do.
   authenticatedGet('/api/v1/stores/999999999', { expectedStatus: 404 });
+  authenticatedGet('/api/v1/stores/999999999/addresses', { expectedStatus: 404 });
 
   sleep(1);
 }

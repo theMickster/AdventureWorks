@@ -3,6 +3,7 @@ using AdventureWorks.Common.Attributes;
 using AdventureWorks.Domain.Entities.HumanResources;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Infrastructure.Persistence.Repositories;
+using NetTopologySuite.Geometries;
 
 namespace AdventureWorks.UnitTests.Persistence.Repositories;
 
@@ -25,6 +26,7 @@ public sealed class AddressRepositoryTests : PersistenceUnitTestBase
                 StateProvinceId = 39,
                 Rowguid = new Guid("19c5db67-b8ef-4b80-98a9-a2aa962de4e2"),
                 PostalCode = "88751",
+                SpatialLocation = new Point(-112.074, 33.4484) { SRID = 4326 },
                 ModifiedDate = new DateTime(2011, 11, 11),
                 StateProvince = new StateProvinceEntity
                 {
@@ -92,6 +94,50 @@ public sealed class AddressRepositoryTests : PersistenceUnitTestBase
 
             result.StateProvince.CountryRegion.Should().NotBeNull();
         }
+    }
+
+    [Theory]
+    [InlineData(nameof(AddressEntity.AddressLine1), "99 New Street")]
+    [InlineData(nameof(AddressEntity.City), "Tucson")]
+    [InlineData(nameof(AddressEntity.StateProvinceId), 40)]
+    [InlineData(nameof(AddressEntity.PostalCode), "85701")]
+    public async Task UpdateAsync_clears_the_location_when_the_address_moves_Async(string property, object value)
+    {
+        var result = await UpdateAddressAsync(property, value);
+
+        result.SpatialLocation.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(nameof(AddressEntity.AddressLine2), "Suite 9")]
+    [InlineData(nameof(AddressEntity.City), "Phoenix")]
+    public async Task UpdateAsync_keeps_the_location_when_the_address_does_not_move_Async(string property, object value)
+    {
+        var result = await UpdateAddressAsync(property, value);
+
+        result.SpatialLocation.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task UpdateAsync_throws_when_the_entity_is_null_Async()
+    {
+        var act = () => _sut.UpdateAsync(null!, TestContext.Current.CancellationToken);
+
+        await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("entity");
+    }
+
+    /// <summary>
+    /// Sets one property the way the update handlers do, saves, and reads the address back.
+    /// </summary>
+    private async Task<AddressEntity> UpdateAddressAsync(string property, object value)
+    {
+        var address = await _sut.GetByIdAsync(395, TestContext.Current.CancellationToken);
+        typeof(AddressEntity).GetProperty(property)!.SetValue(address, value);
+
+        await _sut.UpdateAsync(address!, TestContext.Current.CancellationToken);
+        DbContext.ChangeTracker.Clear();
+
+        return (await _sut.GetByIdAsync(395, TestContext.Current.CancellationToken))!;
     }
 
     [Theory]

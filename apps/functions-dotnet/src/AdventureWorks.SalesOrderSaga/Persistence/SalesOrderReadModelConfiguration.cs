@@ -49,6 +49,7 @@ public sealed class AddressSagaConfiguration : IEntityTypeConfiguration<AddressE
         builder.Ignore(a => a.StateProvince);
         builder.Ignore(a => a.SalesOrderHeaderBillToAddresses);
         builder.Ignore(a => a.SalesOrderHeaderShipToAddress);
+        builder.Ignore(a => a.SpatialLocation);
     }
 }
 

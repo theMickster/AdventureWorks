@@ -82,6 +82,20 @@ public sealed class SeederServiceCollectionExtensionsTests
         actual.InitialCatalog.Should().Be(SeederTestConfiguration.LoadKey);
     }
 
+    [Fact]
+    public void AddSeeder_ContextModel_MapsTheAddressLocationToGeography()
+    {
+        using var provider = BuildProvider(SeederTestConfiguration.LoadKey);
+        using var scope = provider.CreateScope();
+
+        var model = scope.ServiceProvider.GetRequiredService<AdventureWorksDbContext>().Model;
+
+        model.FindEntityType(typeof(AddressEntity))!
+            .FindProperty(nameof(AddressEntity.SpatialLocation))!
+            .GetColumnType()
+            .Should().Be("geography");
+    }
+
     [Theory]
     [InlineData(true, typeof(RunIdMangler))]
     [InlineData(false, typeof(DisabledMangler))]

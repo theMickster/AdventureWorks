@@ -6,7 +6,7 @@ Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-31. Re-query ADO befo
 
 | Epic                                                                                                 | Initiative | State       | Features                            | Stories               |
 | ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | ----------------------------------- | --------------------- |
-| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 7 of 20 Done, 13 New                | 21 of 63 Done, 42 New |
+| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 7 of 20 Done, 1 In Progress, 12 New | 22 of 63 Done, 41 New |
 | [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 2 of 12 Done, 10 New                | 11 of 11 Done         |
 | [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 3 In Progress, 4 New   | 19 open               |
 | [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New   | 10 open               |
@@ -84,8 +84,10 @@ Feature 1055, material requirements planning: 1102 Start a planning run → 1107
 | 1056 Catalog content        | 1103 Description by culture, 1109 Product photo, 1113 List documents; 1119 Download a document, after 1062 and 1113 |
 | 1057 Affinity and segments  | 1105 Bought together, 1110 Customer segments, 1115 Retention by cohort                                              |
 | 1058 Recruiting             | 1108 Read job candidates, after 1062 → 1114 Hire a candidate                                                        |
-| 1059 Stores near a location | 1116 Coordinates on store addresses → 1120 Search by radius                                                         |
+| 1059 Stores near a location | 1116 Coordinates on store addresses (Done) → 1120 Search by radius                                                  |
 | 1060 Bulk import and export | 1121 Export orders as CSV; 1118 Import products from CSV, after 1062 and 1076                                       |
+
+Story 1116 (coordinates on store addresses) is Done, so 1120 can start. Feature 1059 stays In Progress until 1120 is Done.
 
 ### Critical Path to Order Placement
 
@@ -103,6 +105,8 @@ Feature 1055, material requirements planning: 1102 Start a planning run → 1107
 - Story 931 keeps a title without the `API:` prefix and overlaps with 1067 and 1073. It was tagged into wave 2 on 2026-12-25 and is Done.
 - Store contact `DELETE` and `PATCH` do not check that `storeId` is a store, so Sales can remove or retype vendor contacts. Story 1140 closed the same gap on the store address routes. No work item tracks the contact routes.
 - EF expects columns that do not exist on `CountryRegionCurrency`, `ProductModelIllustration` and `ProductModelProductDescriptionCulture` (shadow foreign keys, seen in EF's model warnings while verifying 1071). Queries on those tables are likely to fail on SQL Server, and story 1103 (description by culture) is likely to need the last one. No work item tracks it.
+- `GET /addresses/{id}` returns any address to any signed-in user, including employees' home addresses. Story 1116 closed the matching gap on the store address read routes, which now return 404 for an ID that is not a store. No work item tracks `/addresses/{id}`.
+- The Postman "Store Addresses" request asserts `address` and `addressType` objects that the response does not have (seen by reading the collection while doing 1116, not by running it). No work item tracks it.
 - Feature [774](#real-time-dashboard-epic-563) (activity log and dashboard API) is the other open API work and is not part of this epic.
 
 ## Seeder (Epic 1026)
@@ -193,4 +197,4 @@ No open AdventureWorks story adds Angular screens for the Round 3 endpoints or f
 
 ---
 
-**Version** 4.9, last updated 2026-12-31.
+**Version** 4.10, last updated 2026-12-31.

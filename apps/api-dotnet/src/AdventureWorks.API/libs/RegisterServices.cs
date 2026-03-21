@@ -122,7 +122,7 @@ internal static class RegisterServices
 
         builder.Services.AddDbContext<AdventureWorksDbContext>(options =>
             {
-                options.UseSqlServer(currentConnectionString);
+                options.UseSqlServer(currentConnectionString, sqlOptions => sqlOptions.UseNetTopologySuite());
             }
         );
 

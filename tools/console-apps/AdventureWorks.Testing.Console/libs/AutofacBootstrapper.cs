@@ -147,7 +147,7 @@ internal static class AutofacBootstrapper
 
         var optionsBuilder = new DbContextOptionsBuilder<AdventureWorksDbContext>()
             .UseLoggerFactory(loggerFactory)
-            .UseSqlServer(DbConnectionString.ConnectionString)
+            .UseSqlServer(DbConnectionString.ConnectionString, sqlOptions => sqlOptions.UseNetTopologySuite())
             .EnableDetailedErrors(true)
             .EnableSensitiveDataLogging(true)
             .Options;

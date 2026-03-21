@@ -18,6 +18,7 @@
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="10.0.16" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer.NetTopologySuite" Version="10.0.16" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>

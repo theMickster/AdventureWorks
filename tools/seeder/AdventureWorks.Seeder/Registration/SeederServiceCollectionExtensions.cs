@@ -47,7 +47,9 @@ public static class SeederServiceCollectionExtensions
         services.AddLogging();
         services.AddSingleton(target);
         services.AddDbContext<AdventureWorksDbContext>((provider, builder) =>
-            builder.UseSqlServer(provider.GetRequiredService<ResolvedConnection>().Value));
+            builder.UseSqlServer(
+                provider.GetRequiredService<ResolvedConnection>().Value,
+                sqlOptions => sqlOptions.UseNetTopologySuite()));
         services.AddRepositories();
         services.AddScoped<ICommitter, RepositoryCommitter>();
 

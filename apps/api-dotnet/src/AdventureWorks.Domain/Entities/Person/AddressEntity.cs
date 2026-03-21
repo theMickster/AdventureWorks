@@ -1,4 +1,5 @@
 ﻿using AdventureWorks.Domain.Entities.Sales;
+using NetTopologySuite.Geometries;
 
 namespace AdventureWorks.Domain.Entities.Person;
 
@@ -15,6 +16,8 @@ public sealed class AddressEntity : BaseEntity
     public int StateProvinceId { get; set; }
 
     public string PostalCode { get; set; }
+
+    public Point SpatialLocation { get; set; }
 
     public Guid Rowguid { get; set; }
 

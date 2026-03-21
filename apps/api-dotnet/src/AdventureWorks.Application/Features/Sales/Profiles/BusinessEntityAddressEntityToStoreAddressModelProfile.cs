@@ -17,6 +17,11 @@ public sealed class BusinessEntityAddressEntityToStoreAddressModelProfile : Prof
             .ForMember(dest => dest.AddressLine2, opt => opt.MapFrom(src => src.Address.AddressLine2))
             .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City))
             .ForMember(dest => dest.PostalCode, opt => opt.MapFrom(src => src.Address.PostalCode))
+            // A point stores longitude in X and latitude in Y.
+            .ForMember(dest => dest.Latitude, opt => opt.MapFrom(src =>
+                src.Address.SpatialLocation == null ? (double?)null : src.Address.SpatialLocation.Y))
+            .ForMember(dest => dest.Longitude, opt => opt.MapFrom(src =>
+                src.Address.SpatialLocation == null ? (double?)null : src.Address.SpatialLocation.X))
             .ForMember(dest => dest.StateProvinceCode, opt => opt.MapFrom(src => src.Address.StateProvince.StateProvinceCode))
             .ForMember(dest => dest.StateProvinceName, opt => opt.MapFrom(src => src.Address.StateProvince.Name))
             .ForMember(dest => dest.CountryRegionCode, opt => opt.MapFrom(src => src.Address.StateProvince.CountryRegion.CountryRegionCode))

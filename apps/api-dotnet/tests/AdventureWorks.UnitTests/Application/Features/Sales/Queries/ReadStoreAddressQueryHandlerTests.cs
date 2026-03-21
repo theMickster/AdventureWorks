@@ -1,6 +1,8 @@
 using AdventureWorks.Application.Features.Sales.Queries;
 using AdventureWorks.Application.PersistenceContracts.Repositories.Person;
+using AdventureWorks.Application.PersistenceContracts.Repositories.Sales;
 using AdventureWorks.Domain.Entities.Person;
+using NetTopologySuite.Geometries;
 
 namespace AdventureWorks.UnitTests.Application.Features.Sales.Queries;
 
@@ -9,13 +11,17 @@ public sealed class ReadStoreAddressQueryHandlerTests : UnitTestBase
 {
     private readonly IMapper _mapper;
     private readonly Mock<IBusinessEntityAddressRepository> _mockBeaRepository = new();
+    private readonly Mock<IStoreRepository> _mockStoreRepository = new();
     private ReadStoreAddressQueryHandler _sut;
 
     public ReadStoreAddressQueryHandlerTests()
     {
         _mapper = SharedMapper;
 
-        _sut = new ReadStoreAddressQueryHandler(_mapper, _mockBeaRepository.Object);
+        _mockStoreRepository.Setup(x => x.ExistsAsync(2534, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+
+        _sut = new ReadStoreAddressQueryHandler(_mapper, _mockBeaRepository.Object, _mockStoreRepository.Object);
     }
 
     [Fact]
@@ -23,11 +29,14 @@ public sealed class ReadStoreAddressQueryHandlerTests : UnitTestBase
     {
         using (new AssertionScope())
         {
-            _ = ((Action)(() => _sut = new ReadStoreAddressQueryHandler(null!, _mockBeaRepository.Object)))
+            _ = ((Action)(() => _sut = new ReadStoreAddressQueryHandler(null!, _mockBeaRepository.Object, _mockStoreRepository.Object)))
                 .Should().Throw<ArgumentNullException>().And.ParamName.Should().Be("mapper");
 
-            _ = ((Action)(() => _sut = new ReadStoreAddressQueryHandler(_mapper, null!)))
+            _ = ((Action)(() => _sut = new ReadStoreAddressQueryHandler(_mapper, null!, _mockStoreRepository.Object)))
                 .Should().Throw<ArgumentNullException>().And.ParamName.Should().Be("businessEntityAddressRepository");
+
+            _ = ((Action)(() => _sut = new ReadStoreAddressQueryHandler(_mapper, _mockBeaRepository.Object, null!)))
+                .Should().Throw<ArgumentNullException>().And.ParamName.Should().Be("storeRepository");
         }
     }
 
@@ -53,6 +62,20 @@ public sealed class ReadStoreAddressQueryHandlerTests : UnitTestBase
     }
 
     [Fact]
+    public async Task Handle_returns_null_without_reading_the_address_when_store_does_not_existAsync()
+    {
+        var query = new ReadStoreAddressQuery { StoreId = 9999, AddressId = 100, AddressTypeId = 2 };
+
+        var result = await _sut.Handle(query, CancellationToken.None);
+
+        result.Should().BeNull();
+        _mockBeaRepository.Verify(
+            x => x.GetWithDetailsByCompositeKeyAsync(
+                It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
     public async Task Handle_returns_mapped_modelAsync()
     {
         var query = new ReadStoreAddressQuery { StoreId = 2534, AddressId = 100, AddressTypeId = 2 };
@@ -75,6 +98,7 @@ public sealed class ReadStoreAddressQueryHandlerTests : UnitTestBase
                 AddressLine2 = "Suite 200",
                 City = "Seattle",
                 PostalCode = "98101",
+                SpatialLocation = new Point(-122.3321, 47.6062) { SRID = 4326 },
                 StateProvince = new StateProvinceEntity
                 {
                     StateProvinceId = 79,
@@ -110,6 +134,8 @@ public sealed class ReadStoreAddressQueryHandlerTests : UnitTestBase
             result!.CountryRegionCode.Should().Be("US");
             result!.CountryRegionName.Should().Be("United States");
             result!.ModifiedDate.Should().Be(DefaultAuditDate);
+            result!.Latitude.Should().Be(47.6062);
+            result!.Longitude.Should().Be(-122.3321);
         }
     }
 }

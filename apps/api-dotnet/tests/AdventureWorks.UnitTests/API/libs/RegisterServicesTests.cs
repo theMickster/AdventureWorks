@@ -2,7 +2,12 @@ using AdventureWorks.API.libs;
 using AdventureWorks.Common.Constants;
 using AdventureWorks.Common.Settings;
 using AdventureWorks.Connections;
+using AdventureWorks.Domain.Entities.Person;
+using AdventureWorks.Infrastructure.Persistence.DbContexts;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
 namespace AdventureWorks.UnitTests.API.libs;
@@ -46,6 +51,29 @@ public sealed class RegisterServicesTests : UnitTestBase
         var result = InvokeGetActiveConnectionString(configuration);
 
         result.Should().Contain("AdventureWorks_Playwright");
+    }
+
+    [Fact]
+    public void RegisterAdventureWorksDbContexts_maps_the_address_location_to_geography()
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            [$"{EntityFrameworkCoreSettings.SettingsRootName}:{ConfigurationConstants.CurrentConnectionStringNameKey}"] =
+                ConnectionNames.AdventureWorks,
+            [$"ConnectionStrings:{ConnectionNames.AdventureWorks}"] =
+                "Server=(local);Database=AdventureWorks_Default;Application Name=AdventureWorks.UnitTests;"
+        });
+        builder.RegisterAdventureWorksDbContexts();
+
+        using var provider = builder.Services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var model = scope.ServiceProvider.GetRequiredService<AdventureWorksDbContext>().Model;
+
+        model.FindEntityType(typeof(AddressEntity))!
+            .FindProperty(nameof(AddressEntity.SpatialLocation))!
+            .GetColumnType()
+            .Should().Be("geography");
     }
 
     private static string InvokeGetActiveConnectionString(IConfiguration configuration)

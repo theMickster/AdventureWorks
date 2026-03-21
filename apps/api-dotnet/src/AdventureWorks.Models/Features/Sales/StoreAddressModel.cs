@@ -26,5 +26,15 @@ public sealed class StoreAddressModel
 
     public string PostalCode { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Degrees north of the equator, or null when the address has no location.
+    /// </summary>
+    public double? Latitude { get; set; }
+
+    /// <summary>
+    /// Degrees east of the prime meridian, or null when the address has no location.
+    /// </summary>
+    public double? Longitude { get; set; }
+
     public DateTime ModifiedDate { get; set; }
 }
