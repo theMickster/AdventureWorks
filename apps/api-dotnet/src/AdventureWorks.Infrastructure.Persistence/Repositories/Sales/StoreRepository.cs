@@ -6,7 +6,9 @@ using AdventureWorks.Common.Filtering;
 using AdventureWorks.Common.Helpers;
 using AdventureWorks.Domain.Entities.Sales;
 using AdventureWorks.Infrastructure.Persistence.DbContexts;
+using AdventureWorks.Models.Features.Sales;
 using Microsoft.EntityFrameworkCore;
+using NetTopologySuite.Geometries;
 
 namespace AdventureWorks.Infrastructure.Persistence.Repositories.Sales;
 
@@ -14,6 +16,10 @@ namespace AdventureWorks.Infrastructure.Persistence.Repositories.Sales;
 public sealed class StoreRepository(AdventureWorksDbContext dbContext)
     : EfRepository<StoreEntity>(dbContext), IStoreRepository
 {
+    // The SRID of Person.Address.SpatialLocation. SQL Server returns NULL for a distance between two SRIDs.
+    private const int Wgs84Srid = 4326;
+
+    private const double MetersPerKilometer = 1000;
 
     /// <summary>
     /// Retrieve a store by id along with its related entities
@@ -259,6 +265,64 @@ public sealed class StoreRepository(AdventureWorksDbContext dbContext)
             await transaction.RollbackAsync(cancellationToken);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Retrieves a page of the stores whose Main Office is within the radius of the search point,
+    /// nearest first, along with the total number in range.
+    /// </summary>
+    /// <remarks>
+    /// SQL Server measures a <c>geography</c> distance in meters. The InMemory provider measures it in
+    /// degrees, so only a test on SQL Server can check the radius.
+    /// </remarks>
+    public async Task<(IReadOnlyList<NearbyStoreModel> Results, int TotalCount)> SearchNearbyStoresAsync(
+        NearbyStoreParameter parameters, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(parameters);
+
+        // A point stores longitude in X and latitude in Y.
+        var searchPoint = new Point(parameters.Longitude!.Value, parameters.Latitude!.Value) { SRID = Wgs84Srid };
+        var radiusMeters = parameters.RadiusKm * MetersPerKilometer;
+
+        var query =
+            from store in DbContext.Stores.AsNoTracking()
+            from storeAddress in store.StoreBusinessEntity.BusinessEntityAddresses
+            where storeAddress.AddressTypeId == AddressTypeConstants.MainOffice
+                && storeAddress.Address.SpatialLocation != null
+                && storeAddress.Address.SpatialLocation.IsWithinDistance(searchPoint, radiusMeters)
+            select new
+            {
+                Store = store,
+                storeAddress.Address,
+                DistanceMeters = storeAddress.Address.SpatialLocation.Distance(searchPoint)
+            };
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var results = await query
+            .OrderBy(x => x.DistanceMeters)
+            .ThenBy(x => x.Store.BusinessEntityId)
+            .Skip(parameters.GetRecordsToSkip())
+            .Take(parameters.PageSize)
+            .Select(x => new NearbyStoreModel
+            {
+                StoreId = x.Store.BusinessEntityId,
+                Name = x.Store.Name,
+                AddressLine1 = x.Address.AddressLine1,
+                AddressLine2 = x.Address.AddressLine2,
+                City = x.Address.City,
+                StateProvinceCode = x.Address.StateProvince.StateProvinceCode,
+                StateProvinceName = x.Address.StateProvince.Name,
+                CountryRegionCode = x.Address.StateProvince.CountryRegion.CountryRegionCode,
+                CountryRegionName = x.Address.StateProvince.CountryRegion.Name,
+                PostalCode = x.Address.PostalCode,
+                Latitude = x.Address.SpatialLocation.Y,
+                Longitude = x.Address.SpatialLocation.X,
+                DistanceKm = x.DistanceMeters / MetersPerKilometer
+            })
+            .ToListAsync(cancellationToken);
+
+        return (results.AsReadOnly(), totalCount);
     }
 
     /// <summary>

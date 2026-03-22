@@ -202,4 +202,29 @@ public sealed class ReadStoreControllerTests : UnitTestBase
             _mockLogger.VerifyLoggingMessageContains("Unable to locate results based upon client input parameters", null, LogLevel.Information);
         }
     }
+
+    [Fact]
+    public async Task GetNearbyStores_returns_ok_with_the_page_Async()
+    {
+        var parameters = new NearbyStoreParameter { Latitude = 47.6, Longitude = -122.3 };
+        var page = new NearbyStoreSearchResultModel { Results = [] };
+        _mockMediator.Setup(x => x.Send(
+                It.Is<ReadNearbyStoreListQuery>(q => q.Parameters == parameters), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(page);
+
+        var result = await _sut.GetNearbyStoresAsync(parameters, TestContext.Current.CancellationToken);
+
+        result.Should().BeOfType<OkObjectResult>().Which.Value.Should().BeSameAs(page);
+    }
+
+    [Fact]
+    public async Task GetNearbyStores_returns_bad_request_when_a_value_could_not_be_read_Async()
+    {
+        _sut.ModelState.AddModelError("latitude", "The value 'abc' is not valid.");
+
+        var result = await _sut.GetNearbyStoresAsync(new NearbyStoreParameter(), TestContext.Current.CancellationToken);
+
+        result.Should().BeOfType<BadRequestObjectResult>();
+        _mockMediator.VerifyNoOtherCalls();
+    }
 }

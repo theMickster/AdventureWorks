@@ -1,5 +1,6 @@
 ﻿using AdventureWorks.Common.Filtering;
 using AdventureWorks.Domain.Entities.Sales;
+using AdventureWorks.Models.Features.Sales;
 
 namespace AdventureWorks.Application.PersistenceContracts.Repositories.Sales;
 
@@ -172,6 +173,15 @@ public interface IStoreRepository : IAsyncRepository<StoreEntity>
     /// <param name="cancellationToken">token to cancel the operation</param>
     Task<(IReadOnlyList<StoreCustomerProjection>, int)> GetCustomersByStoreIdAsync(
         int storeId, StoreCustomerParameter parameters, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves a page of the stores whose Main Office is within the radius of the search point,
+    /// nearest first, along with the total number in range. The caller validates the point and radius.
+    /// </summary>
+    /// <param name="parameters">the search point, radius and page</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    Task<(IReadOnlyList<NearbyStoreModel> Results, int TotalCount)> SearchNearbyStoresAsync(
+        NearbyStoreParameter parameters, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Atomically closes the open StoreSalesPersonHistory row (or creates a synthetic outgoing record

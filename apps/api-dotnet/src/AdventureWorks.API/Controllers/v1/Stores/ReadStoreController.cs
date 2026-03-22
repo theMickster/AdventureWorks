@@ -71,6 +71,31 @@ public sealed class ReadStoreController : ControllerBase
     }
 
     /// <summary>
+    /// Retrieves a paged list of the stores within a radius of a point, nearest first
+    /// </summary>
+    /// <remarks>
+    /// Distance is a straight line in kilometers to the store's Main Office address. A store with no
+    /// location on that address is not returned. `sortOrder` has no effect.
+    /// </remarks>
+    /// <param name="parameters">`latitude` and `longitude` are required; `radiusKm` is 50 by default and 500 at most</param>
+    /// <param name="cancellationToken">token to cancel the operation</param>
+    /// <returns>A page of stores; empty when none are in range</returns>
+    [HttpGet("nearby", Name = "GetNearbyStores")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(NearbyStoreSearchResultModel))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetNearbyStoresAsync([FromQuery] NearbyStoreParameter parameters, CancellationToken cancellationToken = default)
+    {
+        // The automatic model state filter is off, so an unparsable value would otherwise be ignored.
+        if (!ModelState.IsValid)
+        {
+            return BadRequest("A location, radius or paging value could not be read.");
+        }
+
+        return Ok(await _mediator.Send(new ReadNearbyStoreListQuery { Parameters = parameters }, cancellationToken));
+    }
+
+    /// <summary>
     /// Retrieves a paged list of stores
     /// </summary>
     /// <param name="parameters">store pagination query string</param>

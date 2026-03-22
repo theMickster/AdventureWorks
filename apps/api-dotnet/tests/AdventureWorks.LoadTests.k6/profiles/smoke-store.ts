@@ -19,6 +19,7 @@ export default function () {
   authenticatedGet('/api/v1/stores');
   authenticatedGet(`/api/v1/stores/${STORE_ID}`);
   authenticatedPost('/api/v1/stores/search?pageNumber=1&pageSize=10', { name: 'bike' });
+  authenticatedGet('/api/v1/stores/nearby?latitude=47.6062&longitude=-122.3321&radiusKm=100');
   authenticatedGet(`/api/v1/stores/${STORE_ID}/addresses`);
   authenticatedGet(`/api/v1/stores/${STORE_ID}/contacts`);
 

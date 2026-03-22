@@ -4228,6 +4228,235 @@
               "response": []
             }
           ]
+        },
+        {
+          "name": "Nearby",
+          "id": "608ff9c5-03ff-4eb3-9f0a-40f445c54f5a",
+          "item": [
+            {
+              "name": "Nearby - Seattle 100 km",
+              "id": "7395d618-efc2-4d6b-aaf7-11df241c3dc1",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Has X-Correlation-Id header\", function () {",
+                      "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                      "});",
+                      "",
+                      "pm.test(\"Every store is in the radius, nearest first\", function () {",
+                      "    var results = pm.response.json().results;",
+                      "    pm.expect(results).to.not.be.empty;",
+                      "    results.forEach(function (store, i) {",
+                      "        pm.expect(store.distanceKm).to.be.at.most(100);",
+                      "        if (i > 0) {",
+                      "            pm.expect(store.distanceKm).to.be.at.least(results[i - 1].distanceKm);",
+                      "        }",
+                      "    });",
+                      "});",
+                      "",
+                      "pm.test(\"Each store has an address and coordinates\", function () {",
+                      "    pm.expect(pm.response.json().results[0]).to.include.keys(",
+                      "        \"storeId\", \"name\", \"addressLine1\", \"city\", \"postalCode\", \"latitude\", \"longitude\", \"distanceKm\"",
+                      "    );",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{adventureWorksApi}}/{{apiVersion}}/stores/nearby?latitude=47.6062&longitude=-122.3321&radiusKm=100&pageSize=50",
+                  "host": [
+                    "{{adventureWorksApi}}"
+                  ],
+                  "path": [
+                    "{{apiVersion}}",
+                    "stores",
+                    "nearby"
+                  ],
+                  "query": [
+                    {
+                      "key": "latitude",
+                      "value": "47.6062"
+                    },
+                    {
+                      "key": "longitude",
+                      "value": "-122.3321"
+                    },
+                    {
+                      "key": "radiusKm",
+                      "value": "100"
+                    },
+                    {
+                      "key": "pageSize",
+                      "value": "50"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Nearby - Pacific Ocean Is Empty",
+              "id": "03e0e0f1-ce65-4e98-8f4d-3fac3451009c",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Has X-Correlation-Id header\", function () {",
+                      "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                      "});",
+                      "",
+                      "pm.test(\"Returns an empty list\", function () {",
+                      "    var body = pm.response.json();",
+                      "    pm.expect(body.totalRecords).to.eql(0);",
+                      "    pm.expect(body.results).to.be.an(\"array\").that.is.empty;",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{adventureWorksApi}}/{{apiVersion}}/stores/nearby?latitude=0&longitude=-150",
+                  "host": [
+                    "{{adventureWorksApi}}"
+                  ],
+                  "path": [
+                    "{{apiVersion}}",
+                    "stores",
+                    "nearby"
+                  ],
+                  "query": [
+                    {
+                      "key": "latitude",
+                      "value": "0"
+                    },
+                    {
+                      "key": "longitude",
+                      "value": "-150"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Nearby - Latitude 91 Fails",
+              "id": "2e02ebe0-e6e8-453f-a30b-139f1067d385",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Has X-Correlation-Id header\", function () {",
+                      "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{adventureWorksApi}}/{{apiVersion}}/stores/nearby?latitude=91&longitude=0",
+                  "host": [
+                    "{{adventureWorksApi}}"
+                  ],
+                  "path": [
+                    "{{apiVersion}}",
+                    "stores",
+                    "nearby"
+                  ],
+                  "query": [
+                    {
+                      "key": "latitude",
+                      "value": "91"
+                    },
+                    {
+                      "key": "longitude",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Nearby - Radius 501 Fails",
+              "id": "cdbf5a02-d067-4a02-8169-31c4de439916",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Has X-Correlation-Id header\", function () {",
+                      "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{adventureWorksApi}}/{{apiVersion}}/stores/nearby?latitude=47.6062&longitude=-122.3321&radiusKm=501",
+                  "host": [
+                    "{{adventureWorksApi}}"
+                  ],
+                  "path": [
+                    "{{apiVersion}}",
+                    "stores",
+                    "nearby"
+                  ],
+                  "query": [
+                    {
+                      "key": "latitude",
+                      "value": "47.6062"
+                    },
+                    {
+                      "key": "longitude",
+                      "value": "-122.3321"
+                    },
+                    {
+                      "key": "radiusKm",
+                      "value": "501"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
         }
       ]
     },

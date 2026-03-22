@@ -73,7 +73,7 @@ least one negative-path check (404/400/401) alongside the happy path — read th
 | `smoke-product-review`  | product reviews + stats                                                                                      | required                                  |
 | `smoke-sales-order`     | sales-orders, dashboard, sales-reasons, territories, ship-methods, special-offers, exchange-rates, tax-rates | required                                  |
 | `smoke-sales-person`    | salespersons, performance                                                                                    | required                                  |
-| `smoke-store`           | stores, search, addresses, contacts                                                                          | required                                  |
+| `smoke-store`           | stores, search, nearby, addresses, contacts                                                                  | required                                  |
 | `smoke-work-order`      | work-orders + filters                                                                                        | required                                  |
 | `smoke-vendor`          | vendors + filters                                                                                            | required                                  |
 | `ledger-depth`          | inventory ledger paging at depth                                                                             | required                                  |
