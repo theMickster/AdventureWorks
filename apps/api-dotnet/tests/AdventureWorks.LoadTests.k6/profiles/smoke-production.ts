@@ -21,6 +21,15 @@ export default function () {
   authenticatedGet('/api/v1/products/401/where-used');
   authenticatedGet('/api/v1/products/319/vendors');
   authenticatedGet('/api/v1/products/870/transactions');
+
+  const photo = authenticatedGet('/api/v1/products/782/photos/78');
+  authenticatedGet('/api/v1/products/782/photos/78', {
+    expectedStatus: 304,
+    headers: { 'If-None-Match': photo.headers['Etag'] },
+  });
+  // Photo 1 exists but belongs to other products.
+  authenticatedGet('/api/v1/products/782/photos/1', { expectedStatus: 404 });
+
   authenticatedGet('/api/v1/product-models');
   authenticatedGet('/api/v1/inventory/transactions');
 

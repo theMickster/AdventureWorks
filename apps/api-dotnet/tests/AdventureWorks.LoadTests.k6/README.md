@@ -69,7 +69,7 @@ least one negative-path check (404/400/401) alongside the happy path — read th
 | `stress`                | same as `load`, higher VUs                                                                                   | required                                  |
 | `smoke-human-resources` | employees, departments, shifts                                                                               | required                                  |
 | `smoke-person`          | persons, country/state                                                                                       | persons required; country/state anonymous |
-| `smoke-production`      | products, product-models, categories                                                                         | categories anonymous; rest required       |
+| `smoke-production`      | products, photos, product-models, categories                                                                 | categories anonymous; rest required       |
 | `smoke-product-review`  | product reviews + stats                                                                                      | required                                  |
 | `smoke-sales-order`     | sales-orders, dashboard, sales-reasons, territories, ship-methods, special-offers, exchange-rates, tax-rates | required                                  |
 | `smoke-sales-person`    | salespersons, performance                                                                                    | required                                  |

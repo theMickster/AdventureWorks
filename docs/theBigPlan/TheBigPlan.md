@@ -6,7 +6,7 @@ Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-31. Re-query ADO befo
 
 | Epic                                                                                                 | Initiative | State       | Features                          | Stories               |
 | ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | --------------------------------- | --------------------- |
-| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 8 of 20 Done, 12 New              | 23 of 63 Done, 40 New |
+| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 8 of 20 Done, 12 New              | 24 of 63 Done, 39 New |
 | [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 2 of 12 Done, 10 New              | 11 of 11 Done         |
 | [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 3 In Progress, 4 New | 19 open               |
 | [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New | 10 open               |
@@ -79,13 +79,13 @@ Feature 1055, material requirements planning: 1102 Start a planning run → 1107
 
 ### Fill-in
 
-| Feature                            | Stories and what they wait on                                                                                       |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 1056 Catalog content               | 1103 Description by culture, 1109 Product photo, 1113 List documents; 1119 Download a document, after 1062 and 1113 |
-| 1057 Affinity and segments         | 1105 Bought together, 1110 Customer segments, 1115 Retention by cohort                                              |
-| 1058 Recruiting                    | 1108 Read job candidates, after 1062 → 1114 Hire a candidate                                                        |
-| 1059 Stores near a location (Done) | 1116 Coordinates on store addresses → 1120 Search by radius                                                         |
-| 1060 Bulk import and export        | 1121 Export orders as CSV; 1118 Import products from CSV, after 1062 and 1076                                       |
+| Feature                            | Stories and what they wait on                                                                                              |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1056 Catalog content               | 1103 Description by culture, 1109 Product photo (Done), 1113 List documents; 1119 Download a document, after 1062 and 1113 |
+| 1057 Affinity and segments         | 1105 Bought together, 1110 Customer segments, 1115 Retention by cohort                                                     |
+| 1058 Recruiting                    | 1108 Read job candidates, after 1062 → 1114 Hire a candidate                                                               |
+| 1059 Stores near a location (Done) | 1116 Coordinates on store addresses → 1120 Search by radius                                                                |
+| 1060 Bulk import and export        | 1121 Export orders as CSV; 1118 Import products from CSV, after 1062 and 1076                                              |
 
 Feature 1059 is Done. Only `StoreRepositoryNearbySqlTests` checks the search radius of story 1120. It needs SQL Server, and CI does not run it.
 
@@ -198,4 +198,4 @@ No open AdventureWorks story adds Angular screens for the Round 3 endpoints or f
 
 ---
 
-**Version** 4.12, last updated 2026-12-31.
+**Version** 4.13, last updated 2027-01-01.

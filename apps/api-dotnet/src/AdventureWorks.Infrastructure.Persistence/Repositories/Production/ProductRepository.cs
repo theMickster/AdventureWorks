@@ -17,21 +17,49 @@ public sealed class ProductRepository(AdventureWorksDbContext dbContext)
     /// <summary>
     /// Retrieve a product by id along with its related entities
     /// </summary>
+    /// <remarks>
+    /// Photos are projected instead of included, because an include would read both image columns.
+    /// </remarks>
     /// <param name="productId">the unique product identifier</param>
     public async Task<Product?> GetProductByIdAsync(int productId, CancellationToken cancellationToken = default)
     {
-        return await DbContext.Products
+        var product = await DbContext.Products
             .AsNoTracking()
             .Include(p => p.ProductSubcategory)
                 .ThenInclude(sc => sc.ProductCategory)
             .Include(p => p.ProductModel)
-            .Include(p => p.ProductProductPhotos)
-                .ThenInclude(pp => pp.ProductPhoto)
             .Include(p => p.ProductInventory)
                 .ThenInclude(pi => pi.Location)
             .Include(p => p.SizeUnitMeasureCodeNavigation)
             .Include(p => p.WeightUnitMeasureCodeNavigation)
             .FirstOrDefaultAsync(p => p.ProductId == productId, cancellationToken);
+
+        if (product is null)
+        {
+            return null;
+        }
+
+        product.ProductProductPhotos = await DbContext.ProductProductPhotos
+            .AsNoTracking()
+            .Where(x => x.ProductId == productId)
+            .OrderBy(x => x.ProductPhotoId)
+            .Select(x => new ProductProductPhoto
+            {
+                ProductId = x.ProductId,
+                ProductPhotoId = x.ProductPhotoId,
+                Primary = x.Primary,
+                ModifiedDate = x.ModifiedDate,
+                ProductPhoto = new ProductPhoto
+                {
+                    ProductPhotoId = x.ProductPhotoId,
+                    ThumbnailPhotoFileName = x.ProductPhoto.ThumbnailPhotoFileName,
+                    LargePhotoFileName = x.ProductPhoto.LargePhotoFileName,
+                    ModifiedDate = x.ProductPhoto.ModifiedDate
+                }
+            })
+            .ToListAsync(cancellationToken);
+
+        return product;
     }
 
     /// <summary>
@@ -205,6 +233,34 @@ public sealed class ProductRepository(AdventureWorksDbContext dbContext)
     }
 
     /// <summary>
+    /// Retrieves when a product's photo last changed, without reading the image.
+    /// </summary>
+    public async Task<DateTime?> GetProductPhotoModifiedDateAsync(int productId, int photoId, CancellationToken cancellationToken = default)
+    {
+        return await FilterProductPhoto(productId, photoId)
+            .Select(x => (DateTime?)x.ProductPhoto.ModifiedDate)
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Retrieves the image bytes of one size of a product's photo.
+    /// </summary>
+    public async Task<byte[]?> GetProductPhotoContentAsync(int productId, int photoId, string size, CancellationToken cancellationToken = default)
+    {
+        var photo = FilterProductPhoto(productId, photoId);
+
+        // Choosing the column here instead of inside the projection keeps the other image out of the SQL.
+        IQueryable<byte[]?> content = size switch
+        {
+            ProductPhotoSizeConstants.Thumbnail => photo.Select(x => x.ProductPhoto.ThumbNailPhoto),
+            ProductPhotoSizeConstants.Large => photo.Select(x => x.ProductPhoto.LargePhoto),
+            _ => throw new ArgumentOutOfRangeException(nameof(size), size, "Unknown photo size.")
+        };
+
+        return await content.SingleOrDefaultAsync(cancellationToken);
+    }
+
+    /// <summary>
     /// Determines whether a product with the specified identifier exists.
     /// </summary>
     public async Task<bool> ExistsAsync(int productId, CancellationToken cancellationToken = default)
@@ -225,6 +281,13 @@ public sealed class ProductRepository(AdventureWorksDbContext dbContext)
                 .ThenInclude(sc => sc.ProductCategory)
             .Include(p => p.ProductModel)
             .AsQueryable();
+    }
+
+    private IQueryable<ProductProductPhoto> FilterProductPhoto(int productId, int photoId)
+    {
+        return DbContext.ProductProductPhotos
+            .AsNoTracking()
+            .Where(x => x.ProductId == productId && x.ProductPhotoId == photoId);
     }
 
     private static string EscapeLikePattern(string value) => LikePatternHelper.EscapeLikePattern(value);

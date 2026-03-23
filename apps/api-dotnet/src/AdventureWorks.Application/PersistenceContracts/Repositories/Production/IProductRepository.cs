@@ -9,6 +9,9 @@ public interface IProductRepository : IAsyncRepository<Product>
     /// Retrieves a product by its unique identifier with all related entities loaded
     /// (category, subcategory, model, photos, inventory).
     /// </summary>
+    /// <remarks>
+    /// The image bytes of each photo are not loaded and are null.
+    /// </remarks>
     /// <param name="productId">The unique product identifier.</param>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
     /// <returns>The product entity with navigation properties included, or <c>null</c> if not found.</returns>
@@ -69,6 +72,25 @@ public interface IProductRepository : IAsyncRepository<Product>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
     /// <returns>All cost history rows for the product, ordered by start date.</returns>
     Task<IReadOnlyList<ProductCostHistory>> GetCostHistoryByProductIdAsync(int productId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves when a product's photo last changed, without reading the image.
+    /// </summary>
+    /// <param name="productId">The unique product identifier.</param>
+    /// <param name="photoId">The unique photo identifier.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The modified date, or <c>null</c> if the photo is not linked to the product.</returns>
+    Task<DateTime?> GetProductPhotoModifiedDateAsync(int productId, int photoId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves the image bytes of one size of a product's photo.
+    /// </summary>
+    /// <param name="productId">The unique product identifier.</param>
+    /// <param name="photoId">The unique photo identifier.</param>
+    /// <param name="size">One of the <c>ProductPhotoSizeConstants</c> values.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The image, or <c>null</c> if the photo is not linked to the product or has no image in that size.</returns>
+    Task<byte[]?> GetProductPhotoContentAsync(int productId, int photoId, string size, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Determines whether a product with the specified identifier exists.

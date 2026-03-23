@@ -1110,6 +1110,250 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Photo - Large (782)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {\r",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should be a GIF\", function () {\r",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\").split(\";\")[0]).to.eql(\"image/gif\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should return the whole image\", function () {\r",
+                  "    pm.expect(pm.response.stream.byteLength ?? pm.response.stream.length).to.eql(18658);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should have an ETag and let the client revalidate\", function () {\r",
+                  "    pm.response.to.have.header(\"ETag\");\r",
+                  "    pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-cache, private\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.collectionVariables.set(\"productPhotoETag\", pm.response.headers.get(\"ETag\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/782/photos/78",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "782",
+                "photos",
+                "78"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Photo - Thumbnail (782)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should be a GIF\", function () {\r",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\").split(\";\")[0]).to.eql(\"image/gif\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should return the whole image\", function () {\r",
+                  "    pm.expect(pm.response.stream.byteLength ?? pm.response.stream.length).to.eql(3243);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/782/photos/78?size=thumbnail",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "782",
+                "photos",
+                "78"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "thumbnail"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Photo - Not Modified (run Large first)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be Not Modified\", function () {\r",
+                  "    pm.response.to.have.status(304);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {\r",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should have no body and the same ETag\", function () {\r",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");\r",
+                  "    pm.expect(pm.response.headers.get(\"ETag\")).to.eql(pm.collectionVariables.get(\"productPhotoETag\"));\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "If-None-Match",
+                "value": "{{productPhotoETag}}"
+              }
+            ],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/782/photos/78",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "782",
+                "photos",
+                "78"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Photo - Photo Of Another Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be Not Found\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should name the photo and product\", function () {\r",
+                  "    pm.expect(pm.response.json().error).to.eql(\"Photo with ID 1 not found for product 782.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/782/photos/1",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "782",
+                "photos",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Photo - Validation - Unknown Size",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be Bad Request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should list the sizes\", function () {\r",
+                  "    pm.expect(pm.response.json()[0]).to.include({\r",
+                  "        errorCode: \"Rule-03\",\r",
+                  "        errorMessage: \"Size must be thumbnail or large.\"\r",
+                  "    });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/782/photos/78?size=huge",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "782",
+                "photos",
+                "78"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "huge"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ],
       "event": [
@@ -2527,6 +2771,10 @@
     },
     {
       "key": "randomString",
+      "value": ""
+    },
+    {
+      "key": "productPhotoETag",
       "value": ""
     }
   ]
