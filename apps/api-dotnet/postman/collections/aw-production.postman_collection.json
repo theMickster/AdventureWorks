@@ -1461,6 +1461,220 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Descriptions - All Cultures (19)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Has X-Correlation-Id header\", function () {\r",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should return the six cultures in order\", function () {\r",
+                  "    pm.expect(pm.response.json().map(x => x.culture)).to.eql([\"ar\", \"en\", \"fr\", \"he\", \"th\", \"zh-cht\"]);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/product-models/19/descriptions",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "product-models",
+                "19",
+                "descriptions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Descriptions - French (19)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should return only the French description\", function () {\r",
+                  "    const body = pm.response.json();\r",
+                  "    pm.expect(body).to.have.lengthOf(1);\r",
+                  "    pm.expect(body[0].culture).to.eql(\"fr\");\r",
+                  "    pm.expect(body[0].description).to.include(\"VTT de compétition\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/product-models/19/descriptions?culture=fr",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "product-models",
+                "19",
+                "descriptions"
+              ],
+              "query": [
+                {
+                  "key": "culture",
+                  "value": "fr"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Descriptions - Culture Without Text (19)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should return an empty list\", function () {\r",
+                  "    pm.expect(pm.response.json()).to.eql([]);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/product-models/19/descriptions?culture=es",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "product-models",
+                "19",
+                "descriptions"
+              ],
+              "query": [
+                {
+                  "key": "culture",
+                  "value": "es"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Descriptions - Model Without Descriptions (128)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should return an empty list\", function () {\r",
+                  "    pm.expect(pm.response.json()).to.eql([]);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/product-models/128/descriptions",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "product-models",
+                "128",
+                "descriptions"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Descriptions - Product Model Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be Not Found\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should name the product model\", function () {\r",
+                  "    pm.expect(pm.response.json().error).to.eql(\"Product model with ID 9999999 not found.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/product-models/9999999/descriptions",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "product-models",
+                "9999999",
+                "descriptions"
+              ]
+            }
+          },
+          "response": []
         }
       ],
       "event": [

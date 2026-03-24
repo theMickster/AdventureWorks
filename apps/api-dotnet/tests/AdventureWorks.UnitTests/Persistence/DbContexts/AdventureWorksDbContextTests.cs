@@ -1,4 +1,5 @@
 using AdventureWorks.Domain.Entities.Person;
+using AdventureWorks.Domain.Entities.Production;
 using AdventureWorks.Domain.Entities.Sales;
 using Microsoft.EntityFrameworkCore;
 
@@ -40,6 +41,7 @@ public sealed class AdventureWorksDbContextTests : PersistenceUnitTestBase
     [InlineData(typeof(CurrencyRate))]
     [InlineData(typeof(SalesTaxRateEntity))]
     [InlineData(typeof(SalesOrderHeaderSalesReason))]
+    [InlineData(typeof(ProductModelProductDescriptionCulture))]
     public void Model_maps_no_shadow_properties(Type entityType)
     {
         var shadowProperties = DbContext.Model.FindEntityType(entityType)!

@@ -14,11 +14,11 @@ public class ProductModelProductDescriptionCultureConfiguration : IEntityTypeCon
         builder.HasKey(a => new { a.ProductModelId, a.ProductDescriptionId, a.CultureId });
 
         builder.HasOne(a => a.ProductModel)
-            .WithMany()
+            .WithMany(b => b.ProductModelProductDescriptionCulture)
             .HasForeignKey(a => a.ProductModelId);
 
         builder.HasOne(a => a.ProductDescription)
-            .WithMany()
+            .WithMany(b => b.ProductModelProductDescriptionCulture)
             .HasForeignKey(a => a.ProductDescriptionId);
 
     }

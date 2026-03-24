@@ -31,6 +31,8 @@ export default function () {
   authenticatedGet('/api/v1/products/782/photos/1', { expectedStatus: 404 });
 
   authenticatedGet('/api/v1/product-models');
+  authenticatedGet('/api/v1/product-models/19/descriptions?culture=fr');
+  authenticatedGet('/api/v1/product-models/9999999/descriptions', { expectedStatus: 404 });
   authenticatedGet('/api/v1/inventory/transactions');
 
   // Product's id route parameter is int-typed, so unlike Departments' short id, 999999999 fits

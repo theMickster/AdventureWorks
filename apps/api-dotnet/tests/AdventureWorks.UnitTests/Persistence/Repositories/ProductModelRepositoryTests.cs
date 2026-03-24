@@ -22,6 +22,13 @@ public sealed class ProductModelRepositoryTests : PersistenceUnitTestBase
             new() { ProductModelId = 3, Name = "Mountain Bike Socks", CatalogDescription = null!, Rowguid = Guid.NewGuid(), ModifiedDate = new DateTime(2026, 5, 4, 0, 0, 0, DateTimeKind.Utc) }
         });
 
+        // nchar(6) comes back padded from SQL Server. Model 2 has its own text, so a test can see it is left out.
+        DbContext.Set<ProductModelProductDescriptionCulture>().AddRange(
+            Link(1, 11, "fr    ", "Gilet classique"),
+            Link(1, 12, "en    ", "Classic vest"),
+            Link(1, 13, "zh-cht", "經典背心"),
+            Link(2, 21, "fr    ", "Maillot"));
+
         DbContext.SaveChanges();
     }
 
@@ -91,4 +98,64 @@ public sealed class ProductModelRepositoryTests : PersistenceUnitTestBase
         var entry = DbContext.Entry(result!);
         entry.State.Should().Be(EntityState.Detached);
     }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(3, true)]
+    [InlineData(9999, false)]
+    public async Task ExistsAsync_says_whether_the_model_exists(int id, bool expected)
+    {
+        var result = await _sut.ExistsAsync(id, TestContext.Current.CancellationToken);
+
+        result.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public async Task GetDescriptionsAsync_without_a_culture_returns_the_models_text_ordered_by_culture(string? culture)
+    {
+        var result = await _sut.GetDescriptionsAsync(1, culture, TestContext.Current.CancellationToken);
+
+        result.Select(x => (x.Culture, x.Description)).Should().Equal(
+            ("en", "Classic vest"),
+            ("fr", "Gilet classique"),
+            ("zh-cht", "經典背心"));
+    }
+
+    [Fact]
+    public async Task GetDescriptionsAsync_with_a_culture_returns_only_that_culture()
+    {
+        var result = await _sut.GetDescriptionsAsync(1, "fr", TestContext.Current.CancellationToken);
+
+        result.Should().ContainSingle().Which.Should().BeEquivalentTo(
+            new { Culture = "fr", Description = "Gilet classique" });
+    }
+
+    [Theory]
+    [InlineData(1, "es")]
+    [InlineData(1, "fr-fr")]
+    [InlineData(3, null)]
+    [InlineData(9999, null)]
+    public async Task GetDescriptionsAsync_returns_empty_when_there_is_no_text(int id, string? culture)
+    {
+        var result = await _sut.GetDescriptionsAsync(id, culture, TestContext.Current.CancellationToken);
+
+        result.Should().BeEmpty();
+    }
+
+    private static ProductModelProductDescriptionCulture Link(
+        int productModelId,
+        int productDescriptionId,
+        string cultureId,
+        string description) => new()
+        {
+            ProductModelId = productModelId,
+            CultureId = cultureId,
+            ProductDescription = new ProductDescription
+            {
+                ProductDescriptionId = productDescriptionId,
+                Description = description
+            }
+        };
 }
