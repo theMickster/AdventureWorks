@@ -6,7 +6,7 @@ Snapshot of Azure DevOps (project `JustForFun`) on 2026-12-31. Re-query ADO befo
 
 | Epic                                                                                                 | Initiative | State       | Features                          | Stories               |
 | ---------------------------------------------------------------------------------------------------- | ---------- | ----------- | --------------------------------- | --------------------- |
-| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 8 of 20 Done, 12 New              | 25 of 63 Done, 38 New |
+| [1040 API Round 3](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1040)                  | 559        | In Progress | 8 of 20 Done, 12 New              | 26 of 63 Done, 37 New |
 | [1026 Seeder library, CLI and API](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/1026)  | 1025       | In Progress | 2 of 12 Done, 10 New              | 11 of 11 Done         |
 | [569 Polyglot Integration Functions](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/569) | 564        | In Progress | 2 of 9 Done, 3 In Progress, 4 New | 19 open               |
 | [563 Real-Time Dashboard](https://dev.azure.com/mletofsky/JustForFun/_workitems/edit/563)            | 559        | In Progress | 2 of 5 Done, 1 In Progress, 2 New | 10 open               |
@@ -17,7 +17,7 @@ The API comes first.
 
 | Step | Work                                                                         | Why here                                        |
 | ---- | ---------------------------------------------------------------------------- | ----------------------------------------------- |
-| 1    | API wave 2: 1076 and 1082                                                    | They unblock 1079                               |
+| 1    | API wave 2: 1082                                                             | It unblocks 1079                                |
 | 2    | Seeder 1030 and 1037, alongside wave 2                                       | Wave 3 stories 1085, 1089 and 1101 wait on them |
 | 3    | API wave 3, then wave 4; fill-ins when unblocked                             | The epic's build order                          |
 | 4    | Rest of the Seeder: 1029, 1031, 1034, 1032, 1038, 1033, 1035, 1036           | Dependency order                                |
@@ -51,17 +51,17 @@ Wave 1 is Done: features 1041 to 1044. Story 1074 found every ledger case under 
 
 ### Wave 2
 
-Features 1045, 1046 and 1047 are Done, and so are stories 1062 (app roles and authorization policies), 1067 (roles on existing writes), 1071 (shipping, payment, currency and sales reasons on order detail), 1073 (pay history and HR redaction), 1078 (product, offer and tracking on order lines), 1140 (HR only for employee address changes) and 931. Every story that waited only on 1062 can start, subject to the wave rule.
+Features 1045, 1046 and 1047 are Done, and so are stories 1062 (app roles and authorization policies), 1067 (roles on existing writes), 1071 (shipping, payment, currency and sales reasons on order detail), 1073 (pay history and HR redaction), 1076 (No Discount offer valid today and on new products), 1078 (product, offer and tracking on order lines), 1140 (HR only for employee address changes) and 931. Every story that waited only on 1062 can start, subject to the wave rule.
 
 | Feature                                               | Stories                                                                                                                                                                                                                       |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1045 Role-based authorization and HR redaction (Done) | 1062 App roles and policies (Done) → 931 Department reporting authorization (Done), 1067 Roles on existing writes (Done) → 1140 HR for employee address changes (Done), 1073 Restrict pay history and redact HR fields (Done) |
 | 1046 Complete sales order detail (Done)               | 1071 Shipping, payment, currency and sales reasons; 1078 Product, offer and tracking on lines                                                                                                                                 |
 | 1047 Exchange and tax rates (Done)                    | 1072 Exchange rate history → 1077 Convert at a historical rate; 1081 State tax rates                                                                                                                                          |
-| 1048 Special offers                                   | 1076 Extend the No Discount offer; 1082 Offers a product qualifies for; 1086 Create and update offers → 1091 Assign products → 1096 Seeder: offers from a recipe                                                              |
+| 1048 Special offers                                   | 1076 Extend the No Discount offer (Done); 1082 Offers a product qualifies for; 1086 Create and update offers → 1091 Assign products → 1096 Seeder: offers from a recipe                                                       |
 | 1049 Order quote                                      | 1079 Line pricing with best offer → 1084 Tax, freight and currency                                                                                                                                                            |
 
-Cross-feature waits: 1096 also needs Seeder 1028 (Done). 1079 needs 1076 and 1082. 1084 needs 1079.
+Cross-feature waits: 1096 also needs Seeder 1028 (Done). 1079 needs 1076 (Done) and 1082. 1084 needs 1079.
 
 ### Wave 3
 
@@ -91,7 +91,7 @@ Feature 1059 is Done. Only `StoreRepositoryNearbySqlTests` checks the search rad
 
 ### Critical Path to Order Placement
 
-1076 and 1082 → 1079 → 1084 → 1085, then 1095 closes the cancel path. Story 1085 also needs 1083, 1087, 1093 and Seeder 1030.
+1076 (Done) and 1082 → 1079 → 1084 → 1085, then 1095 closes the cancel path. Story 1085 also needs 1083, 1087, 1093 and Seeder 1030.
 
 ### Blockers from the Seeder
 
@@ -198,4 +198,4 @@ No open AdventureWorks story adds Angular screens for the Round 3 endpoints or f
 
 ---
 
-**Version** 4.14, last updated 2027-01-01.
+**Version** 4.15, last updated 2027-01-01.

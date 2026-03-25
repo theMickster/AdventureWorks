@@ -1,3 +1,4 @@
+using AdventureWorks.Application.Features.Dashboard.Notifications;
 using AdventureWorks.Application.PersistenceContracts.Repositories.Production;
 using AdventureWorks.Models.Features.Production;
 using AutoMapper;
@@ -9,12 +10,14 @@ namespace AdventureWorks.Application.Features.Production.Commands;
 public sealed class UpdateProductCommandHandler(
     IMapper mapper,
     IProductRepository productRepository,
-    IValidator<ProductUpdateModel> validator)
+    IValidator<ProductUpdateModel> validator,
+    IPublisher publisher)
         : IRequestHandler<UpdateProductCommand>
 {
     private readonly IMapper _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
     private readonly IProductRepository _productRepository = productRepository ?? throw new ArgumentNullException(nameof(productRepository));
     private readonly IValidator<ProductUpdateModel> _validator = validator ?? throw new ArgumentNullException(nameof(validator));
+    private readonly IPublisher _publisher = publisher ?? throw new ArgumentNullException(nameof(publisher));
 
     public async Task Handle(UpdateProductCommand request, CancellationToken cancellationToken)
     {
@@ -34,5 +37,14 @@ public sealed class UpdateProductCommandHandler(
         currentEntity.ModifiedDate = request.ModifiedDate;
 
         await _productRepository.UpdateAsync(currentEntity, cancellationToken);
+
+        await _publisher.Publish(new EntityChangedNotification
+        {
+            EntityType = "Product",
+            EntityId = request.Model.Id,
+            Action = "Updated",
+            UserName = request.UserName,
+            Timestamp = request.ModifiedDate
+        }, cancellationToken);
     }
 }

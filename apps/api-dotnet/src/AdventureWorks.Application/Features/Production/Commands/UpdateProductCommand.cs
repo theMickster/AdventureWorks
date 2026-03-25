@@ -17,4 +17,9 @@ public sealed class UpdateProductCommand : IRequest
     /// Audit timestamp set by the controller before dispatching (UTC).
     /// </summary>
     public DateTime ModifiedDate { get; set; }
+
+    /// <summary>
+    /// The signed-in user, recorded on the change notification.
+    /// </summary>
+    public string UserName { get; set; } = string.Empty;
 }

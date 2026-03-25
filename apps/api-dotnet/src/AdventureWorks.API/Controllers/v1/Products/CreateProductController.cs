@@ -53,7 +53,7 @@ public sealed class CreateProductController : ControllerBase
 
         _logger.LogInformation("Creating product {ProductName}", inputModel.Name);
 
-        var cmd = new CreateProductCommand { Model = inputModel, ModifiedDate = DateTime.UtcNow, RowGuid = Guid.NewGuid() };
+        var cmd = new CreateProductCommand { Model = inputModel, ModifiedDate = DateTime.UtcNow, RowGuid = Guid.NewGuid(), UserName = HttpContext.User.Identity?.Name ?? "unknown" };
 
         var productId = await _mediator.Send(cmd, cancellationToken);
         var model = await _mediator.Send(new ReadProductQuery { Id = productId }, cancellationToken);

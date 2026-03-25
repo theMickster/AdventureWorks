@@ -49,7 +49,7 @@ STATUS  EXPECTED  PATH                                    NOTES
 ✅ 404  404       currencies/ZZZ                          not found ✓
 ✅ 400  400       currencies/%20                          bad request ✓
 ✅ 200  200       special-offers                          array, 16 items, isActive field present
-✅ 200  200       special-offers/1                        isActive=false (expired: EndDate 2014-11-30) ✓
+✅ 200  200       special-offers/1                        isActive=true (No Discount: EndDate 9999-12-31) ✓
 ✅ 404  404       special-offers/2147483647               not found ✓
 ✅ 400  400       special-offers/-1                       bad request ✓
 ✅ 200  200       ship-methods                            array, 5 items, shipBase+shipRate present
@@ -88,5 +88,5 @@ In this case, Claude diagnoses before suggesting a fix:
 ## Notes
 
 - The `currencies/%20` test sends a URL-encoded space as the currency code. ASP.NET Core decodes it to `" "` and the controller's `IsNullOrWhiteSpace` check triggers the 400.
-- `special-offers/1` will always return `isActive: false` in a stock AdventureWorks DB because all offer dates are from 2011–2014.
+- `special-offers/1` returns `isActive: true` once DbUp has run, because a migration moves its end date to 9999-12-31. The other stock offers have dates from 2011–2014 and return `false`.
 - The `--group all` run adds the `sales-existing` endpoints (SalesPerson list, Territory list, Store list) for 19 tests total.

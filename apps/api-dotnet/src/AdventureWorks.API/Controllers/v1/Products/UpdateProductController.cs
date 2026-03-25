@@ -64,7 +64,7 @@ public sealed class UpdateProductController : ControllerBase
 
         _logger.LogInformation("Updating product {ProductId}", id);
 
-        var cmd = new UpdateProductCommand { Model = inputModel, ModifiedDate = DateTime.UtcNow };
+        var cmd = new UpdateProductCommand { Model = inputModel, ModifiedDate = DateTime.UtcNow, UserName = HttpContext.User.Identity?.Name ?? "unknown" };
         await _mediator.Send(cmd, cancellationToken);
         var model = await _mediator.Send(new ReadProductQuery { Id = id }, cancellationToken);
 

@@ -50,16 +50,16 @@ Route prefix: `/special-offers`
 By-ID param: `{id:int}`  
 Special field: `isActive` (computed — `StartDate.Date <= DateTime.Now.Date && EndDate.Date >= DateTime.Now.Date`)
 
-| Name                                | Method | Path                         | Expected Status | Assertions                                                                |
-| ----------------------------------- | ------ | ---------------------------- | --------------- | ------------------------------------------------------------------------- |
-| SpecialOffer List                   | GET    | `/special-offers`            | 200             | Response is non-empty array; each item has property `isActive`            |
-| SpecialOffer by Id - Expired (id=1) | GET    | `/special-offers/1`          | 200             | `response.isActive == false` — id=1 is "No Discount" (EndDate 2014-11-30) |
-| SpecialOffer by Id - Not Found      | GET    | `/special-offers/2147483647` | 404             | Body: `"Unable to locate the special offer."`                             |
-| SpecialOffer by Id - Invalid        | GET    | `/special-offers/-1`         | 400             | Body: `"A valid special offer id must be specified."`                     |
+| Name                               | Method | Path                         | Expected Status | Assertions                                                               |
+| ---------------------------------- | ------ | ---------------------------- | --------------- | ------------------------------------------------------------------------ |
+| SpecialOffer List                  | GET    | `/special-offers`            | 200             | Response is non-empty array; each item has property `isActive`           |
+| SpecialOffer by Id - Active (id=1) | GET    | `/special-offers/1`          | 200             | `response.isActive == true` — id=1 is "No Discount" (EndDate 9999-12-31) |
+| SpecialOffer by Id - Not Found     | GET    | `/special-offers/2147483647` | 404             | Body: `"Unable to locate the special offer."`                            |
+| SpecialOffer by Id - Invalid       | GET    | `/special-offers/-1`         | 400             | Body: `"A valid special offer id must be specified."`                    |
 
 Response model fields: `specialOfferId`, `description`, `discountPct`, `type`, `category`, `startDate`, `endDate`, `minQty`, `maxQty`, `isActive`, `modifiedDate`
 
-**Note on isActive:** All standard AdventureWorks SpecialOffer data has EndDate in 2011–2014, so every offer will return `isActive: false` in a stock database. The `isActive=true` path is covered by unit tests only (`SpecialOfferEntityToModelProfileTests`). To test `isActive=true` live, update a row's StartDate/EndDate to cover today.
+**Note on isActive:** All standard AdventureWorks SpecialOffer data has EndDate in 2011–2014. The DbUp script `20270101_1200_SEED_SpecialOffer_No_Discount_EndDate.sql` moves offer 1 ("No Discount") to 9999-12-31, so in a database that has run it, offer 1 returns `isActive: true` and the other stock offers return `false`.
 
 ---
 

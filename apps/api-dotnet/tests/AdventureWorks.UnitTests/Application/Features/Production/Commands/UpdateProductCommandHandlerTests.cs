@@ -1,3 +1,4 @@
+using AdventureWorks.Application.Features.Dashboard.Notifications;
 using AdventureWorks.Application.Features.Production.Commands;
 using AdventureWorks.Application.PersistenceContracts.Repositories.Production;
 using AdventureWorks.Domain.Entities.Production;
@@ -5,6 +6,7 @@ using AdventureWorks.Models.Features.Production;
 using AdventureWorks.Test.Common.Extensions;
 using AdventureWorks.UnitTests.Setup.Fakes;
 using FluentValidation;
+using MediatR;
 
 namespace AdventureWorks.UnitTests.Application.Features.Production.Commands;
 
@@ -14,12 +16,13 @@ public sealed class UpdateProductCommandHandlerTests : UnitTestBase
     private readonly IMapper _mapper;
     private readonly Mock<IProductRepository> _mockProductRepository = new();
     private readonly Mock<IValidator<ProductUpdateModel>> _mockValidator = new();
+    private readonly Mock<IPublisher> _mockPublisher = new();
     private UpdateProductCommandHandler _sut;
 
     public UpdateProductCommandHandlerTests()
     {
         _mapper = SharedMapper;
-        _sut = new UpdateProductCommandHandler(_mapper, _mockProductRepository.Object, _mockValidator.Object);
+        _sut = new UpdateProductCommandHandler(_mapper, _mockProductRepository.Object, _mockValidator.Object, _mockPublisher.Object);
     }
 
     [Fact]
@@ -56,12 +59,13 @@ public sealed class UpdateProductCommandHandlerTests : UnitTestBase
 
         var validator = new FakeFailureValidator<ProductUpdateModel>("Name", "Product name is required");
 
-        _sut = new UpdateProductCommandHandler(_mapper, _mockProductRepository.Object, validator);
+        _sut = new UpdateProductCommandHandler(_mapper, _mockProductRepository.Object, validator, _mockPublisher.Object);
 
         var act = async () => await _sut.Handle(command, CancellationToken.None);
 
         var exceptionAssertion = await act.Should().ThrowAsync<ValidationException>();
         exceptionAssertion.Which.Errors.Count(x => x.ErrorMessage == "Product name is required").Should().Be(1);
+        VerifyNothingPublished();
     }
 
     [Fact]
@@ -93,6 +97,7 @@ public sealed class UpdateProductCommandHandlerTests : UnitTestBase
 
         await act.Should().ThrowAsync<KeyNotFoundException>()
             .WithMessage("Product with ID 999 not found.");
+        VerifyNothingPublished();
     }
 
     [Fact]
@@ -111,7 +116,8 @@ public sealed class UpdateProductCommandHandlerTests : UnitTestBase
                 ListPrice = 25m,
                 SellStartDate = new DateTime(2024, 1, 1)
             },
-            ModifiedDate = DefaultAuditDate
+            ModifiedDate = DefaultAuditDate,
+            UserName = "test@example.com"
         };
 
         _mockValidator.Setup(x => x.ValidateAsync(It.IsAny<ProductUpdateModel>(), It.IsAny<CancellationToken>()))
@@ -138,5 +144,19 @@ public sealed class UpdateProductCommandHandlerTests : UnitTestBase
         await _sut.Handle(command, CancellationToken.None);
 
         _mockProductRepository.Verify(x => x.UpdateAsync(It.IsAny<Product>(), It.IsAny<CancellationToken>()), Times.Once);
+        _mockPublisher.Verify(
+            x => x.Publish(It.Is<EntityChangedNotification>(n =>
+                n.EntityType == "Product" &&
+                n.EntityId == 1 &&
+                n.Action == "Updated" &&
+                n.UserName == "test@example.com" &&
+                n.Timestamp == DefaultAuditDate),
+            It.IsAny<CancellationToken>()),
+            Times.Once);
     }
+
+    private void VerifyNothingPublished() =>
+        _mockPublisher.Verify(
+            x => x.Publish(It.IsAny<EntityChangedNotification>(), It.IsAny<CancellationToken>()),
+            Times.Never);
 }

@@ -5210,7 +5210,7 @@
           "response": []
         },
         {
-          "name": "SpecialOffer by Id - Expired (id=1, No Discount)",
+          "name": "SpecialOffer by Id - Active (id=1, No Discount)",
           "event": [
             {
               "listen": "test",
@@ -5226,8 +5226,12 @@
                   "\r",
                   "var response = pm.response.json();\r",
                   "\r",
-                  "pm.test(\"Expired offer should have isActive = false\", function () {\r",
-                  "    pm.expect(response.isActive).to.be.false;\r",
+                  "pm.test(\"No Discount should have isActive = true\", function () {\r",
+                  "    pm.expect(response.isActive).to.be.true;\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"No Discount should end on 9999-12-31\", function () {\r",
+                  "    pm.expect(response.endDate).to.match(/^9999-12-31/);\r",
                   "});"
                 ],
                 "type": "text/javascript"

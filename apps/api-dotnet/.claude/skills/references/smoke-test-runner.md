@@ -40,8 +40,8 @@ BODY_FILE=$(mktemp)
 python3 -c "
 import json
 data = json.load(open('$BODY_FILE'))
-assert data.get('isActive') == False, f'isActive was {data.get(\"isActive\")}'
-print('isActive=False ✅')
+assert data.get('isActive') == True, f'isActive was {data.get(\"isActive\")}'
+print('isActive=True ✅')
 " 2>&1
 ```
 

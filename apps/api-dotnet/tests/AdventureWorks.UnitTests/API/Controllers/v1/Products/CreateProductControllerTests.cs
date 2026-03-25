@@ -5,9 +5,11 @@ using AdventureWorks.Models.Features.Production;
 using FluentValidation;
 using FluentValidation.Results;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System.Net;
+using System.Security.Claims;
 
 namespace AdventureWorks.UnitTests.API.Controllers.v1.Products;
 
@@ -20,7 +22,16 @@ public sealed class CreateProductControllerTests : UnitTestBase
 
     public CreateProductControllerTests()
     {
-        _sut = new CreateProductController(_mockLogger.Object, _mockMediator.Object);
+        _sut = new CreateProductController(_mockLogger.Object, _mockMediator.Object)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, "test-user@example.com")], "Test"))
+                }
+            }
+        };
     }
 
     [Fact]
@@ -130,5 +141,11 @@ public sealed class CreateProductControllerTests : UnitTestBase
             returnedModel!.Id.Should().Be(newProductId);
             returnedModel!.Name.Should().Be("Test Mountain Bike");
         }
+
+        _mockMediator.Verify(
+            x => x.Send(
+                It.Is<CreateProductCommand>(c => c.UserName == "test-user@example.com"),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 }

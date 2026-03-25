@@ -22,4 +22,9 @@ public sealed class CreateProductCommand : IRequest<int>
     /// Uniqueness key set by the controller before dispatching.
     /// </summary>
     public Guid RowGuid { get; set; }
+
+    /// <summary>
+    /// The signed-in user, recorded on the change notification.
+    /// </summary>
+    public string UserName { get; set; } = string.Empty;
 }
