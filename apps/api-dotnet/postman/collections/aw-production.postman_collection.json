@@ -1354,6 +1354,246 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Eligible Offers - Quantity 12 (707)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should include the 11 to 14 volume discount\", function () {\r",
+                  "    pm.expect(response.find(x => x.specialOfferId === 2)).to.include({ discountPct: 0.02 });\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Offers should be sorted by discount, highest first\", function () {\r",
+                  "    const discounts = response.map(x => x.discountPct);\r",
+                  "    pm.expect(discounts).to.eql([...discounts].sort((a, b) => b - a));\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/707/eligible-offers?asOf=2013-06-15&quantity=12",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "707",
+                "eligible-offers"
+              ],
+              "query": [
+                {
+                  "key": "asOf",
+                  "value": "2013-06-15"
+                },
+                {
+                  "key": "quantity",
+                  "value": "12"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eligible Offers - Below Minimum Quantity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should not include the 11 to 14 volume discount\", function () {\r",
+                  "    pm.expect(pm.response.json().map(x => x.specialOfferId)).to.not.include(2);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/707/eligible-offers?asOf=2013-06-15&quantity=5",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "707",
+                "eligible-offers"
+              ],
+              "query": [
+                {
+                  "key": "asOf",
+                  "value": "2013-06-15"
+                },
+                {
+                  "key": "quantity",
+                  "value": "5"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eligible Offers - No Offer Applies",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should return an empty array\", function () {\r",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/707/eligible-offers?asOf=2010-01-01",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "707",
+                "eligible-offers"
+              ],
+              "query": [
+                {
+                  "key": "asOf",
+                  "value": "2010-01-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eligible Offers - Validation - Zero Quantity",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be Bad Request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Should report Rule-02\", function () {\r",
+                  "    pm.expect(pm.response.json().map(x => x.errorCode)).to.include(\"Rule-02\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/707/eligible-offers?quantity=0",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "707",
+                "eligible-offers"
+              ],
+              "query": [
+                {
+                  "key": "quantity",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eligible Offers - Product Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be Not Found\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Body should name the product\", function () {\r",
+                  "    pm.expect(pm.response.json().error).to.include(\"9999999\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/products/9999999/eligible-offers?asOf=2013-06-15",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "products",
+                "9999999",
+                "eligible-offers"
+              ],
+              "query": [
+                {
+                  "key": "asOf",
+                  "value": "2013-06-15"
+                }
+              ]
+            }
+          },
+          "response": []
         }
       ],
       "event": [
