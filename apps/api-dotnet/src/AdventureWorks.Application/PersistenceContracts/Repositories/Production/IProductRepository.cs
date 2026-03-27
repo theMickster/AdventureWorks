@@ -99,4 +99,12 @@ public interface IProductRepository : IAsyncRepository<Product>
     /// <param name="cancellationToken">Token to cancel the operation.</param>
     /// <returns><c>true</c> if the product exists; otherwise, <c>false</c>.</returns>
     Task<bool> ExistsAsync(int productId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Retrieves the products with the given identifiers, without related entities.
+    /// </summary>
+    /// <param name="productIds">The unique product identifiers.</param>
+    /// <param name="cancellationToken">Token to cancel the operation.</param>
+    /// <returns>The products that exist. An identifier with no product has no entry.</returns>
+    Task<IReadOnlyList<Product>> ListByIdsAsync(IReadOnlyCollection<int> productIds, CancellationToken cancellationToken = default);
 }

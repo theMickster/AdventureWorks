@@ -1355,6 +1355,292 @@
           ]
         },
         {
+          "name": "Quote",
+          "item": [
+            {
+              "name": "Sales Orders Quote - Individual Pays List Price",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));\r",
+                      "const line = pm.response.json().lines[0];\r",
+                      "pm.test(\"Unit price is 2294.99\", () => pm.expect(line.unitPrice).to.eql(2294.99));\r",
+                      "pm.test(\"Line uses No Discount\", () => pm.expect(line.specialOfferDescription).to.eql(\"No Discount\"));\r",
+                      "pm.test(\"Has X-Correlation-Id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 11000,\n  \"lines\": [\n    {\n      \"productId\": 782,\n      \"quantity\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{adventureWorksApi}}/{{apiVersion}}/sales-orders/quote",
+                  "host": [
+                    "{{adventureWorksApi}}"
+                  ],
+                  "path": [
+                    "{{apiVersion}}",
+                    "sales-orders",
+                    "quote"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Sales Orders Quote - Store Pays Dealer Price",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));\r",
+                      "const line = pm.response.json().lines[0];\r",
+                      "pm.test(\"Unit price is 1376.994\", () => pm.expect(line.unitPrice).to.eql(1376.994));\r",
+                      "pm.test(\"Line uses No Discount\", () => pm.expect(line.specialOfferDescription).to.eql(\"No Discount\"));\r",
+                      "pm.test(\"Has X-Correlation-Id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 29484,\n  \"lines\": [\n    {\n      \"productId\": 782,\n      \"quantity\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{adventureWorksApi}}/{{apiVersion}}/sales-orders/quote",
+                  "host": [
+                    "{{adventureWorksApi}}"
+                  ],
+                  "path": [
+                    "{{apiVersion}}",
+                    "sales-orders",
+                    "quote"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Sales Orders Quote - Store Customer With No Person",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400 Bad Request\", () => pm.response.to.have.status(400));\r",
+                      "pm.test(\"Error code is Rule-08\", () => pm.expect(pm.response.json()[0].errorCode).to.eql(\"Rule-08\"));\r",
+                      "pm.test(\"Has X-Correlation-Id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 782,\n      \"quantity\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{adventureWorksApi}}/{{apiVersion}}/sales-orders/quote",
+                  "host": [
+                    "{{adventureWorksApi}}"
+                  ],
+                  "path": [
+                    "{{apiVersion}}",
+                    "sales-orders",
+                    "quote"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Sales Orders Quote - Product No Longer Sold",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400 Bad Request\", () => pm.response.to.have.status(400));\r",
+                      "pm.test(\"Error code is Rule-10\", () => pm.expect(pm.response.json()[0].errorCode).to.eql(\"Rule-10\"));\r",
+                      "pm.test(\"Has X-Correlation-Id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 11000,\n  \"lines\": [\n    {\n      \"productId\": 709,\n      \"quantity\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{adventureWorksApi}}/{{apiVersion}}/sales-orders/quote",
+                  "host": [
+                    "{{adventureWorksApi}}"
+                  ],
+                  "path": [
+                    "{{apiVersion}}",
+                    "sales-orders",
+                    "quote"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Sales Orders Quote - Quantity Zero",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status is 400 Bad Request\", () => pm.response.to.have.status(400));\r",
+                      "pm.test(\"Error code is Rule-06\", () => pm.expect(pm.response.json()[0].errorCode).to.eql(\"Rule-06\"));\r",
+                      "pm.test(\"Has X-Correlation-Id header\", () => pm.response.to.have.header(\"X-Correlation-Id\"));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 11000,\n  \"lines\": [\n    {\n      \"productId\": 782,\n      \"quantity\": 0\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{adventureWorksApi}}/{{apiVersion}}/sales-orders/quote",
+                  "host": [
+                    "{{adventureWorksApi}}"
+                  ],
+                  "path": [
+                    "{{apiVersion}}",
+                    "sales-orders",
+                    "quote"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Sales Orders Quote - Unauthenticated",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status should be Unauthorized\", () => pm.response.to.have.status(401));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerId\": 11000,\n  \"lines\": [\n    {\n      \"productId\": 782,\n      \"quantity\": 1\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{adventureWorksApi}}/{{apiVersion}}/sales-orders/quote",
+                  "host": [
+                    "{{adventureWorksApi}}"
+                  ],
+                  "path": [
+                    "{{apiVersion}}",
+                    "sales-orders",
+                    "quote"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
           "name": "Validation",
           "item": [
             {

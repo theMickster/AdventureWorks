@@ -38,6 +38,7 @@ public sealed class WriteEndpointAuthorizationTests
     [
         $"{nameof(ReadEmployeeController)}.{nameof(ReadEmployeeController.SearchEmployeesAsync)}",
         $"{nameof(ReadSalesOrderController)}.{nameof(ReadSalesOrderController.GetAnalyticsAsync)}",
+        $"{nameof(ReadSalesOrderQuoteController)}.{nameof(ReadSalesOrderQuoteController.QuoteAsync)}",
         $"{nameof(ReadSalesOrderController)}.{nameof(ReadSalesOrderController.SearchAsync)}",
         $"{nameof(ReadSalesPersonController)}.{nameof(ReadSalesPersonController.SearchSalesPersonsAsync)}",
         $"{nameof(ReadStoreController)}.{nameof(ReadStoreController.SearchStoresAsync)}",

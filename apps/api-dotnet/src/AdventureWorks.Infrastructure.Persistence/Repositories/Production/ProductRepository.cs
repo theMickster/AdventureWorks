@@ -268,6 +268,19 @@ public sealed class ProductRepository(AdventureWorksDbContext dbContext)
         return await DbContext.Products.AsNoTracking().AnyAsync(x => x.ProductId == productId, cancellationToken);
     }
 
+    /// <summary>
+    /// Retrieves the products with the given identifiers, without related entities.
+    /// </summary>
+    public async Task<IReadOnlyList<Product>> ListByIdsAsync(IReadOnlyCollection<int> productIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(productIds);
+
+        return await DbContext.Products
+            .AsNoTracking()
+            .Where(x => productIds.Contains(x.ProductId))
+            .ToListAsync(cancellationToken);
+    }
+
     #region Private Methods
 
     /// <summary>

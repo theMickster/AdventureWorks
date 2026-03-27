@@ -11,4 +11,9 @@ public static class SalesConstants
     /// The handler catches this and converts it to a Rule-02 ValidationException.
     /// </summary>
     public const string SameSalesPersonSentinel = "ERR_SAME_SALES_PERSON";
+
+    /// <summary>
+    /// The share of the list price that a store customer pays, as in <c>dbo.ufnGetProductDealerPrice</c>.
+    /// </summary>
+    public const decimal DealerPriceRate = 0.60m;
 }
