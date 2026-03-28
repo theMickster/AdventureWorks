@@ -5326,6 +5326,201 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Create SpecialOffer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response should include X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "var response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response has the new offer id and its discount\", function () {",
+                  "    pm.expect(response.specialOfferId).to.be.above(1);",
+                  "    pm.expect(response.discountPct).to.eql(0.125);",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set(\"lastCreatedSpecialOfferId\", response.specialOfferId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Postman Offer {{currentDateTime}}\",\n  \"discountPct\": 0.125,\n  \"type\": \"Seasonal Discount\",\n  \"category\": \"Customer\",\n  \"startDate\": \"2030-03-01\",\n  \"endDate\": \"2030-03-31\",\n  \"minQty\": 0,\n  \"maxQty\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/special-offers",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "special-offers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update SpecialOffer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response should include X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"The new end date is saved\", function () {",
+                  "    pm.expect(pm.response.json().endDate).to.match(/^2030-04-30/);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{lastCreatedSpecialOfferId}},\n  \"description\": \"Postman Offer {{currentDateTime}} updated\",\n  \"discountPct\": 0.125,\n  \"type\": \"Seasonal Discount\",\n  \"category\": \"Customer\",\n  \"startDate\": \"2030-03-01\",\n  \"endDate\": \"2030-04-30\",\n  \"minQty\": 0,\n  \"maxQty\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/special-offers/{{lastCreatedSpecialOfferId}}",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "special-offers",
+                "{{lastCreatedSpecialOfferId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create SpecialOffer - End Date Before Start Date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Response should include X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});",
+                  "",
+                  "pm.test(\"The end date rule failed\", function () {",
+                  "    pm.expect(pm.response.json()[0].errorCode).to.eql(\"Rule-09\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Postman Reversed Dates\",\n  \"discountPct\": 0.125,\n  \"type\": \"Seasonal Discount\",\n  \"category\": \"Customer\",\n  \"startDate\": \"2030-03-31\",\n  \"endDate\": \"2030-03-01\",\n  \"minQty\": 0,\n  \"maxQty\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/special-offers",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "special-offers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update SpecialOffer - No Discount Is Protected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status is 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Response should include X-Correlation-Id header\", function () {",
+                  "    pm.response.to.have.header(\"X-Correlation-Id\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"description\": \"No Discount\",\n  \"discountPct\": 0,\n  \"type\": \"No Discount\",\n  \"category\": \"No Discount\",\n  \"startDate\": \"2011-05-01\",\n  \"endDate\": \"9999-12-31\",\n  \"minQty\": 0,\n  \"maxQty\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/special-offers/1",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "special-offers",
+                "1"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -6679,6 +6874,10 @@
     {
       "key": "salesOrderId",
       "value": "43659"
+    },
+    {
+      "key": "lastCreatedSpecialOfferId",
+      "value": ""
     }
   ]
 }

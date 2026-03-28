@@ -1,3 +1,4 @@
+using AdventureWorks.Common.Constants;
 using AdventureWorks.Domain.Entities.Person;
 using AdventureWorks.Domain.Entities.Sales;
 using AdventureWorks.Infrastructure.Persistence.DbContexts;
@@ -74,6 +75,19 @@ internal static class TestDataSeeder
         {
             PhoneNumberTypeId = TestConstants.SeededPhoneNumberTypeId,
             Name = "Cell",
+            ModifiedDate = AuditDate
+        });
+
+        // Holds ID 1, as in SQL Server, so an offer that a test creates never gets the "No Discount" ID.
+        context.Add(new SpecialOffer
+        {
+            SpecialOfferId = SpecialOfferConstants.NoDiscount,
+            Description = "No Discount",
+            Type = "No Discount",
+            Category = SpecialOfferConstants.NoDiscountCategory,
+            StartDate = new DateTime(2011, 5, 1),
+            EndDate = new DateTime(9999, 12, 31),
+            Rowguid = new Guid("5f3c7a10-2d8b-4c55-9a51-1f0f6b7d1086"),
             ModifiedDate = AuditDate
         });
 

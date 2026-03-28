@@ -12,5 +12,8 @@ public class SpecialOfferConfiguration : IEntityTypeConfiguration<SpecialOffer>
         builder.ToTable("SpecialOffer", "Sales");
 
         builder.HasKey(a => a.SpecialOfferId);
+
+        // The EF default, decimal(18,2), would round a discount of 0.125 to 0.13 on save.
+        builder.Property(a => a.DiscountPct).HasColumnType("smallmoney");
     }
 }

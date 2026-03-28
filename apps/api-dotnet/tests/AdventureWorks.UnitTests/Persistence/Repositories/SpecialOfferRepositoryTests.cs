@@ -129,6 +129,37 @@ public sealed class SpecialOfferRepositoryTests : PersistenceUnitTestBase
     }
 
     [Fact]
+    public async Task AddAsync_saves_the_offer()
+    {
+        var offer = new SpecialOffer
+        {
+            SpecialOfferId = 4,
+            Description = "Spring Promotion",
+            Type = "Seasonal Discount",
+            Category = "Customer",
+            SpecialOfferProducts = []
+        };
+
+        await _sut.AddAsync(offer, TestContext.Current.CancellationToken);
+
+        var saved = await _sut.GetByIdAsync(4, TestContext.Current.CancellationToken);
+        saved!.Description.Should().Be("Spring Promotion");
+    }
+
+    [Fact]
+    public async Task UpdateAsync_saves_an_offer_that_was_read_without_tracking()
+    {
+        DbContext.ChangeTracker.Clear();
+        var offer = await _sut.GetByIdAsync(1, TestContext.Current.CancellationToken);
+        offer!.Description = "Renamed Promotion";
+
+        await _sut.UpdateAsync(offer, TestContext.Current.CancellationToken);
+
+        var saved = await _sut.GetByIdAsync(1, TestContext.Current.CancellationToken);
+        saved!.Description.Should().Be("Renamed Promotion");
+    }
+
+    [Fact]
     public async Task GetByIdAsync_uses_no_tracking()
     {
         var result = await _sut.GetByIdAsync(1, cancellationToken: TestContext.Current.CancellationToken);

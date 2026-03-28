@@ -3,9 +3,11 @@ using AdventureWorks.Common.Constants;
 using AdventureWorks.Common.Settings;
 using AdventureWorks.Connections;
 using AdventureWorks.Domain.Entities.Person;
+using AdventureWorks.Domain.Entities.Sales;
 using AdventureWorks.Infrastructure.Persistence.DbContexts;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
@@ -56,6 +58,27 @@ public sealed class RegisterServicesTests : UnitTestBase
     [Fact]
     public void RegisterAdventureWorksDbContexts_maps_the_address_location_to_geography()
     {
+        var model = BuildRegisteredModel();
+
+        model.FindEntityType(typeof(AddressEntity))!
+            .FindProperty(nameof(AddressEntity.SpatialLocation))!
+            .GetColumnType()
+            .Should().Be("geography");
+    }
+
+    [Fact]
+    public void RegisterAdventureWorksDbContexts_maps_the_offer_discount_to_smallmoney()
+    {
+        var model = BuildRegisteredModel();
+
+        model.FindEntityType(typeof(SpecialOffer))!
+            .FindProperty(nameof(SpecialOffer.DiscountPct))!
+            .GetColumnType()
+            .Should().Be("smallmoney");
+    }
+
+    private static IModel BuildRegisteredModel()
+    {
         var builder = WebApplication.CreateBuilder();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -68,12 +91,7 @@ public sealed class RegisterServicesTests : UnitTestBase
 
         using var provider = builder.Services.BuildServiceProvider();
         using var scope = provider.CreateScope();
-        var model = scope.ServiceProvider.GetRequiredService<AdventureWorksDbContext>().Model;
-
-        model.FindEntityType(typeof(AddressEntity))!
-            .FindProperty(nameof(AddressEntity.SpatialLocation))!
-            .GetColumnType()
-            .Should().Be("geography");
+        return scope.ServiceProvider.GetRequiredService<AdventureWorksDbContext>().Model;
     }
 
     private static string InvokeGetActiveConnectionString(IConfiguration configuration)

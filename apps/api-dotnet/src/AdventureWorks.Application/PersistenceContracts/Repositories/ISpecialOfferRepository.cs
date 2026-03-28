@@ -2,12 +2,8 @@ using AdventureWorks.Domain.Entities.Sales;
 
 namespace AdventureWorks.Application.PersistenceContracts.Repositories;
 
-public interface ISpecialOfferRepository
+public interface ISpecialOfferRepository : IAsyncRepository<SpecialOffer>
 {
-    Task<IReadOnlyList<SpecialOffer>> ListAllAsync(CancellationToken cancellationToken = default);
-
-    Task<SpecialOffer?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
-
     /// <summary>
     /// Lists the offers assigned to a product that are valid on a date and for a quantity,
     /// highest discount first and then by offer ID.
