@@ -67,6 +67,8 @@ public sealed class WriteEndpointRoleTests(CustomWebApplicationFactory factory) 
         ("POST", "stores/999999/sales-person-assignments", _sales),
         ("POST", "special-offers", _sales),
         ("PUT", "special-offers/999999", _sales),
+        ("POST", "special-offers/999999/products", _sales),
+        ("DELETE", "special-offers/999999/products/999999", _sales),
 
         ("POST", "products", _production),
         ("PUT", "products/999999", _production),
