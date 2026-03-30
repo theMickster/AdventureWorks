@@ -2,6 +2,8 @@
 # Called as a job template from the main pipeline.
 
 parameters:
+  - name: azureSubscription
+    type: string
   - name: solution
     type: string
     default: "apps/api-dotnet/AdventureWorks.sln"
@@ -37,7 +39,7 @@ steps:
   - task: Cache@2
     displayName: "Cache NuGet packages"
     inputs:
-      key: 'nuget | "$(Agent.OS)" | apps/api-dotnet/**/*.csproj'
+      key: 'nuget | "$(Agent.OS)" | apps/api-dotnet/**/*.csproj | tools/console-apps/AdventureWorks.DbReset.Console/*.csproj | database/dbup/**/*.csproj'
       restoreKeys: 'nuget | "$(Agent.OS)"'
       path: "$(HOME)/.nuget/packages"
 
@@ -77,6 +79,11 @@ steps:
         AutoMapperLicenseKey: $(automapper-license-key)
         MediatRLicenseKey: $(mediatr-license-key)
 
+  - template: start-sql-server.yml
+    parameters:
+      azureSubscription: "${{ parameters.azureSubscription }}"
+      buildConfiguration: "${{ parameters.buildConfiguration }}"
+
   - template: run-dotnet-test.yml
     parameters:
       testProject: "${{ parameters.integrationTestProject }}"
@@ -84,6 +91,7 @@ steps:
       resultsDirectory: "api-integration"
       buildConfiguration: "${{ parameters.buildConfiguration }}"
       testOptions: "--no-build"
+      runnerOptions: "--fail-skips on"
       environment:
         AutoMapperLicenseKey: $(automapper-license-key)
         MediatRLicenseKey: $(mediatr-license-key)
@@ -91,6 +99,7 @@ steps:
         APPSETTING_ASPNETCORE_ENVIRONMENT: Testing
         DOTNET_ENVIRONMENT: Testing
         ConnectionStrings__AdventureWorks: "Server=localhost;Database=AdventureWorks_Testing_Placeholder;Trusted_Connection=True;Application Name=AdventureWorks.IntegrationTests;"
+        ConnectionStrings__AdventureWorks_Integration: $(integrationConnectionString)
 
   - task: DotNetCoreCLI@2
     displayName: "Publish API"

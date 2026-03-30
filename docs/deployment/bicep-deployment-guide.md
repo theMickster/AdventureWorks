@@ -173,6 +173,24 @@ done
 
 The template creates infrastructure only. The pipeline deploys the Go app's code to dev (stage `DeployDevGoFunctions`), which fails until the Function App exists; it does not deploy the Notification Hub's code. The Go app also needs a database user, created by hand (`infra/AZURE_FUNCTIONS_SETUP.md`). To use the `-local` topics, a developer's own login needs Service Bus Data Sender and Data Receiver on them.
 
+## Container Registry (`container-registry.bicep`)
+
+A separate entry point for the `mickadventureworks` registry (Basic SKU, admin user disabled). It holds the SQL Server baseline image that `BuildAPI` and `BuildTools` pull for their SQL-backed tests. It is not in `main.bicep`, because deploying that file replaces the API's app settings. All parameters have defaults, so it has no parameter file.
+
+Preview, then deploy:
+
+```bash
+az deployment group what-if \
+  --resource-group AdventureWorks-West-US-3 \
+  --template-file infra/container-registry.bicep
+
+az deployment group create \
+  --resource-group AdventureWorks-West-US-3 \
+  --template-file infra/container-registry.bicep
+```
+
+The template creates an empty registry. Both build stages fail until the image is pushed: see "Refresh the pipeline baseline" in `tools/console-apps/AdventureWorks.DbReset.Console/README.md`.
+
 ## Rollback
 
 If a deployment fails or produces unexpected results:

@@ -14,6 +14,10 @@ parameters:
   - name: testOptions
     type: string
     default: ""
+  # Options for the xUnit runner, such as --fail-skips. dotnet test does not accept them before "--".
+  - name: runnerOptions
+    type: string
+    default: ""
   - name: environment
     type: object
     default: {}
@@ -31,6 +35,7 @@ steps:
       --results-directory "$(Agent.TempDirectory)/test-results/${{ parameters.resultsDirectory }}"
       --report-xunit-trx
       --report-xunit-trx-filename "${{ parameters.resultsDirectory }}.trx"
+      ${{ parameters.runnerOptions }}
     displayName: "Run ${{ parameters.testRunTitle }}"
     continueOnError: ${{ parameters.continueOnError }}
     env: ${{ parameters.environment }}

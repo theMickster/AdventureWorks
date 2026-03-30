@@ -1,0 +1,63 @@
+# Start a disposable SQL Server on the build agent, restore the AdventureWorks baseline and apply the DbUp scripts.
+# Later steps in the job connect with $(integrationConnectionString). Call this template once per job.
+# To publish a new baseline image, see tools/console-apps/AdventureWorks.DbReset.Console/README.md.
+
+parameters:
+  - name: azureSubscription
+    type: string
+  - name: baselineTag
+    type: string
+    default: "2026-05-21"
+  - name: buildConfiguration
+    type: string
+
+steps:
+  - bash: |
+      set -euo pipefail
+      password="Aa1-$(openssl rand -hex 24)"
+      echo "##vso[task.setvariable variable=sqlSaPassword;issecret=true]$password"
+      # The container's certificate is self-signed.
+      echo "##vso[task.setvariable variable=integrationConnectionString;issecret=true]Server=127.0.0.1,1433;Database=AdventureWorks_Integration;User Id=sa;Password=$password;TrustServerCertificate=True"
+    displayName: "Generate SQL Server credentials"
+
+  - task: AzureCLI@2
+    displayName: "Pull SQL Server baseline image"
+    inputs:
+      azureSubscription: "${{ parameters.azureSubscription }}"
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        set -euo pipefail
+        az acr login --name mickadventureworks
+        docker pull --quiet "mickadventureworks.azurecr.io/adventureworks-baseline:${{ parameters.baselineTag }}"
+        # Later steps must not be able to read the registry token.
+        docker logout mickadventureworks.azurecr.io
+
+  - bash: |
+      set -euo pipefail
+      docker run --detach --name adventureworks-sql --publish 127.0.0.1:1433:1433 \
+        --env ACCEPT_EULA=Y --env MSSQL_SA_PASSWORD \
+        "mickadventureworks.azurecr.io/adventureworks-baseline:${{ parameters.baselineTag }}"
+
+      deadline=$((SECONDS + 120))
+      # Not grep -q: it exits at the first match, and pipefail can then report the match as a failure.
+      until docker logs adventureworks-sql 2>&1 | grep 'Recovery is complete' >/dev/null; do
+        if ((SECONDS >= deadline)); then
+          echo "##vso[task.logissue type=error]SQL Server was not ready within 120 seconds."
+          docker logs adventureworks-sql
+          exit 1
+        fi
+        sleep 2
+      done
+    displayName: "Start SQL Server"
+    env:
+      MSSQL_SA_PASSWORD: $(sqlSaPassword)
+
+  - bash: >-
+      dotnet run --project tools/console-apps/AdventureWorks.DbReset.Console
+      --configuration "${{ parameters.buildConfiguration }}"
+      -- reset --target AdventureWorks_Integration
+    displayName: "Restore baseline and apply DbUp scripts"
+    env:
+      ConnectionStrings__AdventureWorks_Integration: $(integrationConnectionString)
+      DbReset__BaselinePath: /baseline/adventureworks.bak

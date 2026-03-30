@@ -42,6 +42,7 @@ stages:
         steps:
           - template: pipelines/templates/build-api.yml
             parameters:
+              azureSubscription: $(azureSubscription)
               dotNetSdkVersion: $(dotNetSdkVersion)
               buildConfiguration: $(buildConfiguration)
 
@@ -102,6 +103,7 @@ stages:
         steps:
           - template: pipelines/templates/build-console-apps.yml
             parameters:
+              azureSubscription: $(azureSubscription)
               dotNetSdkVersion: $(dotNetSdkVersion)
               buildConfiguration: $(buildConfiguration)
 

@@ -105,6 +105,93 @@ dotnet run --project tools/console-apps/AdventureWorks.DbReset.Console -- reset
 k6 run tests/load/my-scenario.js
 ```
 
+## Refresh the pipeline baseline
+
+`BuildAPI` and `BuildTools` in `azure-pipelines.yml` restore their test database from an image in Azure Container Registry: SQL Server plus a baseline `.bak`. Refresh the image when the tests need newer data. New DbUp scripts do not need a refresh, because each job applies them after the restore.
+
+You need push access to the `mickadventureworks` registry. Run every command from the repository root, in the same bash or zsh session.
+
+**Step 1 (optional): Capture a newer baseline.** `snapshot` overwrites the baseline `.bak` in `tosk-mssql`. SQL Server cannot restore a backup from a later version, so if `tosk-mssql` runs a later build than the one in `docker/sql-baseline/Dockerfile`, update the tag and digest there first. The image must be at least 7 days old.
+
+```bash
+dotnet run --project tools/console-apps/AdventureWorks.DbReset.Console -- snapshot
+```
+
+**Step 2: Start a temporary SQL Server and copy the `.bak` into it.** Set `baseline` to the path in `DbReset:BaselinePath`. If the wait takes longer than two minutes, run `docker logs baseline-sql`. The `rm` keeps the original addresses out of the image: if a later step fails, Step 5 has no `.bak` to package, so its build fails.
+
+```bash
+baseline=/var/opt/mssql/backup/adventureworks_baseline.bak
+sqlImage=$(awk '$1 == "FROM" { print $2 }' docker/sql-baseline/Dockerfile)
+export MSSQL_SA_PASSWORD="Aa1-$(openssl rand -hex 24)"
+
+docker run --detach --name baseline-sql --platform linux/amd64 --publish 127.0.0.1:14330:1433 \
+  --env ACCEPT_EULA=Y --env MSSQL_SA_PASSWORD "$sqlImage"
+until docker logs baseline-sql 2>&1 | grep 'Recovery is complete' >/dev/null; do sleep 1; done
+
+contextDir=$(mktemp -d)
+docker cp "tosk-mssql:$baseline" "$contextDir/adventureworks_baseline.bak"
+docker cp "$contextDir/adventureworks_baseline.bak" baseline-sql:/tmp/source.bak
+rm "$contextDir/adventureworks_baseline.bak"
+docker exec --user root baseline-sql chown mssql /tmp/source.bak
+```
+
+**Step 3: Restore it.** This also removes the source marker.
+
+```bash
+ConnectionStrings__AdventureWorks_Integration="Server=127.0.0.1,14330;Database=AdventureWorks_Integration;User Id=sa;Password=$MSSQL_SA_PASSWORD;TrustServerCertificate=True" \
+DbReset__BaselinePath=/tmp/source.bak \
+  dotnet run --project tools/console-apps/AdventureWorks.DbReset.Console -- restore --target AdventureWorks_Integration
+```
+
+**Step 4: Replace the addresses outside `adventure-works.com` and back up the result.** Open `sqlcmd` in the container, then paste the T-SQL below. It stops before the backup if any address is still outside `adventure-works.com`.
+
+```bash
+docker exec --interactive --tty baseline-sql \
+  bash -c 'SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -C -I -S localhost -U sa -d AdventureWorks_Integration'
+```
+
+<details>
+<summary>T-SQL: replace the addresses, check them, back up</summary>
+
+```sql
+UPDATE Person.EmailAddress
+SET EmailAddress = LEFT(EmailAddress, CHARINDEX('@', EmailAddress)) + 'adventure-works.com'
+WHERE EmailAddress NOT LIKE '%@adventure-works.com';
+GO
+
+IF EXISTS (SELECT 1 FROM Person.EmailAddress WHERE EmailAddress NOT LIKE '%@adventure-works.com')
+    THROW 50000, 'An email address is still outside adventure-works.com.', 1;
+
+BACKUP DATABASE AdventureWorks_Integration
+TO DISK = '/tmp/adventureworks_baseline.bak'
+WITH INIT, COMPRESSION, CHECKSUM;
+GO
+
+EXIT
+```
+
+</details>
+
+**Step 5: Build the image.** The tag is the date of the baseline `.bak`. Never overwrite a tag that is already pushed: to rebuild the same baseline, add a suffix, such as `2026-05-21.1`.
+
+```bash
+baselineTag=$(docker exec tosk-mssql date --reference "$baseline" +%F)
+docker cp baseline-sql:/tmp/adventureworks_baseline.bak "$contextDir/adventureworks_baseline.bak"
+docker build --platform linux/amd64 --file docker/sql-baseline/Dockerfile \
+  --tag "mickadventureworks.azurecr.io/adventureworks-baseline:$baselineTag" "$contextDir"
+
+docker rm --force --volumes baseline-sql
+rm -r "$contextDir"
+unset MSSQL_SA_PASSWORD
+```
+
+**Step 6: Push the image, then use it.** After the push, set the `baselineTag` default in `pipelines/templates/start-sql-server.yml` to the new tag.
+
+```bash
+az acr login --name mickadventureworks
+docker push "mickadventureworks.azurecr.io/adventureworks-baseline:$baselineTag"
+```
+
 ## Layout
 
 ```

@@ -2,6 +2,8 @@
 # Called as a job template from the main pipeline.
 
 parameters:
+  - name: azureSubscription
+    type: string
   - name: consoleSolution
     type: string
     default: "tools/console-apps/AdventureWorks.ConsoleApps.slnx"
@@ -124,6 +126,11 @@ steps:
       buildConfiguration: "${{ parameters.buildConfiguration }}"
       testOptions: "--no-build"
 
+  - template: start-sql-server.yml
+    parameters:
+      azureSubscription: "${{ parameters.azureSubscription }}"
+      buildConfiguration: "${{ parameters.buildConfiguration }}"
+
   - template: run-dotnet-test.yml
     parameters:
       testProject: "${{ parameters.seederTestProject }}"
@@ -131,3 +138,6 @@ steps:
       resultsDirectory: "seeder"
       buildConfiguration: "${{ parameters.buildConfiguration }}"
       testOptions: "--no-build"
+      runnerOptions: "--fail-skips on"
+      environment:
+        ConnectionStrings__AdventureWorks_Integration: $(integrationConnectionString)
