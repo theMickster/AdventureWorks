@@ -36,13 +36,6 @@ steps:
       packageType: sdk
       version: "${{ parameters.dotNetSdkVersion }}"
 
-  - task: Cache@2
-    displayName: "Cache NuGet packages"
-    inputs:
-      key: 'nuget | "$(Agent.OS)" | apps/api-dotnet/**/*.csproj | tools/console-apps/AdventureWorks.DbReset.Console/*.csproj | database/dbup/**/*.csproj'
-      restoreKeys: 'nuget | "$(Agent.OS)"'
-      path: "$(HOME)/.nuget/packages"
-
   - task: DotNetCoreCLI@2
     displayName: "Restore NuGet packages"
     inputs:

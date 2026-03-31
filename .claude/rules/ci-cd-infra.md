@@ -20,6 +20,8 @@ paths:
 
 Never put commit SHA or build ID in primary cache keys. For pnpm, cache the store (`PNPM_CONFIG_STORE_DIR`), not `node_modules`.
 
+Do not cache NuGet packages in Azure Pipelines. The saved folder is never pruned, so it grew to 4.8 GB when the largest job needs about 2 GB, and saving it needs a second copy on an agent disk that is already about 95% full.
+
 ## GitHub Actions
 
 Every `uses:` in `.github/workflows/` MUST be pinned to the full commit SHA of the latest stable release (verified signed, with a `# vX.Y.Z` comment), never a tag or branch.

@@ -42,13 +42,6 @@ steps:
       packageType: sdk
       version: "${{ parameters.dotNetSdkVersion }}"
 
-  - task: Cache@2
-    displayName: "Cache NuGet packages"
-    inputs:
-      key: 'nuget | "$(Agent.OS)" | tools/console-apps/**/*.csproj | tools/aspire/**/*.csproj | tools/seeder/**/*.csproj | apps/api-dotnet/**/*.csproj | apps/functions-dotnet/**/*.csproj, !**/obj/** | database/dbup/**/*.csproj | libs/dotnet/**/*.csproj'
-      restoreKeys: 'nuget | "$(Agent.OS)"'
-      path: "$(HOME)/.nuget/packages"
-
   - script: ./pack-local-nuget.sh
     displayName: "Pack local NuGet feed (Domain/Application)"
     workingDirectory: apps/functions-dotnet
