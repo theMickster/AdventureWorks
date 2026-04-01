@@ -1,0 +1,75 @@
+# Deploy stage: the Notification Hub Function App zip built by build-functions-node.yml, onto its Flex Consumption app.
+# Called as a stage template from the main pipeline. Separate from deploy-stage.yml so a failed Node build cannot
+# block the API and Angular deploys, and so a stage exists only for environments that have the app.
+
+parameters:
+  - name: stageName
+    type: string
+  - name: displayName
+    type: string
+  - name: dependsOn
+    type: object
+  - name: condition
+    type: string
+    default: 'succeeded()'
+  - name: environmentName
+    type: string
+  - name: azureSubscription
+    type: string
+  - name: functionAppName
+    type: string
+  - name: artifactName
+    type: string
+    default: 'functions-node-artifact'
+
+stages:
+  - stage: ${{ parameters.stageName }}
+    displayName: '${{ parameters.displayName }}'
+    dependsOn: ${{ parameters.dependsOn }}
+    condition: ${{ parameters.condition }}
+    jobs:
+      - deployment: Deploy
+        displayName: 'Deploy Notification Hub Function App to ${{ parameters.environmentName }}'
+        environment: '${{ parameters.environmentName }}'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadPipelineArtifact@2
+                  displayName: 'Download Notification Hub artifact'
+                  inputs:
+                    artifact: '${{ parameters.artifactName }}'
+                    path: '$(System.ArtifactsDirectory)/${{ parameters.artifactName }}'
+
+                - task: AzureFunctionApp@2
+                  name: deployNotificationHub
+                  displayName: 'Deploy Notification Hub Function App'
+                  inputs:
+                    azureSubscription: '${{ parameters.azureSubscription }}'
+                    appType: functionAppLinux
+                    isFlexConsumption: true
+                    appName: '${{ parameters.functionAppName }}'
+                    package: '$(System.ArtifactsDirectory)/${{ parameters.artifactName }}/functions-node.zip'
+
+                # An app that fails to load (missing package or setting) can still deploy successfully. Negotiate
+                # without a token returns 401 from the app's own handler, so a 401 shows that the app loaded. It does
+                # not show which version answered. The header is required: the SignalR binding reads the user ID from
+                # it before the handler runs.
+                - bash: |
+                    set -uo pipefail
+                    url="${APP_URL%/}/api/negotiate"
+                    for attempt in $(seq 1 12); do
+                      status=$(curl --silent --max-time 20 --output /dev/null --write-out '%{http_code}' \
+                        --request POST --header 'x-notification-user-id: pipeline-probe' --data '' "$url")
+                      if [ "$status" = "401" ]; then
+                        echo "$url returned 401 as expected"
+                        exit 0
+                      fi
+                      echo "Attempt $attempt: $url returned HTTP $status instead of 401; retrying in 10 seconds"
+                      sleep 10
+                    done
+                    echo "##[error]Probe failed after 12 attempts: $url"
+                    exit 1
+                  displayName: 'Probe /api/negotiate'
+                  env:
+                    APP_URL: $(deployNotificationHub.AppServiceApplicationUrl)

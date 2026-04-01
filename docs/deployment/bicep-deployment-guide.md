@@ -171,7 +171,7 @@ for topic in order-status-changed inventory-low employee-hired employee-terminat
 done
 ```
 
-The template creates infrastructure only. The pipeline deploys the Go app's code to dev (stage `DeployDevGoFunctions`), which fails until the Function App exists; it does not deploy the Notification Hub's code. The Go app also needs a database user, created by hand (`infra/AZURE_FUNCTIONS_SETUP.md`). To use the `-local` topics, a developer's own login needs Service Bus Data Sender and Data Receiver on them.
+The template creates infrastructure only. The pipeline deploys both apps' code to dev (stages `DeployDevNotificationHub` and `DeployDevGoFunctions`); each stage fails until its Function App exists. The Go app also needs a database user, created by hand (`infra/AZURE_FUNCTIONS_SETUP.md`). To use the `-local` topics, a developer's own login needs Service Bus Data Sender and Data Receiver on them.
 
 ## Container Registry (`container-registry.bicep`)
 

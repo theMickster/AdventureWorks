@@ -1,5 +1,6 @@
-# Validate the Notification Hub Functions app (TypeScript): install, lint, format check, type check, test, build.
-# Called as a job template from the main pipeline. It publishes no artifact because no Function App is provisioned yet.
+# Build and validate the Notification Hub Functions app (TypeScript): lint, format check, type check, tests and build,
+# then package it with its production dependencies into a zip artifact for deploy-functions-node.yml.
+# Called as a job template from the main pipeline.
 
 parameters:
   - name: workingDirectory
@@ -8,6 +9,9 @@ parameters:
   - name: nodeVersion
     type: string
     default: "26"
+  - name: artifactName
+    type: string
+    default: "functions-node-artifact"
 
 steps:
   - task: UseNode@1
@@ -55,3 +59,32 @@ steps:
   - script: pnpm run build
     displayName: "Build"
     workingDirectory: "${{ parameters.workingDirectory }}"
+
+  # Hoisted gives real package folders. pnpm's default layout is symlinks, which a zip does not keep reliably.
+  - script: pnpm install --prod --frozen-lockfile --config.node-linker=hoisted $(pnpmVerbose)
+    displayName: "Reinstall production dependencies only"
+    workingDirectory: "${{ parameters.workingDirectory }}"
+
+  # The zip root is the Function App root. Dot entries in node_modules are command shims and tool metadata that the
+  # app does not use.
+  - bash: |
+      set -euo pipefail
+      zip="$(Build.ArtifactStagingDirectory)/functions-node.zip"
+      rm -f "$zip"
+      zip -qr "$zip" host.json package.json dist node_modules -x 'node_modules/.*' '*/node_modules/.bin/*'
+      entries=$(unzip -Z1 "$zip")
+      for required in host.json package.json dist/index.js node_modules/@azure/functions/package.json; do
+        grep -qxF "$required" <<< "$entries" || { echo "##[error]$required is missing from the zip"; exit 1; }
+      done
+      if grep -q 'local\.settings\.json' <<< "$entries"; then
+        echo "##[error]local.settings.json must not be in the zip"
+        exit 1
+      fi
+      ls -lh "$zip"
+    displayName: "Package Function App zip"
+    workingDirectory: "${{ parameters.workingDirectory }}"
+
+  - template: publish-artifact.yml
+    parameters:
+      artifactName: "${{ parameters.artifactName }}"
+      targetPath: "$(Build.ArtifactStagingDirectory)/functions-node.zip"

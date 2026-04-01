@@ -1,5 +1,6 @@
 # AdventureWorks — Full-Stack CI/CD Pipeline
-# Builds API + Angular in parallel, deploys DbUp → API → Angular per environment.
+# Builds one stage at a time (API and Angular first), deploys DbUp → API → Angular per environment, and deploys
+# the Notification Hub, BOM Cost and Go Functions apps to dev. The Sales Order Saga app is built but not deployed.
 
 trigger:
   - main
@@ -28,7 +29,10 @@ variables:
     pnpmVerbose: ''
 
 stages:
-  # --- Build (parallel) ---
+  # --- Build (one at a time, in this order) ---
+  # The organization has one hosted agent, so builds cannot overlap anyway. API and Angular come first because
+  # DeployDev needs only those two. The Functions apps run shortest first. Nothing deploys from BuildTools, so it is last.
+  # not(canceled()) keeps a failed build from skipping the builds after it.
 
   - stage: BuildAPI
     displayName: 'Build API'
@@ -48,16 +52,28 @@ stages:
 
   - stage: BuildAngular
     displayName: 'Build Angular'
-    dependsOn: []
+    dependsOn: BuildAPI
+    condition: not(canceled())
     jobs:
       - job: BuildAngularWeb
         displayName: 'Build Angular Web'
         steps:
           - template: pipelines/templates/build-angular.yml
 
+  - stage: BuildNodeFunctions
+    displayName: 'Build Node Functions'
+    dependsOn: BuildAngular
+    condition: not(canceled())
+    jobs:
+      - job: BuildNotificationHubFunctions
+        displayName: 'Build Notification Hub Functions (TypeScript)'
+        steps:
+          - template: pipelines/templates/build-functions-node.yml
+
   - stage: BuildFunctions
     displayName: 'Build Functions'
-    dependsOn: []
+    dependsOn: BuildNodeFunctions
+    condition: not(canceled())
     jobs:
       - job: BuildSalesOrderSagaFunctions
         displayName: 'Build Sales Order Saga Functions'
@@ -67,36 +83,30 @@ stages:
               dotNetSdkVersion: $(dotNetSdkVersion)
               buildConfiguration: $(buildConfiguration)
 
-  - stage: BuildRustFunctions
-    displayName: 'Build Rust Functions'
-    dependsOn: []
-    jobs:
-      - job: BuildBomCostFunctions
-        displayName: 'Build BOM Cost Functions (Rust)'
-        steps:
-          - template: pipelines/templates/build-functions-rust.yml
-
   - stage: BuildGoFunctions
     displayName: 'Build Go Functions'
-    dependsOn: []
+    dependsOn: BuildFunctions
+    condition: not(canceled())
     jobs:
       - job: BuildInventoryMonitorFunctions
         displayName: 'Build Inventory Monitor Functions (Go)'
         steps:
           - template: pipelines/templates/build-functions-go.yml
 
-  - stage: BuildNodeFunctions
-    displayName: 'Build Node Functions'
-    dependsOn: []
+  - stage: BuildRustFunctions
+    displayName: 'Build Rust Functions'
+    dependsOn: BuildGoFunctions
+    condition: not(canceled())
     jobs:
-      - job: BuildNotificationHubFunctions
-        displayName: 'Build Notification Hub Functions (TypeScript)'
+      - job: BuildBomCostFunctions
+        displayName: 'Build BOM Cost Functions (Rust)'
         steps:
-          - template: pipelines/templates/build-functions-node.yml
+          - template: pipelines/templates/build-functions-rust.yml
 
   - stage: BuildTools
     displayName: 'Build Console Apps and Aspire'
-    dependsOn: []
+    dependsOn: BuildRustFunctions
+    condition: not(canceled())
     jobs:
       - job: BuildConsoleAppsAndAspire
         displayName: 'Build Console Apps and Aspire'
@@ -125,6 +135,22 @@ stages:
       eventTopicSuffix: '-dev'
       notificationHubUrl: 'https://mick-adventureworks-notifications-dev.azurewebsites.net/api'
 
+  # The Functions deploy stages name their build in succeeded(). Without an argument it checks every earlier stage in
+  # the chain, so a failed API build would also skip these deployments.
+
+  # --- Deploy Notification Hub Function App to Dev (no prod app is provisioned yet, so there is no prod stage) ---
+
+  - template: pipelines/templates/deploy-functions-node.yml
+    parameters:
+      stageName: DeployDevNotificationHub
+      displayName: 'Deploy Notification Hub to Development'
+      dependsOn:
+        - BuildNodeFunctions
+      condition: succeeded('BuildNodeFunctions')
+      environmentName: 'AdventureWorks-Dev'
+      azureSubscription: $(azureSubscription)
+      functionAppName: 'mick-adventureworks-notifications-dev'
+
   # --- Deploy BOM Cost Rust Function App to Dev (no prod app is provisioned yet, so there is no prod stage) ---
 
   - template: pipelines/templates/deploy-functions-rust.yml
@@ -133,6 +159,7 @@ stages:
       displayName: 'Deploy BOM Cost Functions to Development'
       dependsOn:
         - BuildRustFunctions
+      condition: succeeded('BuildRustFunctions')
       environmentName: 'AdventureWorks-Dev'
       azureSubscription: $(azureSubscription)
       functionAppName: 'mick-adventureworks-bomcost-dev'
@@ -145,6 +172,7 @@ stages:
       displayName: 'Deploy Go Functions to Development'
       dependsOn:
         - BuildGoFunctions
+      condition: succeeded('BuildGoFunctions')
       environmentName: 'AdventureWorks-Dev'
       azureSubscription: $(azureSubscription)
       functionAppName: 'mick-adventureworks-go-dev'
