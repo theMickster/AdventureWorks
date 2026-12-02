@@ -105,4 +105,29 @@ public sealed class ReadWorkOrderController : ControllerBase
 
         return Ok(model);
     }
+
+    /// <summary>
+    /// Retrieve the routing operations of a work order, sorted by operation sequence.
+    /// </summary>
+    /// <remarks>
+    /// A work order without routing returns an empty list. 404 means the work order itself does not exist.
+    /// </remarks>
+    /// <param name="id">the unique work order identifier</param>
+    /// <param name="cancellationToken">cancellation token</param>
+    [HttpGet("{id:int}/operations", Name = "GetWorkOrderOperations")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<WorkOrderOperationModel>))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetOperationsAsync(int id, CancellationToken cancellationToken = default)
+    {
+        if (id <= 0)
+        {
+            return BadRequest("A valid work order id must be specified.");
+        }
+
+        var models = await _mediator.Send(new ReadWorkOrderOperationListQuery { WorkOrderId = id }, cancellationToken);
+
+        return Ok(models);
+    }
 }

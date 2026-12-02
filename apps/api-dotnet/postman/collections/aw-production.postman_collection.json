@@ -873,6 +873,143 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Operations - By Work Order Id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return the six operations in sequence order\", function () {\r",
+                  "    pm.expect(response.map(x => x.operationSequence)).to.eql([1, 2, 3, 4, 6, 7]);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Every operation should have a location name and resource hours\", function () {\r",
+                  "    response.forEach(x => {\r",
+                  "        pm.expect(x.locationName).to.be.a(\"string\").and.not.empty;\r",
+                  "        pm.expect(x.actualResourceHrs).to.be.a(\"number\");\r",
+                  "    });\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"First operation should be Frame Forming\", function () {\r",
+                  "    pm.expect(response[0].locationName).to.eql(\"Frame Forming\");\r",
+                  "    pm.expect(response[0].actualResourceHrs).to.eql(4.1);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/work-orders/13/operations",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "work-orders",
+                "13",
+                "operations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Operations - No Routing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Should return an empty array\", function () {\r",
+                  "    pm.expect(response).to.be.an(\"array\").that.is.empty;\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/work-orders/1/operations",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "work-orders",
+                "1",
+                "operations"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Operations - Work Order Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status should be not found\", function () {\r",
+                  "    pm.response.to.have.status(404);\r",
+                  "});\r",
+                  "\r",
+                  "var response = pm.response.json();\r",
+                  "\r",
+                  "pm.test(\"Body should be a structured error\", function () {\r",
+                  "    pm.expect(response.error).to.be.a(\"string\");\r",
+                  "    pm.expect(response.correlationId).to.be.a(\"string\");\r",
+                  "    pm.expect(response.timestamp).to.be.a(\"string\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{adventureWorksApi}}/{{apiVersion}}/work-orders/9999999/operations",
+              "host": [
+                "{{adventureWorksApi}}"
+              ],
+              "path": [
+                "{{apiVersion}}",
+                "work-orders",
+                "9999999",
+                "operations"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     }

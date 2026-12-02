@@ -104,6 +104,8 @@ public class AdventureWorksDbContext : DbContext, IAdventureWorksDbContext
 
     public DbSet<PurchaseOrderHeader> PurchaseOrderHeaders { get; set; }
 
+    public DbSet<WorkOrderRouting> WorkOrderRoutings { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var assemblyWithConfigurations = GetType().Assembly;

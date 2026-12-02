@@ -76,4 +76,6 @@ public interface IAdventureWorksDbContext
     DbSet<Vendor> Vendors { get; set; }
 
     DbSet<PurchaseOrderHeader> PurchaseOrderHeaders { get; set; }
+
+    DbSet<WorkOrderRouting> WorkOrderRoutings { get; set; }
 }
