@@ -16,7 +16,7 @@ parameters:
     default: "functions-rust-artifact"
   - name: buildImage
     type: string
-    default: "rust:1-bullseye"
+    default: "rust:1.98.0-bullseye"
   - name: maxGlibcVersion
     type: string
     default: "2.31"

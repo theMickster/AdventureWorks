@@ -17,7 +17,7 @@ name: adventureworks-bom
 services:
   redis:
     container_name: aw-bom-redis
-    image: redis:alpine
+    image: redis:8.12.0-alpine
     ports:
       - "6380:6379"
     healthcheck:
@@ -28,7 +28,7 @@ services:
 
   azurite:
     container_name: aw-bom-azurite
-    image: mcr.microsoft.com/azure-storage/azurite:latest
+    image: mcr.microsoft.com/azure-storage/azurite:3.38.0
     ports:
       - "11000:10000" # Blob
       - "11001:10001" # Queue
@@ -37,7 +37,7 @@ services:
   rabbitmq:
     profiles: ["rabbitmq"]
     container_name: aw-bom-rabbitmq
-    image: rabbitmq:4-management
+    image: rabbitmq:4.4.0-management
     ports:
       - "5675:5672"
       - "15672:15672"
