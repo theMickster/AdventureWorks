@@ -1,5 +1,5 @@
 # Stage 1: Restore dependencies
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS restore
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101 AS restore
 WORKDIR /src
 COPY AdventureWorks.sln .
 COPY src/AdventureWorks.API/AdventureWorks.API.csproj src/AdventureWorks.API/
