@@ -28,7 +28,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="AutoMapper" Version="16.3.0" />
+		<PackageReference Include="AutoMapper" Version="17.0.0" />
 		<PackageReference Include="BCrypt.Net-Next" Version="4.2.1" />
 		<PackageReference Include="FluentValidation" Version="12.2.0" />
 		<PackageReference Include="MediatR" Version="14.3.0" />
