@@ -376,10 +376,60 @@ dependencies = [
 ]
 
 [[package]]
-name = "azure_data_cosmos"
-version = "1.0.0"
+name = "azure_cosmos_queryplan_linux_arm64"
+version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aa75d1999be85b351fb1ace2f48d8df5f13c428fb3c437e0c97214ef2c9a7e9b"
+checksum = "84703891cde635debec49b66dc90b8af16079ffc1a6c8b6d7043927a0b5e4313"
+
+[[package]]
+name = "azure_cosmos_queryplan_linux_x64"
+version = "0.2.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "de2167df63d12de5456ad569c3380a03946829e6f799b7fd7d66d4b051cab548"
+
+[[package]]
+name = "azure_cosmos_queryplan_macos_arm64"
+version = "0.2.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a86a88b259f8eacd95c5227c5c5ac98e8f73bf74bcd42b7db04867fdcd5e204e"
+
+[[package]]
+name = "azure_cosmos_queryplan_macos_x64"
+version = "0.2.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cd510ac0de2090ad41506e1ba3a8cbd13917dd22852ddb03b23dfb52e5d67d80"
+
+[[package]]
+name = "azure_cosmos_queryplan_sys"
+version = "0.2.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "bc2cd8a37999914f66a6f143087d3d317763b095ff12e5bb56dc6c49a0c18619"
+dependencies = [
+ "azure_cosmos_queryplan_linux_arm64",
+ "azure_cosmos_queryplan_linux_x64",
+ "azure_cosmos_queryplan_macos_arm64",
+ "azure_cosmos_queryplan_macos_x64",
+ "azure_cosmos_queryplan_win_arm64",
+ "azure_cosmos_queryplan_win_x64",
+]
+
+[[package]]
+name = "azure_cosmos_queryplan_win_arm64"
+version = "0.2.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6201b0649e3110016a1dcbd5fa30cbb9416c91c5191cd781cd1edc275fb778c3"
+
+[[package]]
+name = "azure_cosmos_queryplan_win_x64"
+version = "0.2.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "faf54882c19904c70df88db5b346ae80b2cbad49cf37ea76bc43f318cbeacb2e"
+
+[[package]]
+name = "azure_data_cosmos"
+version = "1.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a22f2a7eed1d3942130a493832644eb2523451f68140dc05ef3dac4bb6ddc5b6"
 dependencies = [
  "async-lock",
  "async-trait",
@@ -398,14 +448,15 @@ dependencies = [
 
 [[package]]
 name = "azure_data_cosmos_driver"
-version = "1.0.0"
+version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "926a4817a6a75095120f444d71ed59c79edc6178845d7955f4170146ae91d433"
+checksum = "199e22566308490bd3fb4c6903502cd9ec31fdb60ff3ca4233ef32b200687438"
 dependencies = [
  "arc-swap",
  "async-lock",
  "async-trait",
  "azure_core",
+ "azure_cosmos_queryplan_sys",
  "azure_data_cosmos_macros",
  "backtrace",
  "base64 0.22.1",
@@ -878,7 +929,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1956,7 +2007,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2236,7 +2287,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2294,7 +2345,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2910,9 +2961,9 @@ checksum = "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3"
 
 [[package]]
 name = "tracing"
-version = "0.1.44"
+version = "0.1.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100"
+checksum = "9261c4c33832b1ab2d4467efefbcb48b616461db0bc85dbbb398ef8058d71e77"
 dependencies = [
  "log",
  "pin-project-lite",
@@ -2922,13 +2973,13 @@ dependencies = [
 
 [[package]]
 name = "tracing-attributes"
-version = "0.1.31"
+version = "0.1.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7490cfa5ec963746568740651ac6781f701c9c5ea257c58e057f3ba8cf69e8da"
+checksum = "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -3253,7 +3304,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
