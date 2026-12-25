@@ -49,7 +49,7 @@
     "@angular-devkit/build-angular": "22.3.0",
     "@angular-devkit/core": "22.3.0",
     "@angular-devkit/schematics": "22.3.0",
-    "@angular/build": "22.3.0",
+    "@angular/build": "22.3.2",
     "@angular/cli": "22.3.0",
     "@angular/compiler-cli": "22.3.2",
     "@angular/language-service": "22.3.2",
