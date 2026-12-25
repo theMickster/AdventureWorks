@@ -1,4 +1,4 @@
-FROM node:26.14.0-alpine AS build
+FROM node:26.15.1-alpine AS build
 # Mirrors the repository layout: package.json links ../../libs/typescript/event-contracts, and the link only resolves
 # if that path exists the same way here. The folder is outside this build context, so the caller must
 # pass it as the named context "event-contracts" (see docker/compose.yml).
