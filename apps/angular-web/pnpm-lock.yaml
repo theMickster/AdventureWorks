@@ -305,8 +305,8 @@ importers:
         specifier: 22.3.2
         version: 22.3.2(@angular/compiler@22.3.2)(typescript@6.0.3)
       '@angular/language-service':
-        specifier: 22.3.2
-        version: 22.3.2
+        specifier: 22.3.4
+        version: 22.3.4
       '@axe-core/playwright':
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.65.2)
@@ -659,8 +659,8 @@ packages:
       '@angular/platform-browser': 22.3.2
       rxjs: ^6.5.3 || ^7.4.0
 
-  '@angular/language-service@22.3.2':
-    resolution: {integrity: sha512-GKA5m7YNNYoheYibpYF9ymyAxxb+JIF75e3JKprTZIwXZP0xodUzayuTe3+wZjU2zq0Ige75hskn5oSNyE/mkA==}
+  '@angular/language-service@22.3.4':
+    resolution: {integrity: sha512-kES8gORh5fa1UL+sKzH4T7+BNHMj2+3cv/TqwR6zcbDfku+M+/qwvoPHGptUxRdcmBq6fB7HFZw7CtFnVeFt6A==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
 
   '@angular/platform-browser@22.3.2':
@@ -7593,7 +7593,7 @@ snapshots:
       tslib: 2.9.1
       zod: 4.6.7
 
-  '@angular/language-service@22.3.2': {}
+  '@angular/language-service@22.3.4': {}
 
   '@angular/platform-browser@22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))':
     dependencies:
