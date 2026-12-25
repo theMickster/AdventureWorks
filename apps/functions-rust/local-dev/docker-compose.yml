@@ -37,7 +37,7 @@ services:
   rabbitmq:
     profiles: ["rabbitmq"]
     container_name: aw-bom-rabbitmq
-    image: rabbitmq:4.4.0-management
+    image: rabbitmq:4.4.2-management
     ports:
       - "5675:5672"
       - "15672:15672"
