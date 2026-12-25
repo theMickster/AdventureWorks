@@ -23,7 +23,7 @@ FROM build AS publish
 RUN dotnet publish -c Release --no-build -o /app/publish
 
 # Stage 4: Runtime (non-root, curl for healthcheck)
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1 AS final
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 USER $APP_UID
 WORKDIR /app
