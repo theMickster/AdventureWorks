@@ -63,7 +63,7 @@
     "@nx/eslint": "24.1.1",
     "@nx/eslint-plugin": "24.1.1",
     "@nx/js": "24.1.1",
-    "@nx/playwright": "24.1.1",
+    "@nx/playwright": "24.2.1",
     "@nx/web": "24.1.1",
     "@nx/workspace": "24.1.1",
     "@playwright/test": "^1.65.2",
