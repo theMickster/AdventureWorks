@@ -59,7 +59,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@nx/angular": "24.1.1",
-    "@nx/devkit": "24.1.1",
+    "@nx/devkit": "24.2.1",
     "@nx/eslint": "24.1.1",
     "@nx/eslint-plugin": "24.1.1",
     "@nx/js": "24.1.1",
